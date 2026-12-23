@@ -1,0 +1,114 @@
+{
+  "01-the-towers.webp": {
+    "caption": "The towers",
+    "alt": "Tall sand-coloured towers rising above trees in evening light"
+  },
+  "02-infinity-pool.webp": {
+    "caption": "Infinity pool",
+    "alt": "Infinity pool at sunset with towers on both sides"
+  },
+  "03-orizon-from-above.webp": {
+    "caption": "Orizon from above",
+    "alt": "Six towers around a clubhouse and podium garden, seen from above",
+    "showcase": true
+  },
+  "04-water-garden.webp": {
+    "caption": "Water garden",
+    "alt": "Pond at dusk with palms and a curtained pavilion"
+  },
+  "05-bedroom.webp": {
+    "caption": "Bedroom",
+    "alt": "Wood-panelled bedroom that opens to a balcony"
+  },
+  "06-podium-garden.webp": {
+    "caption": "Podium garden",
+    "alt": "Podium with a basketball court, a tennis court and lawns between the towers"
+  },
+  "07-central-lawn.webp": {
+    "caption": "Central lawn",
+    "alt": "Large lawn bordered by trees, with towers behind it"
+  },
+  "08-gym.webp": {
+    "caption": "Gym",
+    "alt": "Long gym with treadmills and weights beside tall windows"
+  },
+  "09-pet-park.webp": {
+    "caption": "Pet park",
+    "alt": "Pet park with a ramp and a tunnel, and two dogs"
+  },
+  "plan-tower-5-type-a.webp": {
+    "caption": "Type A, 3 BHK + 2T, 818 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 5 type A, 3 BHK + 2T, 818 sq ft carpet",
+    "group": "Tower 5"
+  },
+  "plan-tower-5-type-b.webp": {
+    "caption": "Type B, 3 BHK + 2T, 766 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 5 type B, 3 BHK + 2T, 766 sq ft carpet",
+    "group": "Tower 5"
+  },
+  "plan-tower-5-type-c.webp": {
+    "caption": "Type C, 3 BHK + 2T, 900 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 5 type C, 3 BHK + 2T, 900 sq ft carpet",
+    "group": "Tower 5"
+  },
+  "plan-tower-5-type-d.webp": {
+    "caption": "Type D, 3 BHK + 2T, 900 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 5 type D, 3 BHK + 2T, 900 sq ft carpet",
+    "group": "Tower 5"
+  },
+  "plan-tower-5-type-e.webp": {
+    "caption": "Type E, 3 BHK + 2T, 766 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 5 type E, 3 BHK + 2T, 766 sq ft carpet",
+    "group": "Tower 5"
+  },
+  "plan-tower-5-type-f.webp": {
+    "caption": "Type F, 3 BHK + 2T, 903 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 5 type F, 3 BHK + 2T, 903 sq ft carpet",
+    "group": "Tower 5"
+  },
+  "plan-tower-5-typical-floor.webp": {
+    "caption": "Typical floor, six flats",
+    "alt": "Typical floor plan of tower 5, with six flats",
+    "group": "Tower 5"
+  },
+  "plan-tower-4-type-a.webp": {
+    "caption": "Type A, 3 BHK + 3T, 1,002 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 4 type A, 3 BHK + 3T, 1,002 sq ft carpet",
+    "group": "Tower 4"
+  },
+  "plan-tower-4-type-b.webp": {
+    "caption": "Type B, 3 BHK + 2T, 765 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 4 type B, 3 BHK + 2T, 765 sq ft carpet",
+    "group": "Tower 4"
+  },
+  "plan-tower-4-type-c.webp": {
+    "caption": "Type C, 3 BHK + 3T + servant quarter, 1,063 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 4 type C, 3 BHK + 3T + servant quarter, 1,063 sq ft carpet",
+    "group": "Tower 4"
+  },
+  "plan-tower-4-type-d.webp": {
+    "caption": "Type D, 3 BHK + 3T + servant quarter, 1,066 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 4 type D, 3 BHK + 3T + servant quarter, 1,066 sq ft carpet",
+    "group": "Tower 4"
+  },
+  "plan-tower-4-type-e.webp": {
+    "caption": "Type E, 3 BHK + 2T, 766 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 4 type E, 3 BHK + 2T, 766 sq ft carpet",
+    "group": "Tower 4"
+  },
+  "plan-tower-4-type-f.webp": {
+    "caption": "Type F, 3 BHK + 3T + servant quarter, 1,004 sq ft carpet",
+    "alt": "Floor plan and 3D view of tower 4 type F, 3 BHK + 3T + servant quarter, 1,004 sq ft carpet",
+    "group": "Tower 4"
+  },
+  "plan-tower-4-typical-floor.webp": {
+    "caption": "Typical floor, six flats",
+    "alt": "Typical floor plan of tower 4, with six flats",
+    "group": "Tower 4"
+  },
+  "plan-site.webp": {
+    "caption": "Site plan",
+    "alt": "Site plan of Srijan Orizon showing the six towers, gardens and roads",
+    "group": "Site plan"
+  }
+}

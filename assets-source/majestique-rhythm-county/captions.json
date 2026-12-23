@@ -1,0 +1,51 @@
+{
+  "01-towers-from-the-street.webp": {
+    "caption": "Towers from the street",
+    "alt": "White and orange towers side by side at sunset, seen from the street"
+  },
+  "02-swimming-pool-photo.webp": {
+    "caption": "Swimming pool",
+    "alt": "Blue tiled swimming pool with a paved deck and towers behind it, one still under construction",
+    "showcase": true
+  },
+  "03-courtyard-from-above.webp": {
+    "caption": "Courtyard from above",
+    "alt": "Towers around a courtyard with a pool, gardens and courts, seen from above at dusk"
+  },
+  "04-gym-photo.webp": {
+    "caption": "Gym",
+    "alt": "Indoor gym with benches, weights and treadmills by the window"
+  },
+  "05-gardens-and-courts.webp": {
+    "caption": "Gardens and courts",
+    "alt": "Two towers above a circular lawn, a pool and a tennis court, seen from above"
+  },
+  "06-childrens-play-area-photo.webp": {
+    "caption": "Children's play area",
+    "alt": "Colourful slides and seesaws on soft flooring beside a tower"
+  },
+  "07-mini-theatre-photo.webp": {
+    "caption": "Mini theatre",
+    "alt": "Rows of seats facing a screen in a small theatre"
+  },
+  "08-games-room-photo.webp": {
+    "caption": "Games room",
+    "alt": "Games room with pool, table football and card tables"
+  },
+  "09-podium-pool-and-play-court.webp": {
+    "caption": "Podium pool and play court",
+    "alt": "Pool, play court and small gardens on the podium, seen from above"
+  },
+  "plan-1-b7-typical-floor.jpg": {
+    "caption": "B7 building, typical floor",
+    "alt": "Typical floor plan of the B7 building, with room sizes and an area table"
+  },
+  "plan-2-b7-first-floor.jpg": {
+    "caption": "B7 building, first floor",
+    "alt": "First floor plan of the B7 building, with podium gardens and an area table"
+  },
+  "plan-3-b8-first-floor.jpg": {
+    "caption": "B8 building, first floor",
+    "alt": "First floor plan of the B8 building, with podium gardens and an area table"
+  }
+}

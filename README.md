@@ -1,0 +1,83 @@
+# Sarkar Realty website
+
+Next.js (App Router), TypeScript and Tailwind CSS. Every page is static. The only server code is the enquiry endpoint, `/api/lead`.
+
+## Run it on your computer
+
+Needs Node.js 20.9 or newer.
+
+    npm install
+    npm run dev
+
+Open http://localhost:3000. For the real, fast version run `npm run build`, then `npm start`.
+
+| Command | What it does |
+|---|---|
+| `npm run media` | Turns the files in `assets-source/` into web images. Runs by itself before `dev` and `build` |
+| `npm run typecheck` and `npm run lint` | Code checks |
+| `npm test` | Browser tests at 360, 390, 768 and 1440px. Run `npx playwright install chromium webkit` once, and `npm run build` first |
+| `npm run check:launch` | Lists what is still missing. Fails while anything essential is open |
+
+## Settings
+
+Copy `.env.example` to `.env.local`, or set these in your hosting dashboard.
+
+| Name | Needed | Purpose |
+|---|---|---|
+| `LEAD_WEBHOOK_URL` | Yes | Google Apps Script web app address, ending in `/exec`. Keep it private |
+| `LEAD_WEBHOOK_SECRET` | Yes | The same secret as in the script, 20 characters or more. Keep it private |
+| `NEXT_PUBLIC_GA_ID` | No | Google Analytics 4 ID. Nothing loads if empty |
+| `NEXT_PUBLIC_META_PIXEL_ID` | No | Meta Pixel ID. Nothing loads if empty |
+
+The two `NEXT_PUBLIC_` values are read when the site is built, so rebuild after changing them. The privacy page changes to match.
+
+### Send enquiries to a Google Sheet
+
+Follow [google-sheet/SETUP.md](google-sheet/SETUP.md). The script to paste is [google-sheet/Code.gs](google-sheet/Code.gs).
+
+The website sends the secret inside the message, never in the address and never to the browser. The script saves the row, reads it back, and only then answers with the enquiry's own ID. The visitor sees "Thank you" only when that ID comes back. Anything else, including a plain "200 OK", counts as failure, and the visitor is offered WhatsApp instead. An alert email that cannot be sent does not stop the enquiry from being saved.
+
+The **Form** column shows where the enquiry came from: `home-visit`, `contact`, `project-enquiry`, or `project-brochure` when the person asked for the brochure.
+
+`npm test` runs the real `Code.gs` against a small stand-in for Google (`tests/mock-sheet.mjs`).
+
+The spam limit (8 enquiries per visitor in 10 minutes) is held in memory, so each server instance counts separately. If you get heavy spam, add a rate limit rule for `/api/lead` at your host or CDN too. The site reads the visitor address from `x-real-ip` or `x-forwarded-for`, which your host must set.
+
+## Add a project
+
+1. Add one entry to `content/projects.ts`. Copy an existing one: TypeScript tells you if a field is missing. Put anything unconfirmed in `toConfirm`, never in the public fields.
+2. Make a folder with the same slug in `assets-source/` and add the files:
+
+| File name | Used as |
+|---|---|
+| `01-front-gate.jpg`, `02-pool.jpg` | Gallery. The first picture leads the project page and the lists |
+| A name with `photo` or `actual` in it | A real photograph. **All other pictures are labelled "Artist's impression"** |
+| A name with `plan` in it, such as `plan-3-bhk.png` | Floor plan with pinch zoom |
+| `captions.json` | For each file name: `caption`, `alt` (what the picture shows), `group` for floor plans (a tower or size) and `showcase: true` for the home page picture. Its order is the order on the page. Without it, the file name becomes the caption |
+
+Brochures are not published. "Ask for the brochure" opens the enquiry form with the brochure box ticked. A PDF left in the folder is ignored, and `npm run media` says so.
+
+3. Run `npm run build`. The project appears in the budget line, filters, home page, sitemap and forms.
+
+Set `published: false` to hide a project. If you add a project in a new part of the city, add the area to `content/areas.ts` and `content/types.ts`. A price above ₹2.5 crore or below ₹40 lakh needs a wider scale in `lib/budget.ts`. The words "six projects" are written in `app/page.tsx` and `app/projects/page.tsx`.
+
+## Other content
+
+- Company details, RERA agent numbers, email, address and social links: `content/company.ts`. Values set to `null` are hidden on the site and listed by `check:launch`
+- Services: `content/services.ts`. Buyer's guide: `content/guide.ts`
+- Founder photo: save it as `assets-source/brand/founder.jpg`
+- Luxury service art: add `service-luxury-400.webp` and `service-luxury-800.webp` to `assets-source/art/`
+
+## Put it online
+
+Any host that runs Next.js works.
+
+1. Run `npm run check:launch` and clear the "must fix" list.
+2. Push the project to a private Git repository and import it at your host, or run `npm ci && npm run build && npm start` on a Node server behind HTTPS.
+3. Set the environment variables, then deploy.
+4. Send a test enquiry and check that it arrives.
+5. Point `sarkar-realty.com` at the host, redirect `www` to it, and submit `https://sarkar-realty.com/sitemap.xml` in Google Search Console.
+
+## Font
+
+Anek Latin, SIL Open Font License (`app/fonts/OFL.txt`). The file contains only the characters the site uses. A new symbol, or an accented letter other than é, will show in a system font until the file is remade.

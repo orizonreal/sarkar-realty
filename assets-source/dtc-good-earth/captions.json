@@ -1,0 +1,75 @@
+{
+  "01-towers-at-dusk.webp": {
+    "caption": "Towers at dusk",
+    "alt": "Blue and yellow towers lit up at dusk, with shops and palm trees along the road in front"
+  },
+  "02-swimming-pool.webp": {
+    "caption": "Swimming pool",
+    "alt": "Swimming pool with palms and loungers, and a striped tower behind it"
+  },
+  "03-natural-pond.webp": {
+    "caption": "Natural pond",
+    "alt": "Pond with a small fountain, ringed by trees beside the towers",
+    "showcase": true
+  },
+  "04-cascading-pool-at-night.webp": {
+    "caption": "Cascading pool at night",
+    "alt": "Stepped pool glowing at night, seen from above, with loungers along one side"
+  },
+  "05-stepped-garden.webp": {
+    "caption": "Stepped garden",
+    "alt": "Wide stone steps and planted ledges leading up to a lawn"
+  },
+  "06-childrens-play-area.webp": {
+    "caption": "Children's play area",
+    "alt": "Play area with a pink slide and coloured flooring, seen from above"
+  },
+  "07-outdoor-gym.webp": {
+    "caption": "Outdoor gym",
+    "alt": "Three people using outdoor exercise bars at the foot of a tower"
+  },
+  "08-bedroom.webp": {
+    "caption": "Bedroom",
+    "alt": "Bedroom with a green panelled headboard and a tall window"
+  },
+  "plan-2bhk-flat-b.webp": {
+    "caption": "Flat B, 2 BHK, 551 sq ft carpet",
+    "alt": "Floor plan of flat B, a 2 BHK of 551 sq ft carpet",
+    "group": "2 BHK"
+  },
+  "plan-2bhk-flat-c.webp": {
+    "caption": "Flat C, 2 BHK, 541 sq ft carpet",
+    "alt": "Floor plan of flat C, a 2 BHK of 541 sq ft carpet",
+    "group": "2 BHK"
+  },
+  "plan-2bhk-flat-f.webp": {
+    "caption": "Flat F, 2 BHK, 538 sq ft carpet",
+    "alt": "Floor plan of flat F, a 2 BHK of 538 sq ft carpet",
+    "group": "2 BHK"
+  },
+  "plan-3bhk-flat-a.webp": {
+    "caption": "Flat A, 3 BHK, 662 sq ft carpet",
+    "alt": "Floor plan of flat A, a 3 BHK of 662 sq ft carpet",
+    "group": "3 BHK"
+  },
+  "plan-3bhk-flat-d.webp": {
+    "caption": "Flat D, 3 BHK, 662 sq ft carpet",
+    "alt": "Floor plan of flat D, a 3 BHK of 662 sq ft carpet",
+    "group": "3 BHK"
+  },
+  "plan-3bhk-flat-e.webp": {
+    "caption": "Flat E, 3 BHK, 752 sq ft carpet",
+    "alt": "Floor plan of flat E, a 3 BHK of 752 sq ft carpet",
+    "group": "3 BHK"
+  },
+  "plan-3bhk-flat-f3.webp": {
+    "caption": "Flat F3, 3 BHK, 658 sq ft carpet",
+    "alt": "Floor plan of flat F3, a 3 BHK of 658 sq ft carpet",
+    "group": "3 BHK"
+  },
+  "plan-3bhk-flat-g.webp": {
+    "caption": "Flat G, 3 BHK, 752 sq ft carpet",
+    "alt": "Floor plan of flat G, a 3 BHK of 752 sq ft carpet",
+    "group": "3 BHK"
+  }
+}

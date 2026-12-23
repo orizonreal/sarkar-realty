@@ -1,0 +1,63 @@
+{
+  "01-pool-between-the-towers.webp": {
+    "caption": "Pool between the towers",
+    "alt": "Podium pool lit at twilight, with white towers on both sides"
+  },
+  "02-spacia-from-above.webp": {
+    "caption": "Spacia from above",
+    "alt": "The six towers among trees and lower buildings, seen from above at dusk",
+    "showcase": true
+  },
+  "03-party-lawn.webp": {
+    "caption": "Party lawn",
+    "alt": "Terrace with a fire pit and a strip of lawn beside a lit hall at twilight"
+  },
+  "04-living-and-dining-room.webp": {
+    "caption": "Living and dining room",
+    "alt": "White living and dining room with a green armchair and a balcony door"
+  },
+  "05-view-from-the-road.webp": {
+    "caption": "View from the road",
+    "alt": "The towers by day, seen from across the main road"
+  },
+  "06-gardens-and-pool-from-above.webp": {
+    "caption": "Gardens and pool from above",
+    "alt": "Row of towers with gardens and a pool in front, seen from above by day"
+  },
+  "07-community-hall.webp": {
+    "caption": "Community hall",
+    "alt": "Tall hall with sofas, wood panelling and a chandelier"
+  },
+  "08-forest-trail.webp": {
+    "caption": "Forest trail",
+    "alt": "Stone path between flowering trees and shrubs"
+  },
+  "09-open-air-gym.webp": {
+    "caption": "Open-air gym",
+    "alt": "Orange exercise machines under trees beside a tower"
+  },
+  "plan-tower-1-typical-floor.webp": {
+    "caption": "Tower 1, typical floor: 3 BHK + 2T",
+    "alt": "Typical floor plan of tower 1, with 3 BHK + 2T flats"
+  },
+  "plan-tower-2-typical-floor.webp": {
+    "caption": "Tower 2, typical floor: 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T",
+    "alt": "Typical floor plan of tower 2, with 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T flats"
+  },
+  "plan-tower-3-typical-floor.webp": {
+    "caption": "Tower 3, typical floor: 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T",
+    "alt": "Typical floor plan of tower 3, with 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T flats"
+  },
+  "plan-tower-4-typical-floor.webp": {
+    "caption": "Tower 4, typical floor: 3 BHK + 2T and 3 BHK + 3T",
+    "alt": "Typical floor plan of tower 4, with 3 BHK + 2T and 3 BHK + 3T flats"
+  },
+  "plan-tower-5-typical-floor.webp": {
+    "caption": "Tower 5, typical floor: 3 BHK + 2T and 3 BHK + 3T",
+    "alt": "Typical floor plan of tower 5, with 3 BHK + 2T and 3 BHK + 3T flats"
+  },
+  "plan-tower-6-typical-floor.webp": {
+    "caption": "Tower 6, typical floor: 3 BHK + 2T and 3 BHK + 3T",
+    "alt": "Typical floor plan of tower 6, with 3 BHK + 2T and 3 BHK + 3T flats"
+  }
+}

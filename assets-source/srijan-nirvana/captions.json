@@ -1,0 +1,55 @@
+{
+  "01-bungalows-from-above.webp": {
+    "caption": "Bungalows from above",
+    "alt": "Row of duplex bungalows with lit windows along a paved road, seen from above at dusk"
+  },
+  "02-front-of-the-bungalows.webp": {
+    "caption": "Front of the bungalows",
+    "alt": "Front of the bungalows at dusk, with parked cars, balconies and trees",
+    "showcase": true
+  },
+  "03-swimming-pool.webp": {
+    "caption": "Swimming pool",
+    "alt": "Long pool at sunset with a water wall along one side"
+  },
+  "04-bungalows-at-sunset.webp": {
+    "caption": "Bungalows at sunset",
+    "alt": "Row of terraced bungalows curving away under a golden sky"
+  },
+  "05-clubhouse.webp": {
+    "caption": "Clubhouse",
+    "alt": "Clubhouse with a glass front, lit up at night"
+  },
+  "06-clubhouse-lounge.webp": {
+    "caption": "Clubhouse lounge",
+    "alt": "Double-height lounge with grey sofas and a wooden staircase"
+  },
+  "07-gym.webp": {
+    "caption": "Gym",
+    "alt": "Gym with treadmills facing tall glass walls and trees"
+  },
+  "08-lawn-and-pavilion.webp": {
+    "caption": "Lawn and pavilion",
+    "alt": "Lawn with green walls, a tree and people at a covered counter"
+  },
+  "09-entrance-gate.webp": {
+    "caption": "Entrance gate",
+    "alt": "Entrance gate with the clubhouse behind it"
+  },
+  "plan-1-ground-floor.webp": {
+    "caption": "Ground floor",
+    "alt": "Ground floor plan and 3D view, with front lawn, parking, living room, kitchen and one bedroom"
+  },
+  "plan-2-first-floor.webp": {
+    "caption": "First floor",
+    "alt": "First floor plan and 3D view, with two bedrooms, two toilets and a lounge"
+  },
+  "plan-3-terrace.webp": {
+    "caption": "Terrace",
+    "alt": "Terrace plan and 3D view, with an open terrace, a skylight and a toilet"
+  },
+  "plan-4-site.webp": {
+    "caption": "Site plan",
+    "alt": "Site plan of Srijan Nirvana showing the rows of bungalows, parks and the four phases"
+  }
+}
