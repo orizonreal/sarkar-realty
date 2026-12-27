@@ -2,101 +2,100 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
+import { menus } from "@/lib/nav";
 import { CallLink } from "@/components/CallLink";
+import { EnquireButton } from "@/components/EnquireButton";
 import { SavedLink } from "@/components/SavedLink";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { CloseIcon, MenuIcon, PhoneIcon } from "@/components/icons";
-import { nav } from "@/lib/nav";
+import { Chevron, CloseIcon, MenuIcon } from "@/components/icons";
 
-/* eslint-disable @next/next/no-img-element -- the logos are small SVG files */
+/** The six menus: in a row on large screens, one list behind the menu button on small ones. One is open at a time. */
 export function Header() {
   const path = usePathname();
-  const menu = useRef<HTMLDivElement>(null);
-  const close = () => menu.current?.matches(":popover-open") && menu.current.hidePopover();
+  const nav = useRef<HTMLElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  const closeMenus = () => nav.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => (d.open = false));
+  const closeAll = () => {
+    closeMenus();
+    if (nav.current?.matches(":popover-open")) nav.current.hidePopover();
+  };
 
   useEffect(() => {
-    // Close the menu if the window grows into the desktop layout.
-    const wide = window.matchMedia("(min-width: 1024px)");
-    wide.addEventListener("change", close);
-    return () => wide.removeEventListener("change", close);
+    const small = window.matchMedia("(max-width: 67.5rem)");
+    // A click or a Tab to somewhere else closes a menu that hangs over the page
+    const outside = (e: Event) => {
+      if (!small.matches && !(e.target instanceof Node && nav.current?.contains(e.target))) closeMenus();
+    };
+    document.addEventListener("click", outside);
+    document.addEventListener("focusin", outside);
+    small.addEventListener("change", closeAll);
+    return () => {
+      document.removeEventListener("click", outside);
+      document.removeEventListener("focusin", outside);
+      small.removeEventListener("change", closeAll);
+    };
   }, []);
 
-  return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white">
-      <div className="wrap flex h-15 items-center justify-between gap-4 lg:h-20">
-        <Link href="/" aria-label="Sarkar Realty, home" className="flex min-h-11 items-center">
-          <img src="/brand/logo-small.svg" alt="" width={132} height={36} className="h-[36px] w-auto lg:hidden" />
-          <img src="/brand/logo.svg" alt="" width={187} height={46} className="hidden h-[46px] w-auto lg:block" />
-        </Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex xl:gap-2">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  aria-current={path === n.href ? "page" : undefined}
-                  className="flex min-h-11 items-center px-2.5 font-medium decoration-leaf decoration-1 underline-offset-8 xl:px-3 hover:underline aria-[current=page]:underline"
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex items-center gap-1 lg:gap-4">
-          <CallLink place="header" className="num hidden min-h-11 items-center font-semibold whitespace-nowrap text-banyan hover:underline xl:flex" />
-          <SavedLink />
-          <Link href="/contact#visit" className="btn btn-solid px-5 whitespace-nowrap max-lg:hidden">
-            Book a visit
-          </Link>
-          <CallLink place="header" label="Call Sarkar Realty" className="hidden size-11 items-center justify-center text-banyan md:flex lg:hidden">
-            <PhoneIcon />
-          </CallLink>
-          <button
-            type="button"
-            popoverTarget="menu"
-            aria-label="Open menu"
-            className="-mr-2.5 flex size-11 items-center justify-center text-banyan lg:hidden"
-          >
-            <MenuIcon width={26} height={26} />
-          </button>
-        </div>
-      </div>
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    const open = nav.current?.querySelector<HTMLDetailsElement>("details[open]");
+    if (nav.current?.matches(":popover-open")) {
+      e.preventDefault();
+      closeAll();
+      button.current?.focus();
+    } else if (open) {
+      open.open = false;
+      open.querySelector("summary")?.focus();
+    }
+  };
 
-      <div id="menu" popover="auto" ref={menu}>
-        <div className="wrap flex h-15 items-center justify-between">
-          <img src="/brand/logo-small.svg" alt="" width={132} height={36} className="h-[36px] w-auto" />
-          <button
-            type="button"
-            popoverTarget="menu"
-            popoverTargetAction="hide"
-            aria-label="Close menu"
-            className="-mr-2.5 flex size-11 items-center justify-center text-banyan"
-          >
-            <CloseIcon width={26} height={26} />
+  return (
+    <header className="site-head" data-header>
+      <div className="wrap">
+        <Link href="/" aria-label="Sarkar Realty, home" className="site-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element -- the logo is a small SVG file */}
+          <img src="/brand/logo.svg" alt="" width={171} height={42} />
+        </Link>
+        <nav id="site-menu" popover="auto" ref={nav} aria-label="Main" onKeyDown={onKeyDown}>
+          {menus.map((m) => (
+            <details key={m.label} name="site-menu" className="menu">
+              <summary>
+                {m.label}
+                <Chevron />
+              </summary>
+              <div className="menu-panel">
+                {m.groups.map((g) => (
+                  <div key={g.title}>
+                    <p>{g.title}</p>
+                    <ul>
+                      {g.links.map((l) => (
+                        <li key={l.href}>
+                          <Link href={l.href} onClick={closeAll} aria-current={path === l.href ? "page" : undefined}>
+                            {l.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ))}
+        </nav>
+        <div className="head-right">
+          <CallLink place="header" className="head-tel num tap hover:underline" />
+          <SavedLink />
+          <EnquireButton source="Top enquiry button" className="btn max-md:min-h-11 max-md:px-3.5">
+            <span>
+              Enquire<span className="max-md:sr-only"> now</span>
+            </span>
+          </EnquireButton>
+          <button ref={button} type="button" popoverTarget="site-menu" aria-label="Menu" className="icon-btn menu-button">
+            <MenuIcon width={24} height={24} />
+            <CloseIcon width={24} height={24} />
           </button>
         </div>
-        <nav aria-label="Menu" className="wrap pt-4 pb-10">
-          <ul>
-            {[{ href: "/", label: "Home" }, ...nav].map((n) => (
-              <li key={n.href} className="border-b border-line">
-                <Link
-                  href={n.href}
-                  onClick={close}
-                  aria-current={path === n.href ? "page" : undefined}
-                  className="flex min-h-15 items-center font-display text-[1.75rem] aria-[current=page]:text-banyan"
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 grid gap-3 sm:max-w-sm">
-            <CallLink place="menu" className="btn btn-solid num" />
-            <WhatsAppLink place="menu">WhatsApp Monotosh</WhatsAppLink>
-          </div>
-        </nav>
       </div>
     </header>
   );

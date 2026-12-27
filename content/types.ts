@@ -37,6 +37,9 @@ export interface Project {
   priceNote: string;
   /** Shown in the cost planner when the price already covers some taxes. */
   taxNote?: string;
+  /** Two or three sentences for the top of the project page. */
+  summary: string;
+  /** The longer text behind "Read more". */
   intro: string;
   homes: HomeType[];
   facts: { label: string; value: string }[];
@@ -46,6 +49,10 @@ export interface Project {
   plansNote?: string;
   possession: { label: string; value: string }[];
   rera: { phase?: string; number: string }[];
+  /** Places nearby, only when the project's own website names them. */
+  nearby?: { name: string; note: string }[];
+  /** Files for the second and third picture at the top of the project page. */
+  topPictures?: [string, string];
   website: string;
   /** Facts still to be confirmed. Never shown on the site, listed by `npm run check:launch`. */
   toConfirm: string[];

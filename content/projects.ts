@@ -7,6 +7,48 @@ import type { Project } from "./types";
  */
 export const projects: Project[] = [
   {
+    slug: "srijan-spacia",
+    name: "Srijan Spacia",
+    shortName: "Spacia",
+    published: true,
+    developer: "Srijan Realty",
+    area: "north-kolkata",
+    state: "WB",
+    city: "Kolkata",
+    locality: "Madhyamgram, Kolkata",
+    address: "Jessore Road South, beside Reliance Mall, Madhyamgram, Kolkata 700129",
+    mapQuery: "Srijan Spacia, Jessore Road South, Madhyamgram, Kolkata 700129",
+    homesSummary: "3 and 4 BHK flats",
+    homeTags: ["3", "4"],
+    startingPrice: 8_130_000,
+    priceNote: "Other charges extra",
+    summary:
+      "Srijan Spacia stands beside Reliance Mall in Madhyamgram. It offers 3 and 4 BHK homes; there are no 2 BHK homes here. The developer is aiming for 2030, but plan your rent and loan around the later RERA date.",
+    intro:
+      "Srijan Spacia stands on Jessore Road South, beside Reliance Mall in Madhyamgram. Srijan Realty has planned 449 apartments in six G+12 towers on 3.6 acres, with 64% open space including the podium. There are no 2 BHK homes here. The choice runs from a 3 BHK with two toilets at 703 to 844 sq ft carpet, through a 3 BHK with three toilets, to a 4 BHK of up to 1,085 sq ft. Two dates matter: the developer is aiming for 2030, while the completion date registered with RERA is 31 December 2032. Plan your rent and loan around the later one.",
+    homes: [
+      { name: "3 BHK + 2T", carpet: [703, 844], price: 8_130_000 },
+      { name: "3 BHK + 3T", carpet: [930, 952], price: 10_300_000 },
+      { name: "4 BHK + 3T", carpet: [1038, 1085], price: 11_900_000 },
+    ],
+    facts: [
+      { label: "Land", value: "3.6 acres" },
+      { label: "Towers", value: "6 (G+12)" },
+      { label: "Apartments", value: "449" },
+      { label: "Open space", value: "64%, including podium" },
+    ],
+    amenities: ["18,000 sq ft clubhouse", "Podium pool", "Sports courts"],
+    possession: [
+      { label: "Developer target", value: "2030" },
+      { label: "RERA registered completion", value: "31 December 2032" },
+    ],
+    rera: [{ number: "WBRERA/P/NOR/2025/003059" }],
+    nearby: [{ name: "Reliance Mall", note: "Beside the project" }],
+    topPictures: ["05-view-from-the-road", "04-living-and-dining-room"],
+    website: "https://www.spacia-madhyamgram.in/",
+    toConfirm: [],
+  },
+  {
     slug: "dtc-good-earth",
     name: "DTC Good Earth",
     shortName: "Good Earth",
@@ -22,6 +64,8 @@ export const projects: Project[] = [
     homeTags: ["2", "3"],
     startingPrice: 4_800_000,
     priceNote: "Taxes and charges extra",
+    summary:
+      "DTC Good Earth has the lowest starting price of the projects we currently show. It offers 2 and 3 BHK flats off Badu Road, near Madhyamgram Chowmatha. The advertised prices leave out taxes and charges, so ask for the complete cost sheet.",
     intro:
       "DTC Good Earth has the lowest starting price of the projects we currently show. It is by DTC Group, off Badu Road near Madhyamgram Chowmatha, and offers 2 and 3 BHK flats. The 2 BHK homes measure 538 to 551 sq ft carpet and the 3 BHK homes 658 to 752 sq ft, so compare the room sizes with the furniture you already own. Water is the theme outside: a natural pond with a floating deck, a cascading pool and a stepped garden. The advertised prices leave out taxes and charges. Ask for the complete cost sheet before you compare it with another project.",
     homes: [
@@ -61,6 +105,8 @@ export const projects: Project[] = [
     startingPrice: 6_982_400,
     priceNote: "All-inclusive price. Parking and maintenance extra",
     taxNote: "The developer calls this price all-inclusive. Ask which taxes it covers before you add them again.",
+    summary:
+      "Majestique Rhythm County is our Pune project, on Handewadi Road in Hadapsar. It has two sizes of 2 BHK, and a 3 BHK that is priced on request. Each phase has its own MahaRERA number, so check the one that covers your building.",
     intro:
       "Majestique Rhythm County is our Pune project, on Handewadi Road in Hadapsar. Majestique Landmarks has planned it across 21 acres, with more than 1,400 apartments in several phases. There are two sizes of 2 BHK, 669 and 721 sq ft carpet, and a 3 BHK of 892 sq ft carpet that is priced on request. We show two figures for each 2 BHK, the agreement value and the all-inclusive price, because the gap between them is about ₹8 lakh. Parking and maintenance are extra even on the all-inclusive figure. Each phase has its own MahaRERA number, so check the one that covers your building.",
     homes: [
@@ -96,44 +142,6 @@ export const projects: Project[] = [
     toConfirm: ["Possession date for each phase", "That the five photographs (pool, gym, play area, theatre, games room) are of this project. They are hidden until then"],
   },
   {
-    slug: "srijan-spacia",
-    name: "Srijan Spacia",
-    shortName: "Spacia",
-    published: true,
-    developer: "Srijan Realty",
-    area: "north-kolkata",
-    state: "WB",
-    city: "Kolkata",
-    locality: "Madhyamgram, Kolkata",
-    address: "Jessore Road South, beside Reliance Mall, Madhyamgram, Kolkata 700129",
-    mapQuery: "Srijan Spacia, Jessore Road South, Madhyamgram, Kolkata 700129",
-    homesSummary: "3 and 4 BHK flats",
-    homeTags: ["3", "4"],
-    startingPrice: 8_130_000,
-    priceNote: "Other charges extra",
-    intro:
-      "Srijan Spacia stands on Jessore Road South, beside Reliance Mall in Madhyamgram. Srijan Realty has planned 449 apartments in six G+12 towers on 3.6 acres, with 64% open space including the podium. There are no 2 BHK homes here. The choice runs from a 3 BHK with two toilets at 703 to 844 sq ft carpet, through a 3 BHK with three toilets, to a 4 BHK of up to 1,085 sq ft. Two dates matter: the developer is aiming for 2030, while the completion date registered with RERA is 31 December 2032. Plan your rent and loan around the later one.",
-    homes: [
-      { name: "3 BHK + 2T", carpet: [703, 844], price: 8_130_000 },
-      { name: "3 BHK + 3T", carpet: [930, 952], price: 10_300_000 },
-      { name: "4 BHK + 3T", carpet: [1038, 1085], price: 11_900_000 },
-    ],
-    facts: [
-      { label: "Land", value: "3.6 acres" },
-      { label: "Towers", value: "6 (G+12)" },
-      { label: "Apartments", value: "449" },
-      { label: "Open space", value: "64%, including podium" },
-    ],
-    amenities: ["18,000 sq ft clubhouse", "Podium pool", "Sports courts"],
-    possession: [
-      { label: "Developer target", value: "2030" },
-      { label: "RERA registered completion", value: "31 December 2032" },
-    ],
-    rera: [{ number: "WBRERA/P/NOR/2025/003059" }],
-    website: "https://www.spacia-madhyamgram.in/",
-    toConfirm: [],
-  },
-  {
     slug: "srijan-orizon",
     name: "Srijan Orizon",
     shortName: "Orizon",
@@ -150,6 +158,8 @@ export const projects: Project[] = [
     startingPrice: 8_500_000,
     approximatePrice: true,
     priceNote: "Indicative. Exact unit prices on request",
+    summary:
+      "Every home at Srijan Orizon is a 3 BHK, off the Southern EM Bypass. What changes is the layout: two toilets, three toilets, or three toilets with a servant quarter. The ₹85 lakh figure is indicative, so ask for the price of the exact flat you like.",
     intro:
       "Srijan Orizon is at 76 B.C. Roy Road, off the Southern EM Bypass, and every home in it is a 3 BHK. What changes is the layout: two toilets at 765 to 903 sq ft carpet, three toilets at 1,002 sq ft, or three toilets with a servant quarter at 1,004 to 1,066 sq ft. Srijan Realty has planned 702 homes in six towers on 8.3 acres, around a 21,000 sq ft podium garden and a 33,000 sq ft clubhouse. Possession is 2031 as per RERA. The ₹85 lakh figure is indicative, so ask for the price of the exact flat you like.",
     homes: [
@@ -190,6 +200,8 @@ export const projects: Project[] = [
     homeTags: ["3", "bungalow"],
     startingPrice: 10_700_000,
     priceNote: "Advertised starting price. Confirm the current price",
+    summary:
+      "Srijan Nirvana is the only bungalow project we show, at Rajpur near the Southern Bypass. Each home is a 3 BHK duplex with an open terrace, and lawns at the front and rear. It is registered in four phases, so match the RERA number to the bungalow you are offered.",
     intro:
       "Srijan Nirvana is the only bungalow project we show. Srijan Realty has laid out 300 bungalows on about 12.32 acres at Rajpur, near the Southern Bypass. Each is a 3 BHK duplex, ground plus one floor with an open terrace, and has 1,163 sq ft carpet with lawns at the front and rear. Residents share a pool and a 15,000 sq ft clubhouse. It suits buyers who want their own front door and are ready to look after a garden and a roof. The project is registered in four phases, so match the RERA number to the bungalow you are offered.",
     homes: [{ name: "3 BHK duplex bungalow (G+1 with terrace)", carpet: [1163, 1163], price: 10_700_000 }],
@@ -226,6 +238,8 @@ export const projects: Project[] = [
     startingPrice: 20_200_000,
     priceNote: "Indicative, including GST and EDC",
     taxNote: "This price already includes GST and EDC, so leave GST empty.",
+    summary:
+      "Crown at Aquaview is the highest-priced project on our list, at Mahisbathan off Sector V. It offers 3 and 4 BHK homes, with an infinity pool and a viewing deck in its sky club. The indicative prices already include GST and EDC, so remember this when you compare.",
     intro:
       "Crown at Aquaview is the highest-priced project on our list, at Mahisbathan off Sector V. Three developers are behind it: Sugam Homes, Diamond Group and Purti Homes. It has 528 homes in five towers. Carpet areas start at 981 sq ft for a 3 BHK with two toilets and go up to about 1,411 sq ft for a 4 BHK. The sky club has an infinity pool and a viewing deck, and some amenities are shared with Ideal Aquaview, so ask which ones. The indicative prices already include GST and EDC. Remember this when you compare them with projects that quote before charges.",
     homes: [

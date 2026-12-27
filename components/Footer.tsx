@@ -1,84 +1,71 @@
 import Link from "next/link";
-import { agentStates, company, disclaimers } from "@/content/company";
+import { agentStates, company } from "@/content/company";
+import { officeMapUrl } from "@/lib/format";
+import { footerLinks } from "@/lib/nav";
 import { projects } from "@/lib/projects";
-import { nav } from "@/lib/nav";
 import { CallLink } from "@/components/CallLink";
-import { Office } from "@/components/Office";
 import { Rera } from "@/components/Rera";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
-
-const link = "inline-flex min-h-11 items-center hover:underline underline-offset-4";
 
 export function Footer() {
   return (
-    <footer className="on-green bg-banyan text-white">
-      <div className="wrap pt-12 pb-8 md:pt-14 md:pb-10 lg:pt-20">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-5 gap-y-9 md:grid-cols-2 md:gap-x-10 md:gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr]">
-          <div className="max-md:col-span-full">
+    <footer className="site-foot on-green">
+      <div className="wrap">
+        <div className="foot-grid">
+          <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-white.svg" alt="Sarkar Realty" width={228} height={56} className="h-14 w-auto" loading="lazy" />
-            <p className="mt-6 max-w-sm">{company.tagline}</p>
-            <p className="mt-4 max-w-sm">An independent real estate advisory and channel partner in Kolkata and Pune. We are not a developer.</p>
-            <p className="mt-6 flex flex-wrap gap-x-7">
-              <CallLink place="footer" className={`${link} num text-xl font-semibold`} />
-              <WhatsAppLink place="footer" className={`${link} text-xl font-semibold`}>
-                WhatsApp
-              </WhatsAppLink>
-            </p>
-            {company.email && (
-              <a href={`mailto:${company.email}`} className={link}>
-                {company.email}
-              </a>
-            )}
-            <Office className="mt-3 max-w-sm" link={`${link} underline decoration-1`} />
+            <img src="/brand/logo-white.svg" alt="Sarkar Realty" width={179} height={44} className="mb-3.5 h-11 w-auto" loading="lazy" />
+            <p className="max-w-sm">An independent real estate advisory and channel partner in Kolkata and Pune. We are not a developer.</p>
           </div>
           <nav aria-label="Projects">
-            <h2 className="text-2xl">Projects</h2>
-            <ul className="mt-3">
+            <h2>Projects</h2>
+            <ul>
               {projects.map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/projects/${p.slug}`} className={link}>
-                    {p.name}
-                  </Link>
+                  <Link href={`/projects/${p.slug}`}>{p.name}</Link>
                 </li>
               ))}
             </ul>
           </nav>
           <nav aria-label="Site pages">
-            <h2 className="text-2xl">Sarkar Realty</h2>
-            <ul className="mt-3">
-              {[...nav, { href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }].map((n) => (
+            <h2>Sarkar Realty</h2>
+            <ul>
+              {footerLinks.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className={link}>
-                    {n.label}
-                  </Link>
+                  <Link href={n.href}>{n.label}</Link>
                 </li>
               ))}
               {company.social.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} rel="noopener noreferrer" target="_blank" className={link}>
+                  <a href={s.url} rel="noopener noreferrer" target="_blank">
                     {s.name}
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
-        </div>
-        <div className="mt-9 grid gap-x-10 gap-y-4 md:mt-12 border-t border-white/35 pt-6 text-base leading-normal lg:grid-cols-[1.5fr_2fr]">
           <div>
-            {agentStates.map((s) => (
-              <p key={s} data-agent={s}>
-                Agent RERA, {company.agentRera[s].state}: <Rera value={company.agentRera[s].number} />
-              </p>
-            ))}
-            <p className="mt-3">
-              <span className="num">GSTIN {company.gstin}</span>
-              <br />
-              Registered name: {company.registeredName}
-            </p>
+            <h2>Office</h2>
+            <address className="not-italic" data-office>
+              <a href={officeMapUrl} target="_blank" rel="noopener noreferrer" className="foot-link num">
+                {company.address}
+              </a>
+            </address>
+            <CallLink place="footer" className="foot-link num mt-1" />
+            {company.email && (
+              <a href={`mailto:${company.email}`} className="foot-link">
+                {company.email}
+              </a>
+            )}
           </div>
-          <p>{disclaimers.channelPartner}</p>
         </div>
+        <p className="foot-legal num">
+          {agentStates.map((s) => (
+            <span key={s} data-agent={s}>
+              Agent RERA, {company.agentRera[s].state}: <Rera value={company.agentRera[s].number} />.{" "}
+            </span>
+          ))}
+          GSTIN {company.gstin}. Please confirm all details with the developer and on the RERA website before booking.
+        </p>
       </div>
     </footer>
   );

@@ -11,7 +11,6 @@ import { BottomBar } from "@/components/BottomBar";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Overlays } from "@/components/Overlays";
-import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   metadataBase: new URL(company.url),
@@ -37,7 +36,7 @@ export const viewport: Viewport = {
 };
 
 // Without JavaScript the tools step aside and every project is listed.
-const noScript = `.budget-tool,.needs-js,button[data-open],[data-save],[data-filters],[data-filters-phone]{display:none!important}`;
+const noScript = `.needs-js,button[data-open],[data-save],[data-filters]{display:none!important}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -49,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: earlyClicks }} />
       </head>
       <body className="font-sans antialiased">
-        <a href="#main" className="btn btn-solid absolute top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">
+        <a href="#main" className="btn absolute top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">
           Skip to content
         </a>
         <Header />
@@ -59,7 +58,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <BottomBar names={Object.fromEntries(projects.map((p) => [p.slug, p.name]))} />
         <Overlays slugs={projects.map((p) => p.slug)} ai={Boolean(process.env.ANTHROPIC_API_KEY)} />
-        <Reveal />
         <Analytics />
         <JsonLd data={businessLd} />
       </body>

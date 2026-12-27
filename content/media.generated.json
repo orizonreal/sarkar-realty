@@ -20,6 +20,9 @@
       640,
       1200
     ],
+    "sell-villa": [
+      400
+    ],
     "service-buying-help": [
       400,
       800
@@ -35,6 +38,9 @@
     "service-nri": [
       400,
       800
+    ],
+    "service-premium": [
+      400
     ],
     "service-residential": [
       400,
@@ -73,26 +79,6 @@
       800,
       1005
     ]
-  },
-  "hero": {
-    "slug": "crown-at-aquaview",
-    "wide": {
-      "name": "hero-wide",
-      "widths": [
-        1024,
-        1440,
-        1836
-      ]
-    },
-    "phone": {
-      "name": "hero-phone",
-      "widths": [
-        480,
-        686
-      ],
-      "width": 686,
-      "height": 1223
-    }
   },
   "projects": {
     "crown-at-aquaview": {

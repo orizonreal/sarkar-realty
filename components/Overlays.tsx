@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
+import type { Source } from "@/lib/lead-options";
 import { EVENT, type Opening } from "@/lib/overlay";
 import { track } from "@/lib/track";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
@@ -19,25 +20,35 @@ export interface OverlayProps {
   /** The assistant stays mounted while closed. */
   open: boolean;
 }
-type Loaded = { find?: ComponentType<OverlayProps>; ask?: ComponentType<OverlayProps> };
-const load = {
+type What = Opening["what"];
+type Windows = Record<What, ComponentType<OverlayProps>>;
+const load: Record<What, () => Promise<{ default: ComponentType<OverlayProps> }>> = {
   find: () => import("@/components/finder/HomeFinder"),
   ask: () => import("@/components/assistant/Assistant"),
+  enquire: () => import("@/components/enquire/EnquirePanel"),
 };
+const events: Record<What, string> = { find: "finder_open", ask: "assistant_open", enquire: "enquiry_open" };
 
-const read = (el: HTMLElement): Opening =>
-  el.dataset.open === "find" ? { what: "find" } : { what: "ask", topic: el.dataset.topic, project: el.dataset.project };
+function read(el: HTMLElement): Opening {
+  const d = el.dataset;
+  if (d.open === "find") return { what: "find" };
+  if (d.open === "ask") return { what: "ask", topic: d.topic, project: d.project };
+  const start = { ...(d.need && { need: d.need }), ...(d.project && { interest: d.project }), ...(d.property && { propertyType: d.property }), ...(d.message && { message: d.message }) };
+  return { what: "enquire", source: d.source as Source | undefined, brochure: d.brochure !== undefined, start };
+}
+
+const closed: Record<What, Opening | null> = { find: null, ask: null, enquire: null };
 
 /**
- * Any button with data-open="find" or data-open="ask" opens the home finder or the assistant. Their code is
- * fetched only then, so pages stay light.
+ * Any button with data-open="enquire", "find" or "ask" opens the enquiry window, the home finder or the assistant.
+ * Their code is fetched only then, so pages stay light. None of them ever opens by itself.
  */
 export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
   const path = usePathname();
   const slug = path.startsWith("/projects/") ? path.split("/")[2] : undefined;
   const project = slug && slugs.includes(slug) ? slug : undefined;
-  const [loaded, setLoaded] = useState<Loaded>({});
-  const [open, setOpen] = useState<{ find: Opening | null; ask: Opening | null }>({ find: null, ask: null });
+  const [loaded, setLoaded] = useState<Partial<Windows>>({});
+  const [open, setOpen] = useState(closed);
   const [turn, setTurn] = useState(0);
   const [problem, setProblem] = useState<"slow" | "failed" | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -49,10 +60,10 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
         const Component = (await load[o.what]()).default;
         setLoaded((l) => ({ ...l, [o.what]: Component }));
         // One window at a time
-        setOpen({ find: null, ask: null, [o.what]: o });
+        setOpen({ ...closed, [o.what]: o });
         setTurn((t) => t + 1);
         setProblem(null);
-        track(o.what === "ask" ? "assistant_open" : "finder_open", { place: window.location.pathname });
+        track(events[o.what], { place: window.location.pathname });
       } catch {
         setProblem("failed");
       } finally {
@@ -85,7 +96,7 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
     };
   }, []);
 
-  const close = (what: "find" | "ask") => {
+  const close = (what: What) => {
     // Drawn at once, because a button that is still hidden cannot take the focus back
     flushSync(() => setOpen((o) => ({ ...o, [what]: null })));
     if (!opener.current?.isConnected) return;
@@ -93,16 +104,13 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
     (document.activeElement as HTMLElement | null)?.blur();
     opener.current.focus({ preventScroll: true });
   };
-  const closeFind = () => close("find");
-  const closeAsk = () => close("ask");
-  const Find = loaded.find;
-  const Ask = loaded.ask;
+  const { find: Find, ask: Ask, enquire: Enquire } = loaded;
 
   return (
     <>
       <AskButton away={Boolean(open.ask)} />
       {problem && (
-        <div role="status" className="fixed inset-x-0 bottom-[calc(var(--bar)+1rem)] z-40 mx-auto flex w-fit max-w-[92vw] items-center gap-4 border border-line bg-white px-5 py-3">
+        <div role="status" className="fixed inset-x-0 bottom-[calc(var(--bar)+1rem)] z-40 mx-auto flex w-fit max-w-[92vw] items-center gap-4 rounded-lg border border-line bg-white px-5 py-3 shadow-[0_12px_34px_rgb(8_40_26/0.2)]">
           {problem === "slow" ? (
             "Opening"
           ) : (
@@ -115,9 +123,10 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
           )}
         </div>
       )}
-      {Find && open.find && <Find turn={turn} opening={open.find} onClose={closeFind} project={project} ai={ai} open />}
+      {Find && open.find && <Find turn={turn} opening={open.find} onClose={() => close("find")} project={project} ai={ai} open />}
+      {Enquire && open.enquire && <Enquire turn={turn} opening={open.enquire} onClose={() => close("enquire")} project={project} ai={ai} open />}
       {/* The assistant stays in memory once opened, so closing it does not lose the conversation. */}
-      {Ask && <Ask turn={turn} opening={open.ask ?? { what: "ask" }} onClose={closeAsk} project={project} ai={ai} open={Boolean(open.ask)} />}
+      {Ask && <Ask turn={turn} opening={open.ask ?? { what: "ask" }} onClose={() => close("ask")} project={project} ai={ai} open={Boolean(open.ask)} />}
     </>
   );
 }

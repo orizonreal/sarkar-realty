@@ -37,5 +37,5 @@ export function ProjectPhoto({
 }
 
 export const Impression = () => (
-  <span className="absolute bottom-0 left-0 bg-white px-2.5 py-1 text-sm leading-tight text-ink">Artist&apos;s impression</span>
+  <span className="impression">Artist&apos;s impression</span>
 );

@@ -19,33 +19,37 @@ type P = SVGProps<SVGSVGElement>;
 
 export const PhoneIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M5 3.5h3.6l1.7 4.4-2.2 1.6a12.5 12.5 0 0 0 6.4 6.4l1.6-2.2 4.4 1.7V19a1.9 1.9 0 0 1-2 1.9A16.4 16.4 0 0 1 3.1 5.5 1.9 1.9 0 0 1 5 3.500Z" />
+    <path d="M6 3.5h3.5L11 8 8.8 9.7a12 12 0 0 0 5.5 5.5L16 13l4.5 1.5V18a2.5 2.5 0 0 1-2.7 2.5A15.5 15.5 0 0 1 3.5 6.2 2.5 2.5 0 0 1 6 3.5z" />
   </Icon>
 );
 export const ChatIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M12 3.500a8.5 8.5 0 0 1 0 17 8.7 8.7 0 0 1-4-1L3.5 20.500l1.1-4.300A8.5 8.5 0 0 1 12 3.500Z" />
-    <path d="M8.5 10.500h7M8.5 13.800h4.5" />
+    <path d="M4 20l1.3-4A8 8 0 1 1 8.5 19zM9 11h6M9 14h4" />
   </Icon>
 );
 export const CalendarIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M4 6.500h16V20H4zM4 10.500h16M8 3.500v4M16 3.500v4" />
+    <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
   </Icon>
 );
 export const MenuIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M3.5 7.500h17M3.5 16.500h17" />
+    <path d="M4 7h16M4 12h16M4 17h16" />
   </Icon>
 );
 export const CloseIcon = (p: P) => (
   <Icon {...p}>
-    <path d="m5.5 5.5 13 13M18.5 5.500l-13 13" />
+    <path d="m6 6 12 12M18 6 6 18" />
   </Icon>
 );
-export const ArrowIcon = ({ back, ...p }: P & { back?: boolean }) => (
+export const PrevIcon = (p: P) => (
   <Icon {...p}>
-    <path d={back ? "M19 12H5M11 6l-6 6 6 6" : "M5 12h14M13 6l6 6-6 6"} />
+    <path d="M14 5l-7 7 7 7" />
+  </Icon>
+);
+export const NextIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M10 5l7 7-7 7" />
   </Icon>
 );
 export const PlusIcon = (p: P) => (
@@ -60,40 +64,22 @@ export const MinusIcon = (p: P) => (
 );
 export const FilterIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-    <circle cx="15" cy="7" r="2" />
-    <circle cx="9" cy="17" r="2" />
-  </Icon>
-);
-export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
-  <Icon {...p} fill={filled ? "currentColor" : "none"}>
-    <path d="M12 20.2 4.700 13a4.700 4.700 0 0 1 0-6.700 4.600 4.600 0 0 1 6.600 0l.7.8.7-.8a4.600 4.600 0 0 1 6.600 0 4.700 4.700 0 0 1 0 6.700Z" />
-  </Icon>
-);
-export const AskIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M4 4.500h16v12H11l-4.500 3.700v-3.700H4Z" />
-    <path d="M9.700 8.900a2.300 2.300 0 1 1 3.400 2c-.8.4-1.100.8-1.100 1.500M12 14.300v.1" />
-  </Icon>
-);
-export const CompareIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M4 4.500h6.500v15H4zM13.500 4.500H20v15h-6.500zM4 9.500h6.500M13.500 9.500H20" />
+    <path d="M4 7h16M7 12h10M10 17h4" />
   </Icon>
 );
 export const VideoIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M3.500 6.500h11.500v11H3.500zM15 10.700l5.500-3v8.600l-5.500-3" />
+    <path d="M3.5 6.5H15v11H3.5zM15 10.7l5.5-3v8.6l-5.5-3" />
   </Icon>
 );
 export const CheckIcon = (p: P) => (
   <Icon {...p}>
-    <path d="m5 12.500 4.500 4.500L19 7.500" />
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Icon>
 );
 export const RestartIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M5 12a7 7 0 1 0 2.200-5.100L4.500 9.500M4.500 4.800v4.700h4.700" />
+    <path d="M5 12a7 7 0 1 0 2.2-5.1L4.5 9.5M4.5 4.8v4.7h4.7" />
   </Icon>
 );
 export const SendIcon = (p: P) => (
@@ -103,27 +89,112 @@ export const SendIcon = (p: P) => (
 );
 export const ShareIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M12 15V4M8 7.500 12 3.500l4 4M5 12.500V20h14v-7.500" />
+    <path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8" />
   </Icon>
 );
-export const MapIcon = (p: P) => (
+export const BrochureIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z" />
-    <circle cx="12" cy="9.500" r="2.400" />
-  </Icon>
-);
-export const HomeIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M4 11.200 12 4.500l8 6.700V20h-5.500v-5.500h-5V20H4Z" />
+    <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
   </Icon>
 );
 export const RupeeIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M7 5h10M7 9.200h10M7 5h2.800a4.200 4.200 0 0 1 0 8.400H7l7.500 6.600" />
+    <path d="M7 5h10M7 9h10M7 5h3a4 4 0 0 1 0 8H7l7 7" />
   </Icon>
 );
-export const LoanIcon = (p: P) => (
+export const HouseIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M5.500 3.500h13v17h-13zM8.500 7h7v3h-7zM8.500 13.600v.1M12 13.600v.1M15.500 13.600v.1M8.500 17v.1M12 17v.1M15.500 17v.1" />
+    <path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6" />
   </Icon>
+);
+export const BuildingIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3M16.5 13v0M16.5 17v0" />
+  </Icon>
+);
+export const PlotIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="m4 8 8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9" />
+  </Icon>
+);
+export const ShopIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 9h16l-1.5-5h-13zM5 9v11h14V9M9 20v-6h6v6" />
+  </Icon>
+);
+export const DocumentIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
+  </Icon>
+);
+export const AreaIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 4h16v16H4zM4 9h4M4 14h4M9 4v4M14 4v4" />
+  </Icon>
+);
+export const CalculatorIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M6 3h12v18H6zM9 7h6M9 12h0M12 12h0M15 12h0M9 16h0M12 16h0M15 16h0" />
+  </Icon>
+);
+export const ClubIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5a3 3 0 0 1 6 0v5" />
+  </Icon>
+);
+export const PoolIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 17c2 0 2 1.5 4.5 1.5S10 17 12 17s2 1.5 4.5 1.5S19 17 21 17M8 14V6a2.2 2.2 0 0 1 4.4 0M15 14V6a2.2 2.2 0 0 1 4.4 0M8 10h7" />
+  </Icon>
+);
+export const TreeIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 19h18M6 19v-5M6 14c-2 0-3-1.5-3-3.5S4.5 6 6 6s3 2.5 3 4.5S8 14 6 14zM16 19V9l5 3v7M11 19v-7l5-3" />
+  </Icon>
+);
+export const GymIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" />
+  </Icon>
+);
+export const BallIcon = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5v17M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12" />
+  </Icon>
+);
+export const MapIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </Icon>
+);
+export const BedIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 18v-5h18v5M3 13V6M21 13v-2a3 3 0 0 0-3-3h-7v5M3 18v1.5M21 18v1.5" />
+    <circle cx="7" cy="10" r="1.7" />
+  </Icon>
+);
+export const PeopleIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3.5 19c0-3 2.4-5 5.5-5s5.5 2 5.5 5M15 14.3c3-.6 5.5 1.5 5.5 4.7" />
+    <circle cx="9" cy="8.5" r="3" />
+    <path d="M15 5.7a3 3 0 0 1 0 5.6" />
+  </Icon>
+);
+export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Icon {...p} fill={filled ? "currentColor" : "none"}>
+    <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />
+  </Icon>
+);
+export const ArrowIcon = ({ back, ...p }: P & { back?: boolean }) => (
+  <Icon {...p}>
+    <path d={back ? "M19 12H5M11 6l-6 6 6 6" : "M5 12h14M13 6l6 6-6 6"} />
+  </Icon>
+);
+/** Points down beside a menu name */
+export const Chevron = () => (
+  <svg width="11" height="7" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <path d="m1 1 5 5 5-5" />
+  </svg>
 );
