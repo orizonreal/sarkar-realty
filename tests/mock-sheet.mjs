@@ -37,6 +37,7 @@ const book = {
   insertSheet: (n) => sheets.set(n, new Sheet()).get(n),
   getUrl: () => "https://docs.google.com/spreadsheets/d/mock",
 };
+const stored = new Map();
 let locked = false;
 let lastName = "";
 const google = {
@@ -58,6 +59,7 @@ const google = {
       emails.push(mail);
     },
   },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: (key) => stored.get(key) ?? null, setProperty: (key, value) => stored.set(key, value) }) },
   Utilities: { formatDate: (d) => d.toISOString().slice(0, 19).replace("T", " ") },
   ContentService: {
     MimeType: { JSON: "application/json" },
@@ -71,7 +73,7 @@ vm.createContext(google);
 vm.runInContext(code, google);
 
 const table = () => {
-  const [head, ...rows] = sheets.get("Enquiries")?.rows ?? [[]];
+  const [head, ...rows] = sheets.get("Leads")?.rows ?? [[]];
   return rows.map((r) => Object.fromEntries(r.map((c, i) => [head[i].text, c.text])));
 };
 const answers = new Map();
@@ -86,7 +88,7 @@ createServer((req, res) => {
       return a ? res.writeHead(200, { "Content-Type": a.type }).end(a.text) : res.writeHead(404).end();
     }
     if (url.pathname === "/emails") return json(emails);
-    if (url.pathname === "/formulas") return json((sheets.get("Enquiries")?.rows ?? []).flat().filter((c) => c.formula));
+    if (url.pathname === "/formulas") return json((sheets.get("Leads")?.rows ?? []).flat().filter((c) => c.formula));
     if (url.pathname === "/test-setup") {
       google.testSetup();
       return json(table().at(-1));

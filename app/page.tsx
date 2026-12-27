@@ -1,204 +1,320 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { areas } from "@/content/areas";
 import { company } from "@/content/company";
 import { guideItemCount } from "@/content/guide";
-import { areaSummaries, founderPhoto, projectCards } from "@/lib/projects";
 import { faqLd, homeFaq } from "@/lib/faq";
+import { suggestions } from "@/lib/filters";
 import { interestGroups } from "@/lib/interests";
-import { fromPrice, plural } from "@/lib/format";
+import { propertyTypes, SELL } from "@/lib/lead-options";
+import { founderPhoto, projectCards } from "@/lib/projects";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import { Art } from "@/components/Art";
+import { Banner, type Slide } from "@/components/Banner";
+import { Basics } from "@/components/Basics";
 import { CallLink } from "@/components/CallLink";
-import { ContactDetails } from "@/components/ContactDetails";
 import { CostPlanner } from "@/components/CostPlanner";
+import { EnquireButton } from "@/components/EnquireButton";
+import { Explore } from "@/components/Explore";
 import { Faq } from "@/components/Faq";
 import { FounderPhoto } from "@/components/FounderPhoto";
-import { Hero } from "@/components/Hero";
-import { HomesChosen } from "@/components/HomesChosen";
-import { Journey } from "@/components/Journey";
 import { LeadForm } from "@/components/LeadForm";
-import { ProjectPhoto } from "@/components/ProjectPhoto";
-import { ServicePanels } from "@/components/ServicePanels";
+import { AreaConverter, Affordability } from "@/components/OtherTools";
+import { SearchPanel } from "@/components/SearchPanel";
+import { SelectedHomes } from "@/components/SelectedHomes";
+import { Tabs } from "@/components/Tabs";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { AreaIcon, BuildingIcon, ChatIcon, CheckIcon, DocumentIcon, HouseIcon, MapIcon, PhoneIcon, PlotIcon, ShopIcon } from "@/components/icons";
 
 export const metadata = pageMeta({
   title: "Sarkar Realty | Homes in Kolkata and Pune at your budget",
-  description:
-    "Find a home that feels right in Madhyamgram, EM Bypass, Rajpur, Sector V or Hadapsar. Set your budget, compare prices, then call, WhatsApp or book a visit.",
+  description: "Find a home that feels right in Madhyamgram, EM Bypass, Rajpur, Sector V or Hadapsar. Search by area, size and budget, then call, WhatsApp or book a visit.",
   path: "/",
   image: "home",
 });
 
-// The feature comes first. The rest run from the lowest starting price up.
-const FEATURE = "srijan-spacia";
-const homes = [...projectCards].sort((a, b) => Number(b.slug === FEATURE) - Number(a.slug === FEATURE) || a.price - b.price);
+const START = "srijan-spacia";
+
+const slideOrder = ["crown-at-aquaview", START, "srijan-orizon", "srijan-nirvana", "dtc-good-earth", "majestique-rhythm-county"];
+const slides = [...projectCards]
+  .sort((a, b) => slideOrder.indexOf(a.slug) - slideOrder.indexOf(b.slug))
+  .flatMap(({ slug, name, homes, priceText, registered, photo }): Slide[] => (photo ? [{ slug, name, homes, priceText, registered, photo }] : []));
+
+const picks = [
+  { art: "service-residential", label: "Buy a home", href: "/projects" },
+  { art: "service-new-launch", label: "New projects", href: "/#homes" },
+  { art: "sell-villa", label: "Bungalows", href: "/projects?type=bungalow" },
+  { art: "service-buying-help", label: "Sell property", href: "/sell" },
+  { art: "tool-emi", label: "EMI and loan", href: "/#cost" },
+  { art: "tool-compare", label: "Compare homes", href: "/compare" },
+  { art: "service-nri", label: "From abroad", href: "/guides/buying-from-abroad" },
+  { art: "tool-buyers-guide", label: "Buyer guides", href: "/buyers-guide" },
+];
+
+const services: { name: string; text: string; art: string; action: ReactNode }[] = [
+  {
+    name: "Everyday homes",
+    text: "Matched to your budget, area and family.",
+    art: "service-residential",
+    action: (
+      <button type="button" data-open="find" className="more">
+        Find my home
+      </button>
+    ),
+  },
+  { name: "Premium homes", text: "Compare layout, facilities and running costs.", art: "service-premium", action: <Link href="/projects?budget=150" className="more">View homes</Link> },
+  { name: "New launches", text: "Check RERA, payment plan and completion date.", art: "service-new-launch", action: <Link href="/projects" className="more">See projects</Link> },
+  {
+    name: "Buying from abroad",
+    text: "Video calls, and details on WhatsApp.",
+    art: "service-nri",
+    action: (
+      <EnquireButton source="Home form" need="Video call" className="more">
+        Book a call
+      </EnquireButton>
+    ),
+  },
+  {
+    name: "Investment",
+    text: "Weigh location, price and holding time.",
+    art: "service-investment",
+    action: (
+      <EnquireButton source="Home form" need="Call back" message="I would like to discuss a property investment." className="more">
+        Discuss my plan
+      </EnquireButton>
+    ),
+  },
+];
+
+const sellIcons = [BuildingIcon, HouseIcon, PlotIcon, ShopIcon];
+
+const steps = [
+  { text: "Tell us what you need", art: "tool-contact" },
+  { text: "Compare the right homes", art: "tool-compare" },
+  { text: "Visit with us", art: "service-site-visit" },
+  { text: "Know the full cost", art: "tool-emi" },
+  { text: "Move ahead with support", art: "service-buying-help" },
+];
 
 const checks = [
-  { title: "Ask for the complete cost sheet", text: "Floor-rise, parking, GST, stamp duty and deposits sit on top of the advertised price." },
-  { title: "Look up the RERA number yourself", text: "Check the registration and the completion date on the state RERA website." },
-  { title: "Compare carpet area, not just BHK", text: "Two 3 BHK flats can differ by more than 200 sq ft inside the walls." },
+  { icon: DocumentIcon, title: "Ask for the complete cost sheet", text: "Floor-rise, parking, GST, stamp duty and deposits are added to the price." },
+  { icon: CheckIcon, title: "Look up the RERA number yourself", text: "Check the registration and completion date on the state RERA website." },
+  { icon: AreaIcon, title: "Compare carpet area, not just BHK", text: "Two 3 BHK flats can differ by more than 200 sq ft inside." },
 ];
+
+const places = [...new Set([...projectCards.map((p) => (p.city === "Pune" ? "Hadapsar, Pune" : p.locality.replace(/, Kolkata$/, ""))), ...areas.map((a) => a.name)])];
+const costHomes = projectCards.map(({ slug, name, homePrices, priceNote, taxNote }) => ({ slug, name, homePrices, priceNote, taxNote }));
 
 export default function Home() {
   return (
-    <div className="home">
-      <Hero />
-
-      <section aria-label="Sarkar Realty in short" className="border-b border-line">
-        <ul className="wrap flex flex-wrap items-center gap-x-5 gap-y-0.5 py-4 leading-snug text-balance sm:gap-x-7 sm:text-lg sm:py-6 sm:[&>li+li]:border-l sm:[&>li+li]:border-line sm:[&>li+li]:pl-7">
-          <li>{company.founderSince}</li>
-          <li>Kolkata and Pune</li>
-          <li>{projectCards.length === 6 ? "Six" : projectCards.length} current projects</li>
-        </ul>
-      </section>
-
-      <HomesChosen projects={homes} />
-
-      <ServicePanels />
-
-      <section aria-labelledby="area-title" data-areas>
-        <div className="wrap pb-6 md:pb-9 lg:pb-12" data-rise>
-          <h2 id="area-title" className="h2">
-            Browse by area
-          </h2>
-        </div>
-        <ul className="wrap grid grid-cols-2 gap-x-4 gap-y-7 md:gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-          {areaSummaries.map((a) => (
-            <li key={a.id} className="group relative flex flex-col bg-white">
-              <ProjectPhoto name={a.from?.name ?? a.name} photo={a.photo} position={a.picture.position} sizes="(min-width: 1344px) 302px, (min-width: 1024px) 23vw, 46vw" frame={2 / 3} className="aspect-[3/4] lg:aspect-[5/8]" />
-              <div className="pt-4 lg:pt-6">
-                <h3 className="h3">
-                  <Link href={`/projects?area=${a.id}`} className="underline-offset-[6px] group-hover:underline group-hover:decoration-1 after:absolute after:inset-0">
-                    {a.name}
-                  </Link>
-                </h3>
-                <p className="mt-1.5 leading-snug text-soft">{a.places}</p>
-                <p className="num mt-2 leading-snug">
-                  {plural(a.count, "project")}
-                  <br />
-                  {fromPrice(a.lowest.startingPrice, a.lowest.approximatePrice)}
-                </p>
-                <p className="mt-2 text-base leading-snug text-soft">Picture: {a.from?.name}</p>
-              </div>
+    <>
+      <Banner slides={slides} />
+      <div className="wrap" data-search>
+        <SearchPanel suggest={suggestions(projectCards, places)} />
+        <ul className="picks">
+          {picks.map((p) => (
+            <li key={p.label}>
+              <Link href={p.href}>
+                <Art name={p.art} sizes="84px" />
+                {p.label}
+              </Link>
             </li>
           ))}
         </ul>
+      </div>
+
+      <section id="homes" className="section pt-12" aria-labelledby="homes-title">
+        <div className="wrap">
+          <SelectedHomes homes={projectCards} />
+        </div>
       </section>
 
-      <section className="section mt-(--space) bg-mist" aria-labelledby="founder-title">
-        <div className="wrap grid items-center gap-x-16 gap-y-7 md:grid-cols-12 md:gap-x-10 lg:gap-x-16" data-rise>
-          {founderPhoto && (
-            <div className="md:col-span-5">
-              <FounderPhoto photo={founderPhoto} sizes="(min-width: 1024px) 416px, (min-width: 768px) 38vw, 216px" className="w-[234px] md:mx-auto md:w-full md:max-w-[440px]" />
+      <section id="call-back" className="section pt-0" aria-label="Quick call back">
+        <div className="wrap">
+          <LeadForm look="strip" source="Quick call back" known={{ need: "Call back" }} fields={["name", "mobile"]} submit="Call me back">
+            <h2>Want help choosing?</h2>
+          </LeadForm>
+        </div>
+      </section>
+
+      <section id="areas" className="section bg-mist" aria-labelledby="areas-title">
+        <div className="wrap">
+          <Explore />
+        </div>
+      </section>
+
+      <section id="services" className="section" aria-labelledby="services-title">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="services-title" className="h2">
+              How we help you find a home
+            </h2>
+            <Link href="/services" className="more">
+              All services
+            </Link>
+          </div>
+          <ul className="services">
+            {services.map((s) => (
+              <li key={s.name} className="service">
+                <Art name={s.art} sizes="118px" />
+                <h3>{s.name}</h3>
+                <p>{s.text}</p>
+                {s.action}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="sell" className="section pt-0" aria-labelledby="sell-title">
+        <div className="wrap">
+          <div className="sell-row">
+            <Art name="sell-villa" sizes="132px" className="h-auto w-full" />
+            <div>
+              <h2 id="sell-title">Want to sell your property?</h2>
+              <p>Share the details and Monotosh will call you to discuss the next steps.</p>
             </div>
-          )}
-          <div className={founderPhoto ? "md:col-span-7" : "md:col-span-12"}>
+            <ul className="sell-types">
+              {propertyTypes.map((type, i) => {
+                const Icon = sellIcons[i];
+                return (
+                  <li key={type}>
+                    <EnquireButton source="Home sell section" need={SELL} propertyType={type} className="tile">
+                      <Icon className="icon-l" />
+                      {type}
+                    </EnquireButton>
+                  </li>
+                );
+              })}
+            </ul>
+            <EnquireButton source="Home sell section" need={SELL}>
+              Sell my property
+            </EnquireButton>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" className="section bg-mist" aria-labelledby="founder-title">
+        <div className="wrap founder">
+          {founderPhoto && <FounderPhoto photo={founderPhoto} sizes="270px" />}
+          <div>
             <h2 id="founder-title" className="h2">
               Meet Monotosh Sarkar
             </h2>
-            <p className="lead mt-3 text-soft md:mt-4">
-              {company.founderRole}
-              <br />
-              {company.since}
+            <p className="mt-1.5 text-soft">
+              {company.founderRole}. {company.since}.
             </p>
-            <p className="mt-5 font-display text-[clamp(1.375rem,1.15rem+1.05vw,2.125rem)] leading-[1.32] text-banyan md:mt-8">
-              Monotosh founded Sarkar Realty to help buyers in Kolkata and Pune. His approach is simple: understand what you need, match it to your budget and give you
-              clear information.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 md:mt-9">
-              <CallLink place="founder" className="btn btn-solid num">
+            <p className="mt-2.5 max-w-[640px] text-lg">He starts with what you need, matches it to your budget and gives you clear information.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <CallLink place="founder" className="btn num">
                 Call {company.phoneDisplay}
               </CallLink>
               <WhatsAppLink place="founder">WhatsApp</WhatsAppLink>
-              <Link href="/about" className="link link-row">
-                His career and our story
-              </Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <Journey />
-
-      <section id="cost" className="section bg-mist" aria-labelledby="cost-title">
-        <div className="wrap">
-          <div className="grid gap-x-16 gap-y-4 lg:grid-cols-12 lg:items-end" data-rise>
-            <h2 id="cost-title" className="h2 lg:col-span-7">
-              Know the full cost, then the EMI
-            </h2>
-            <p className="lead text-soft lg:col-span-5">The advertised price is only the start. Add what applies to your home and see the total.</p>
-          </div>
-          <div className="mt-7 md:mt-10 lg:mt-14">
-            <CostPlanner homes={homes} start={FEATURE} short />
-            <noscript>
-              <p>The cost planner needs JavaScript. Call {company.phoneDisplay} and we can go through the cost sheet with you.</p>
-            </noscript>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="guide-title">
-        <div className="wrap grid gap-x-16 gap-y-7 md:gap-y-10 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-6" data-rise>
-            <h2 id="guide-title" className="h2">
-              Three checks before you book
-            </h2>
-            <ol className="mt-6 md:mt-8">
-              {checks.map((c) => (
-                <li key={c.title} className="border-t border-line py-4 md:py-6">
-                  <h3 className="h3">{c.title}</h3>
-                  <p className="mt-2 max-w-xl text-soft">{c.text}</p>
+            <ol className="steps">
+              {steps.map((s, i) => (
+                <li key={s.text}>
+                  <Art name={s.art} sizes="84px" />
+                  <span>
+                    {i + 1}. {s.text}
+                  </span>
                 </li>
               ))}
             </ol>
-            <Link href="/buyers-guide" className="btn btn-solid mt-3">
-              Open the {guideItemCount}-point guide
-            </Link>
-          </div>
-          {/* Left out on phones, where the page is long enough. The guide itself shows it. */}
-          <div className="max-md:hidden lg:col-span-6">
-            <Art name="tool-buyers-guide" sizes="(min-width: 1024px) 560px, 420px" className="mx-auto h-auto w-[420px] lg:w-full lg:max-w-[560px]" />
           </div>
         </div>
       </section>
 
-      <section className="section border-t border-line" aria-labelledby="faq-title">
-        <div className="wrap grid gap-x-16 gap-y-6 md:gap-y-8 lg:grid-cols-12">
-          <div className="lg:col-span-4" data-rise>
-            <h2 id="faq-title" className="h2">
-              Common questions
-            </h2>
-            <button type="button" data-open="ask" className="btn btn-line mt-5 md:mt-7">
-              Ask your own
-            </button>
+      <section id="tools" className="section" aria-labelledby="tools-title">
+        <div className="wrap">
+          <Tabs
+            title="Home buying tools"
+            titleId="tools-title"
+            line="Know the full cost before you decide."
+            label="Choose a tool"
+            tabs={[
+              { id: "cost", label: "EMI and full cost", content: <CostPlanner homes={costHomes} start={START} /> },
+              { id: "afford", label: "What can I afford?", content: <Affordability /> },
+              { id: "converter", label: "Area converter", content: <AreaConverter /> },
+            ]}
+          />
+          <noscript>
+            <p>These tools need JavaScript. Call {company.phoneDisplay} and we can go through the cost sheet with you.</p>
+          </noscript>
+        </div>
+      </section>
+
+      <section id="checks" className="section pt-0">
+        <div className="wrap two">
+          <div className="relative">
+            <Art name="tool-buyers-guide" sizes="82px" className="clip-art" />
+            <h2 className="h2-s mb-4">Three checks before you book</h2>
+            <ul className="points">
+              {checks.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <Icon />
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Link href="/buyers-guide#checklist" className="btn btn-line mt-5">
+              Open the {guideItemCount}-point guide
+            </Link>
           </div>
-          <div className="lg:col-span-8">
+          <div>
+            <h2 className="h2-s mb-4">Common questions</h2>
             <Faq items={homeFaq} />
           </div>
         </div>
         <JsonLd data={faqLd(homeFaq)} />
       </section>
 
+      <section id="guides" className="section pt-0" aria-labelledby="guides-title">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="guides-title" className="h2">
+              Property basics
+            </h2>
+            <Link href="/buyers-guide" className="more">
+              All guides
+            </Link>
+          </div>
+          <Basics />
+        </div>
+      </section>
+
       <section id="visit" className="section bg-mist" aria-labelledby="visit-title">
-        <div className="wrap grid gap-x-16 gap-y-7 md:gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-5" data-rise>
+        <div className="wrap visit">
+          <div>
             <h2 id="visit-title" className="h2">
               Book a visit
             </h2>
-            <p className="lead mt-4 max-w-md text-soft">See the home in person or on a video call. Tell us which one, and when it suits you.</p>
-            <div className="mt-9 max-lg:hidden">
-              <ContactDetails place="home_visit" />
-            </div>
+            <p className="mt-2 text-soft">See the home in person or on a video call.</p>
+            <ul className="reach">
+              <li>
+                <PhoneIcon />
+                <CallLink place="home_visit" className="tap num hover:underline" />
+              </li>
+              <li>
+                <ChatIcon />
+                <WhatsAppLink place="home_visit" className="tap hover:underline">
+                  WhatsApp Monotosh
+                </WhatsAppLink>
+              </li>
+              <li>
+                <MapIcon />
+                <span>{company.address}</span>
+              </li>
+            </ul>
           </div>
-          <div className="lg:col-span-7">
-            <div id="video-call" className="border border-line bg-white p-5 sm:p-9 lg:p-11">
-              <LeadForm form="home-visit" groups={interestGroups} />
-            </div>
-            <div className="mt-7 md:mt-10 lg:hidden">
-              <ContactDetails place="home_visit" short />
-            </div>
+          <div id="video-call" className="box">
+            <LeadForm source="Home form" fields={["interest", "budget", "visitDate", "visitTime", "name", "mobile"]} groups={interestGroups} submit="Send my request" />
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

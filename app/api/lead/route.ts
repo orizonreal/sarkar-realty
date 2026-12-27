@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { normaliseMobile, validateLead, type LeadInput } from "@/lib/lead";
 import { interests } from "@/lib/interests";
-import { meetOptions } from "@/lib/lead-options";
+import { SELL, sources, type Source } from "@/lib/lead-options";
 import { foreignOrigin, limited, visitorIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -17,6 +17,9 @@ const reply = (status: number, body: Record<string, unknown>) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const text = (value: unknown, max = 200) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
+/** Made by the form. The same enquiry sent twice carries the same ID, and the sheet keeps only one row for it. */
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 /**
  * Google answers 200 even when a script fails, so the status proves nothing. The sheet script sends back this
  * lead's own ID only after it has read the saved row. Anything else counts as a failure.
@@ -29,6 +32,14 @@ async function saved(res: Response, id: string) {
   } catch {
     return false;
   }
+}
+
+/** The page the form was on, with the campaign tags the visitor arrived with, if any. */
+function pageOf(data: Record<string, unknown>) {
+  const utm = data.utm && typeof data.utm === "object" ? (data.utm as Record<string, unknown>) : {};
+  const tags = new URLSearchParams();
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) if (text(utm[key], 120)) tags.set(key, text(utm[key], 120));
+  return `${text(data.page)}${tags.size ? `?${tags}` : ""}`;
 }
 
 export async function POST(request: Request) {
@@ -50,47 +61,60 @@ export async function POST(request: Request) {
   // Honeypot and minimum fill time. Never answer "sent" for something we dropped.
   if (text(data.website) || !(Number(data.elapsed) >= MIN_FILL_MS)) return reply(400, { ok: false, reason: "check" });
 
+  const source = text(data.source, 40) as Source;
+  if (!sources.includes(source)) return reply(400, { ok: false, reason: "source" });
   const input: LeadInput = {
     name: text(data.name, 100).replace(/\s+/g, " "),
     country: text(data.country, 4),
     mobile: text(data.mobile, 30),
+    need: text(data.need, 40),
     interest: text(data.interest),
-    budget: text(data.budget),
-    meet: text(data.meet, 10),
+    homeSize: text(data.homeSize, 20),
+    budget: text(data.budget, 60),
     visitDate: text(data.visitDate, 10),
     visitTime: text(data.visitTime, 20),
+    message: text(data.message, 700),
+    propertyType: text(data.propertyType, 40),
+    locality: text(data.locality).replace(/\s+/g, " "),
+    propertySize: text(data.propertySize),
+    expectedPrice: text(data.expectedPrice),
+    propertyStatus: text(data.propertyStatus, 40),
     consent: data.consent === true,
   };
-  const errors = validateLead(input, interests);
+  const errors = validateLead(input, source, interests);
   if (Object.keys(errors).length) return reply(422, { ok: false, reason: "invalid", errors });
 
   const webhook = process.env.LEAD_WEBHOOK_URL;
   const secret = process.env.LEAD_WEBHOOK_SECRET;
-  const id = randomUUID();
+  const id = ID.test(text(data.id, 36)) ? text(data.id, 36) : randomUUID();
   if (!webhook || !secret) {
     console.error(`lead ${id}: ${webhook ? "LEAD_WEBHOOK_SECRET" : "LEAD_WEBHOOK_URL"} is not set, lead not sent`);
     return reply(503, { ok: false, reason: "unavailable" });
   }
 
-  const utm = data.utm && typeof data.utm === "object" ? (data.utm as Record<string, unknown>) : {};
+  const selling = input.need === SELL;
   const lead = {
     secret,
     id,
     receivedAt: new Date(now).toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }),
-    form: text(data.form, 40),
-    page: text(data.page, 200),
     name: input.name,
     mobile: normaliseMobile(input.country, input.mobile),
-    project: input.interest,
-    budget: input.budget,
+    need: input.need,
+    // For someone who is selling, this is where their property is
+    project: selling ? input.locality : input.interest,
+    homeSize: selling ? "" : input.homeSize,
+    budget: selling ? "" : input.budget,
     visitDate: input.visitDate,
-    // "Video call, Evening". It goes in the existing column, so the sheet script does not have to change.
-    visitTime: [meetOptions.find((m) => m.value === input.meet)?.label, input.visitTime].filter(Boolean).join(", "),
-    utm_source: text(utm.utm_source, 120),
-    utm_medium: text(utm.utm_medium, 120),
-    utm_campaign: text(utm.utm_campaign, 120),
-    utm_term: text(utm.utm_term, 120),
-    utm_content: text(utm.utm_content, 120),
+    visitTime: input.visitTime,
+    message: input.message,
+    source,
+    page: pageOf(data),
+    consent: "Yes",
+    status: "New",
+    propertyType: selling ? input.propertyType : "",
+    propertySize: selling ? input.propertySize : "",
+    expectedPrice: selling ? input.expectedPrice : "",
+    propertyStatus: selling ? input.propertyStatus : "",
   };
 
   try {

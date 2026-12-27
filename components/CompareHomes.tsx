@@ -53,7 +53,7 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
       label: "Starting price",
       cell: (h) => (
         <>
-          <span className="price block text-xl md:text-2xl">{h.card.priceText}</span>
+          <span className="num block text-lg font-bold md:text-xl">{h.card.priceText}</span>
           <span className="mt-1 block text-base leading-snug text-soft">{h.card.priceNote}</span>
         </>
       ),
@@ -105,14 +105,14 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
         <AddressReader onChange={setAsked} />
       </Suspense>
       <div role="group" aria-label="Choose up to three homes" className="needs-js">
-        <p role="status" className="lead text-soft">
+        <p role="status" className="text-soft">
           {chosen.length === 0
             ? "Choose two or three homes to see them side by side. Homes you save with the heart appear here too."
             : chosen.length === MAX
               ? "Three homes chosen. Take one out to add another."
               : `${chosen.length === 1 ? "One home chosen. Add one or two more" : "Two homes chosen. You can add one more"}.`}
         </p>
-        <ul className="mt-6 grid grid-cols-2 gap-2 max-[359px]:grid-cols-1 sm:gap-3 lg:grid-cols-3">
+        <ul className="compare-picks mt-4">
           {homes.map(({ card: p }) => {
             const on = chosen.includes(p.slug);
             return (
@@ -122,9 +122,9 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
                   aria-pressed={on}
                   disabled={!on && chosen.length === MAX}
                   onClick={() => choose(p.slug)}
-                  className={`flex h-full min-h-[60px] w-full items-center gap-2 border p-3 sm:min-h-[76px] text-left leading-tight sm:gap-4 sm:p-2 sm:pr-4 enabled:hover:border-banyan disabled:opacity-55 ${on ? "border-banyan bg-mist" : "border-field"}`}
+                  className="tile"
                 >
-                  <ProjectPhoto name={p.name} photo={p.photo && { ...p.photo, impression: false, alt: "" }} sizes="80px" className="size-[60px] flex-none max-sm:hidden" />
+                  <ProjectPhoto name={p.name} photo={p.photo && { ...p.photo, impression: false, alt: "" }} sizes="60px" className="compare-pic" />
                   <span className="flex-1">
                     <span className="block font-semibold">{p.name}</span>
                     <span className="num mt-0.5 block text-base text-soft">{p.priceText.replace(/ (lakh|crore)/g, "\u00a0$1")}</span>
@@ -138,9 +138,9 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
       </div>
 
       {shown.length > 0 && (
-        <div className="mt-14 lg:mt-20">
+        <div className="panel mt-7 mb-0">
           {/* Three homes do not fit side by side on a phone, so the table scrolls sideways there. */}
-          <div role="region" aria-label="Homes side by side" tabIndex={0} className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0" data-compare>
+          <div role="region" aria-label="Homes side by side" tabIndex={0} className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0" data-compare>
             <table role="table" className={`w-full table-fixed text-left align-top max-md:block ${shown.length === 3 ? "max-md:w-[600px]" : ""}`}>
               <caption className="sr-only">{shown.map((h) => h.card.name).join(", ")} side by side</caption>
               <thead role="rowgroup" className="max-md:block">
@@ -149,10 +149,10 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
                   {shown.map(({ card: p }) => (
                     <th key={p.slug} role="columnheader" scope="col" className="pb-4 align-bottom font-normal md:pl-6">
                       <div className="relative mb-4">
-                        <ProjectPhoto name={p.name} photo={p.photo} sizes="(min-width: 768px) 39vw, 50vw" className="aspect-[4/3]" />
+                        <ProjectPhoto name={p.name} photo={p.photo} sizes="(min-width: 768px) 39vw, 50vw" className="aspect-[16/10] rounded-xl" />
                         <SaveButton slug={p.slug} name={p.name} />
                       </div>
-                      <Link href={`/projects/${p.slug}`} className="inline-flex min-h-11 items-end font-display text-2xl leading-[1.1] text-banyan underline-offset-4 hover:underline lg:text-3xl">
+                      <Link href={`/projects/${p.slug}`} className="inline-flex min-h-11 items-end font-display text-[1.4375rem] leading-[1.15] text-banyan underline-offset-4 hover:underline">
                         {p.name}
                       </Link>
                     </th>
@@ -161,12 +161,12 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
               </thead>
               <tbody role="rowgroup" className="max-md:block">
                 {rows.map((r) => (
-                  <tr key={r.label} role="row" className="border-b border-line max-md:grid max-md:gap-x-4 max-md:py-4" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
-                    <th role="rowheader" scope="row" className="py-5 pr-4 align-top font-normal text-soft max-md:sticky max-md:left-0 max-md:col-span-full max-md:w-fit max-md:py-0 max-md:pb-0.5 max-md:text-base">
+                  <tr key={r.label} role="row" className="border-b border-line max-md:grid max-md:gap-x-4 max-md:py-3" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
+                    <th role="rowheader" scope="row" className="py-3.5 pr-4 align-top font-normal text-soft max-md:sticky max-md:left-0 max-md:col-span-full max-md:w-fit max-md:py-0 max-md:pb-0.5 max-md:text-base">
                       {r.label}
                     </th>
                     {shown.map((h) => (
-                      <td key={h.card.slug} role="cell" className="min-w-0 py-5 align-top max-md:py-0 md:pl-6">
+                      <td key={h.card.slug} role="cell" className="min-w-0 py-3.5 align-top max-md:py-0 md:pl-6">
                         {r.cell(h)}
                       </td>
                     ))}
@@ -176,10 +176,10 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
             </table>
           </div>
           <p className="mt-5 max-w-3xl text-soft">Prices are not like for like. Read the note under each one, and ask for the complete cost sheets before you decide.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
-              className="btn btn-solid"
+              className="btn"
               onClick={() => {
                 track("shortlist_share", { place: "compare" });
                 window.open(shareShortlist(shown.map((h) => h.card)), "_blank", "noopener");

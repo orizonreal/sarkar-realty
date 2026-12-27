@@ -3,6 +3,8 @@ import { projects } from "../content/projects";
 import { act, greeting, say, type Turn } from "../lib/assistant/reply";
 import { understand } from "../lib/assistant/understand";
 import { formatPrice } from "../lib/format";
+import { interests } from "../lib/interests";
+import { validateLead, type LeadInput } from "../lib/lead";
 
 // No browser needed, so once is enough.
 test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium-1440"));
@@ -10,6 +12,13 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium-1440"));
 const ask = (text: string, project?: string) => say(greeting(project).chat, text);
 const words = (t: Turn) => [...t.reply.text, ...(t.reply.rows ?? []).flatMap((r) => [r.label, r.value, r.detail ?? ""]), ...(t.reply.cards ?? []).map((c) => c.why ?? "")].join(" ").replace(/\u00a0/g, " ").trim();
 const cards = (t: Turn) => (t.reply.cards ?? []).map((c) => c.slug);
+/** What goes with the small form, or undefined when no form is shown. */
+const form = (t: Turn) => (t.reply.widget?.kind === "lead" ? t.reply.widget : undefined);
+const press = (t: Turn, label: string) => {
+  const b = t.reply.buttons.find((x) => x.label === label);
+  if (!b || !("act" in b)) throw new Error(`no button "${label}", only ${t.reply.buttons.map((x) => x.label).join(", ")}`);
+  return act(t.chat, b.act);
+};
 
 test("finds homes from short, mixed and misspelt messages", () => {
   const cases: [string, string[]][] = [
@@ -80,7 +89,7 @@ test("knows which project page it is on", () => {
   expect(greeting("srijan-spacia").reply.text[0]).toContain("You are looking at Srijan Spacia");
   expect(words(ask("price?", "srijan-spacia"))).toContain("₹81.30 lakh");
   expect(words(ask("possession kab milega", "srijan-spacia"))).toContain("31 December 2032");
-  expect(ask("book a visit", "srijan-spacia").reply.widget).toMatchObject({ kind: "lead", meet: "visit", project: "srijan-spacia" });
+  expect(form(ask("book a visit", "srijan-spacia"))?.known).toMatchObject({ need: "Site visit", interest: "Srijan Spacia" });
   // Without a project it asks which one
   expect(words(ask("possession kab milega"))).toBe("Which project's possession would you like?");
 });
@@ -109,10 +118,10 @@ test("other subjects lead to the right place", () => {
   expect(ask("emi for 50 lakh at 8.5% for 20 years").reply.text[0]).toBe("About ₹43,391 a month.");
   expect(ask("home loan emi").reply.widget).toMatchObject({ kind: "emi" });
   expect(words(ask("home loan emi")), "no rate is guessed").not.toMatch(/\d ?%/);
-  expect(ask("video call from dubai").reply.widget).toMatchObject({ kind: "lead", meet: "video" });
-  expect(ask("ghor dekhte chai").reply.widget).toMatchObject({ kind: "lead", meet: "visit" });
-  expect(ask("please call me back").reply.widget).toMatchObject({ kind: "lead", meet: "call" });
-  expect(ask("broucher of nirvana").reply.widget).toMatchObject({ brochure: true, project: "srijan-nirvana" });
+  expect(form(ask("video call from dubai"))?.known.need).toBe("Video call");
+  expect(form(ask("ghor dekhte chai"))?.known.need).toBe("Site visit");
+  expect(form(ask("please call me back"))?.known.need).toBe("Call back");
+  expect(form(ask("broucher of nirvana"))?.known).toMatchObject({ interest: "Srijan Nirvana", message: "Please send me the brochure of Srijan Nirvana." });
   expect(ask("new town me flat hai?").reply.text[0]).toContain("do not have a project in New Town");
   expect(ask("are you a robot").reply.text[0]).toContain("automated assistant, not a person");
   for (const text of ["Are you human?", "are you a real person", "is this a real human", "am I talking to a person?", "Are you an agent?", "aap insaan ho?"])
@@ -122,12 +131,60 @@ test("other subjects lead to the right place", () => {
   expect(words(ask("compare spacia and good earth"))).toMatch(/₹81.30 lakh/);
   // A phone number typed in the chat is not kept. It has to go through the form with its consent box.
   const number = ask("my number is 9830012345");
-  expect(number.reply.widget).toMatchObject({ kind: "lead", meet: "call" });
+  expect(form(number)?.known.need).toBe("Call back");
   expect(JSON.stringify(number)).not.toContain("9830012345");
   // Unclear: says so, and still offers buttons and WhatsApp
   const lost = ask("asdf qwer");
   expect(lost.unsure).toBe(true);
   expect(lost.reply.buttons.length).toBeGreaterThan(5);
+});
+
+test("the form comes only when it is asked for", () => {
+  // Never at the start, and never together with an answer
+  for (const slug of [undefined, ...projects.map((p) => p.slug)]) expect(form(greeting(slug)), slug).toBeUndefined();
+  for (const text of ["namaste", "3bhk under 1 cr", "good earth price", "spacia possession kab milega", "bungalow in rajpur", "emi for 50 lakh at 8.5% for 20 years", "10% discount", "asdf qwer", "where is your office"]) expect(form(ask(text)), text).toBeUndefined();
+  // After an answer or some homes there is one button for it
+  for (const text of ["3bhk under 1 cr", "good earth price", "nirvana carpet area", "bungalow in rajpur"]) expect(ask(text).reply.buttons.filter((b) => b.label === "Send enquiry"), text).toHaveLength(1);
+  // Or when someone says so in their own words
+  for (const text of ["call me", "please contact me", "I am interested", "call me back", "mujhe call karo", "amake phone korun"]) expect(form(ask(text)), text).toBeDefined();
+  expect(form(ask("I am interested in crown"))?.known).toMatchObject({ need: "Buy a home", interest: "Crown at Aquaview" });
+});
+
+test("what the buyer already said goes along with the form", () => {
+  const found = ask("3 bhk madhyamgram 85 lakh");
+  expect(form(press(found, "Send enquiry"))?.known).toMatchObject({ need: "Buy a home", interest: "North Kolkata (Madhyamgram)", homeSize: "3 BHK", budget: "₹75 lakh to ₹1 crore" });
+  // One project on the table: that one
+  expect(form(press(ask("bungalow in rajpur under 1.2 cr"), "Send enquiry"))?.known).toMatchObject({ interest: "Srijan Nirvana", homeSize: "Bungalow", budget: "₹1 to 1.5 crore" });
+  expect(form(press(ask("good earth price"), "Send enquiry"))?.known.interest).toBe("DTC Good Earth");
+  // Nothing said, nothing made up
+  expect(form(ask("call me"))?.known).toEqual({ need: "Call back", interest: "", homeSize: "", budget: "" });
+  // "Not now" closes the form, and she goes on without asking again
+  const later = act(press(found, "Send enquiry").chat, "later");
+  expect(form(later)).toBeUndefined();
+  expect(words(later)).toBe("No problem. What would you like to know next?");
+  expect(later.reply.buttons.map((b) => b.label)).not.toContain("Send enquiry");
+  expect(later.chat.needs).toMatchObject({ area: "north-kolkata", homes: "3" });
+});
+
+test("someone who wants to sell gets the short sell form, and no promises", () => {
+  const cases: [string, string][] = [
+    ["I want to sell my flat", "Apartment"],
+    ["sell my house in barasat", "House or villa"],
+    ["mera flat bechna hai", "Apartment"],
+    ["amar bari bikri korte chai", "House or villa"],
+    ["want to sell a plot in rajarhat", "Plot"],
+    ["i want to sell my shop", "Shop or office"],
+    ["I want to sell my property", ""],
+  ];
+  for (const [text, type] of cases) {
+    const t = ask(text);
+    expect(form(t)?.known, text).toEqual({ need: "Sell a property" });
+    expect(form(t)?.start?.propertyType ?? "", text).toBe(type);
+    expect(words(t), text).toBe("You can sell through us too. Share a few details and Monotosh will call you to discuss the next steps.");
+    expect(words(t), text).not.toMatch(/₹|%|guarantee|best price|quick|days/i);
+  }
+  // Asking what we sell is not selling
+  for (const text of ["do you sell flats in madhyamgram", "which flats are for sale in pune"]) expect(form(ask(text)), text).toBeUndefined();
 });
 
 test("talk to Monotosh carries the buyer's needs", () => {
@@ -215,6 +272,12 @@ test("every button leads somewhere, and every price shown is one of ours", () =>
         expect(t.reply.buttons.length, where).toBeGreaterThan(0);
         const labels = t.reply.buttons.map((x) => x.label);
         expect(new Set(labels).size, `${where}: repeated buttons`).toBe(labels.length);
+        // Everything a form carries along must be something the server accepts
+        const widget = form(t);
+        if (widget) {
+          const empty = { name: "", country: "91", mobile: "", need: "", interest: "", homeSize: "", budget: "", visitDate: "", visitTime: "", message: "", propertyType: "", locality: "", propertySize: "", expectedPrice: "", propertyStatus: "", consent: false } satisfies LeadInput;
+          expect(Object.keys(validateLead({ ...empty, ...widget.known, propertyType: widget.start?.propertyType ?? "" }, "Sara chat", interests)).sort(), where).toEqual(["consent", "mobile", "name"]);
+        }
         // What the visitor chose is repeated back, and is not one of our prices
         const budget = t.chat.needs.budget;
         const own = budget && budget !== "any" ? words(t).replace(new RegExp(budget.label, "gi"), "") : words(t);

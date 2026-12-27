@@ -18,7 +18,8 @@ const chat = async (page, ...lines) => {
   }
 };
 const finder = async (page, ...answers) => {
-  await page.locator('[data-panel="everyday"] a').click();
+  await page.waitForFunction(() => window.srReady);
+  await page.locator('#services [data-open="find"]').click();
   const box = page.locator("[data-finder]");
   await box.waitFor();
   for (const name of answers) await box.getByRole("button", { name }).first().click();
@@ -29,6 +30,11 @@ const shots = [
   ["projects", "/projects"],
   ...["dtc-good-earth", "majestique-rhythm-county", "srijan-spacia", "srijan-orizon", "srijan-nirvana", "crown-at-aquaview"].map((s) => [`project-${s}`, `/projects/${s}`]),
   ["compare", "/compare?homes=srijan-spacia,dtc-good-earth,srijan-orizon"],
+  ["saved", "/saved"],
+  ["sell", "/sell"],
+  ...["north-kolkata", "south-kolkata", "sector-v", "pune"].map((s) => [`area-${s}`, `/areas/${s}`]),
+  ["guide-rera", "/guides/rera-registration"],
+  ["guide-abroad", "/guides/buying-from-abroad"],
   ["services", "/services"],
   ["about", "/about"],
   ["buyers-guide", "/buyers-guide"],
@@ -84,7 +90,7 @@ async function take({ width, s: [name, path, act] }) {
       if (missing.length) problems.push(`${label}: pictures not loaded: ${missing.join(", ")}`);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) problems.push(`${label}: ${over}px wider than the screen`);
-      await page.addStyleTag({ content: ".bottom-bar,.ask-button,[data-pricebar]{display:none!important}header{position:static!important}" });
+      await page.addStyleTag({ content: ".bottom-bar,.ask-button{display:none!important}.site-head,.page-menu{position:static!important}" });
     }
     await page.screenshot({ path: `${out}/${label}.jpg`, type: "jpeg", quality: 82, fullPage: !act });
   } catch (e) {

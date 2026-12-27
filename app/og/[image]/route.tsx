@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
+import { areas } from "@/content/areas";
+import { guides } from "@/content/guides";
 import { projects } from "@/lib/projects";
 
 export const dynamic = "force-static";
@@ -14,10 +16,14 @@ const titles: Record<string, { title: string; line: string }> = {
   compare: { title: "Compare homes side by side", line: "Kolkata and Pune" },
   about: { title: "About Monotosh Sarkar", line: "In real estate since 2012" },
   services: { title: "Help at every step of buying a home", line: "Kolkata and Pune" },
-  "buyers-guide": { title: "Before you book, tick these off", line: "Home buyer's checklist" },
+  "buyers-guide": { title: "Buyer's guide", line: "Short answers and a checklist" },
+  sell: { title: "Sell your property", line: "Kolkata and Pune" },
+  saved: { title: "Saved homes", line: "Kolkata and Pune" },
   contact: { title: "Talk to Monotosh", line: "+91 84449 11007" },
   privacy: { title: "Privacy policy", line: "" },
   terms: { title: "Terms of use", line: "" },
+  ...Object.fromEntries(areas.map((a) => [`area-${a.id}`, { title: `Homes ${a.name.startsWith("Near") ? a.name.replace("Near", "near") : `in ${a.name}`}`, line: "Area, size and starting price" }])),
+  ...Object.fromEntries(guides.map((g) => [`guide-${g.slug}`, { title: g.name, line: g.line }])),
   // Project shares are text only: the 3D art must never sit beside a project name.
   ...Object.fromEntries(projects.map((p) => [p.slug, { title: p.name, line: `${p.homesSummary}, ${p.locality}` }])),
 };

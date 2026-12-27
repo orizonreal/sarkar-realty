@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 
 export const SHEET = "http://127.0.0.1:4010";
 export const isPhone = (page: Page) => page.viewportSize()!.width < 768;
@@ -12,11 +12,21 @@ export const asVisitor = (page: Page) =>
 export const rows = async (request: APIRequestContext) => (await (await request.get(SHEET)).json()) as Record<string, string>[];
 export const rowOf = async (page: Page, name: string) => (await rows(page.request)).find((r) => r.Name === name);
 
-/** Phones: the home page planner shows the total first. Charges and the loan open with a button each. */
-export async function openCosts(page: Page) {
-  if (!isPhone(page)) return;
-  for (const name of ["Add charges", "Add loan"]) await page.getByRole("button", { name, exact: true }).click();
+/** The enquiry window. */
+export const enquiry = (page: Page) => page.locator("[data-enquire]");
+/** Name, mobile number and consent: what every form asks for. */
+export async function fillPerson(form: Locator, name: string, mobile = "98300 12345") {
+  await form.getByLabel("Name").fill(name);
+  await form.getByLabel("Mobile number").fill(mobile);
+  await form.getByRole("checkbox", { name: /may call or message me/ }).check();
 }
+/** The thank-you words. They may only come after the sheet has confirmed the row. */
+export async function expectSent(where: Locator | Page, name: string) {
+  await expect(where.locator("[data-sent]")).toBeVisible({ timeout: 15_000 });
+  await expect(where.locator("[data-sent]")).toContainText(`Thank you, ${name}.`);
+  await expect(where.locator("[data-sent]")).toContainText("Your enquiry has been sent. Monotosh will contact you.");
+}
+export const FAILED = "We could not send your enquiry.";
 
 /** Keeps the address a button tries to open in a new window. */
 export const catchWindows = (page: Page) =>
@@ -38,7 +48,7 @@ export async function say(page: Page, text: string) {
   const chat = assistant(page);
   const before = await chat.locator("[data-reply]").count();
   await chat.getByLabel("Type your question").fill(text);
-  await chat.getByRole("button", { name: "Send" }).click();
+  await chat.getByRole("button", { name: "Send", exact: true }).click();
   await expect(chat.locator("[data-reply]")).toHaveCount(before + 1);
   return chat.locator("[data-reply]").last();
 }

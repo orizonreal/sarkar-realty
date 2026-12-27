@@ -24,7 +24,7 @@ for (const p of projects) {
   if (gaps.length) missing.push(`${p.name}: ${gaps.join(", ")}`);
   for (const item of p.toConfirm) missing.push(`${p.name}: confirm ${item.charAt(0).toLowerCase()}${item.slice(1)}`);
 }
-missing.push("Confirm: the hero uses the Crown at Aquaview picture, which is 1,836px wide. A 2,560px original would be sharper on large screens");
+missing.push("Larger originals for the home banner. The pictures are 1,200 to 2,400px wide, and 2,560px would be sharper on large screens");
 missing.push("Privacy page: how long enquiries are kept, and how someone can have theirs deleted. The page says nothing about it until this is confirmed");
 missing.push(`Check the spelling, then add to the About page: ${namesToCheck.join(", ")}`);
 if (!process.env.NEXT_PUBLIC_GA_ID) missing.push("NEXT_PUBLIC_GA_ID (optional)");

@@ -12,8 +12,8 @@ export function SaveButton({ slug, name, look = "plate" }: { slug: string; name:
   };
   if (look === "button")
     return (
-      <button type="button" aria-pressed={saved} onClick={onClick} className="btn btn-line" data-save={slug}>
-        <HeartIcon filled={saved} /> {saved ? "Saved" : "Save"}
+      <button type="button" aria-pressed={saved} onClick={onClick} className="btn btn-line btn-s" data-save={slug}>
+        <HeartIcon filled={saved} width={18} height={18} /> {saved ? "Saved" : "Save"}
         <span className="sr-only"> {name}</span>
       </button>
     );
@@ -23,7 +23,7 @@ export function SaveButton({ slug, name, look = "plate" }: { slug: string; name:
       aria-pressed={saved}
       aria-label={`Save ${name}`}
       onClick={onClick}
-      className="absolute top-0 right-0 z-10 flex size-12 items-center justify-center bg-white text-banyan hover:bg-mist"
+      className="heart tap z-10"
       data-save={slug}
     >
       <HeartIcon filled={saved} />

@@ -2,18 +2,25 @@ import { BANDS } from "@/lib/budget";
 
 export const NOT_SURE = "Not sure yet";
 
-/** The same price bands as the home finder, so an answer given there can fill in the form. */
+/** The same price bands as the project filters, so a choice made there can fill in the form. */
 export const budgets: readonly string[] = [...BANDS.map((b) => b.label), NOT_SURE];
 
 export const visitTimes = ["Morning", "Afternoon", "Evening"] as const;
 
-/** How the buyer wants to meet. The label is what the enquiry sheet shows. */
-export const meetOptions = [
-  { value: "visit", label: "Site visit" },
-  { value: "video", label: "Video call" },
-  { value: "call", label: "Call back" },
-] as const;
-export type Meet = (typeof meetOptions)[number]["value"];
+export const SELL = "Sell a property";
+/** What someone can ask for. The words are what the enquiry sheet shows. */
+export const needs = ["Buy a home", SELL, "Site visit", "Video call", "Home loan help", "Call back"] as const;
+export type Need = (typeof needs)[number];
+/** The three ways to meet, on the visit form. */
+export const meetNeeds = ["Site visit", "Video call", "Call back"] as const satisfies readonly Need[];
+
+/** Where on the website an enquiry was sent. Nothing else is accepted. */
+export const sources = ["Top enquiry button", "Quick call back", "Sara chat", "Home form", "Contact form", "Project page", "Home sell section", "Sell page"] as const;
+export type Source = (typeof sources)[number];
+
+export const homeSizes = ["2 BHK", "3 BHK", "4 BHK", "Bungalow"] as const;
+export const propertyTypes = ["Apartment", "House or villa", "Plot", "Shop or office"] as const;
+export const propertyStatuses = ["Empty", "Self-occupied", "Rented", "Under construction"] as const;
 
 export const countries = [
   { code: "91", name: "India" },

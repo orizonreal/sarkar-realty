@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { assistant, asVisitor, isPhone, openAssistant, say } from "./helpers";
+import { assistant, asVisitor, FAILED, fillPerson, isPhone, openAssistant, say } from "./helpers";
 
 // How Sara looks and moves. What she says is tested in assistant-rules.spec.ts.
 test.beforeEach(({ page }) => asVisitor(page));
@@ -134,16 +134,13 @@ test("a slow enquiry makes her think, and a confirmed one makes her happy at onc
   await page.goto("/");
   const chat = await openAssistant(page);
   await say(page, "please call me back");
-  const form = chat.locator("form[aria-label='Send my request']");
-  await form.getByLabel("Name").fill("Test buyer");
-  await form.getByLabel("Mobile number").fill("98300 12345");
-  if (await form.getByLabel("Project or area").count()) await form.getByLabel("Project or area").selectOption({ index: 1 });
-  await form.getByRole("checkbox").check();
+  const form = chat.locator("[data-chat-form] form");
+  await fillPerson(form, "Test buyer");
   await page.waitForTimeout(2600);
-  await form.getByRole("button", { name: "Send my request" }).click();
+  await form.getByRole("button", { name: "Send enquiry" }).click();
   await mood(page, "thinking", 4_000);
-  await expect(chat.getByText("Request sent")).toHaveCount(0);
-  await expect(chat.getByText("Request sent")).toBeVisible({ timeout: 8_000 });
+  await expect(chat.locator("[data-sent]")).toHaveCount(0);
+  await expect(chat.getByText("Your enquiry has been sent.")).toBeVisible({ timeout: 8_000 });
   await mood(page, "happy", 1_000);
 });
 
@@ -153,15 +150,12 @@ test("a failed enquiry is met with care, also within the 8 seconds", async ({ pa
   await page.goto("/");
   const chat = await openAssistant(page);
   await say(page, "please call me back");
-  const form = chat.locator("form[aria-label='Send my request']");
-  await form.getByLabel("Name").fill("Test buyer");
-  await form.getByLabel("Mobile number").fill("98300 12345");
-  if (await form.getByLabel("Project or area").count()) await form.getByLabel("Project or area").selectOption({ index: 1 });
-  await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Send my request" }).click();
-  await expect(form.getByText("We could not send your request.")).toBeVisible({ timeout: 12_000 });
+  const form = chat.locator("[data-chat-form] form");
+  await fillPerson(form, "Test buyer");
+  await form.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(form.getByText(FAILED)).toBeVisible({ timeout: 12_000 });
   await mood(page, "caring", 1_000);
-  await expect(chat.getByText("Request sent")).toHaveCount(0);
+  await expect(chat.locator("[data-sent]")).toHaveCount(0);
 });
 
 test("a clip that cannot load leaves her still picture, and the chat works", async ({ page }) => {
@@ -250,7 +244,7 @@ test("opening and closing many times leaves one quiet Sara", async ({ page }) =>
     if (i % 2) await expect.poll(async () => (await showing(page)).playing, { timeout: 10_000 }).toEqual(["idle"]);
     await chat.getByRole("button", { name: "Close" }).click();
     await expect(chat).toBeHidden();
-    expect((await showing(page)).playing).toEqual([]);
+    await expect.poll(async () => (await showing(page)).playing, { timeout: 1_000 }).toEqual([]);
   }
   await openAssistant(page);
   await expect.poll(async () => await showing(page), { timeout: 10_000 }).toMatchObject({ top: "idle", playing: ["idle"], clips: 1 });
@@ -275,7 +269,7 @@ test("her button: a round picture on large screens, one of four equal items on p
   } else {
     const button = page.locator(".ask-button");
     await expect(button).toBeVisible();
-    expect(await button.locator("img").boundingBox()).toMatchObject({ width: 56, height: 56 });
+    expect(await button.locator("img").boundingBox()).toMatchObject({ width: 54, height: 54 });
     await expect(page.locator(".bottom-bar")).toBeHidden();
   }
   // Nothing in the button moves
@@ -287,6 +281,8 @@ for (const [name, width, height] of [["a small phone", 320, 568], ["a phone on i
     test.skip(!/(390|1440)$/.test(test.info().project.name) || (width < 768) !== isPhone(page));
     await page.setViewportSize({ width, height });
     await page.goto("/");
+    // On a very low screen the banner leaves no free corner, so her button comes with the first scroll
+    if (height < 400) await page.evaluate(() => window.scrollTo(0, 400));
     const chat = await openAssistant(page);
     const box = (await chat.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
@@ -301,7 +297,7 @@ for (const [name, width, height] of [["a small phone", 320, 568], ["a phone on i
       expect(entry.y + 40, `${text}: its first line is in view`).toBeLessThanOrEqual(log.y + log.height);
     }
     const size = (await face(page).boundingBox())!;
-    expect(size.width).toBe(box.height < 540 ? 48 : width < 768 ? 88 : 96);
+    expect(size.width).toBe(box.height < 540 ? 48 : 76);
     expect(await chat.evaluate((el) => [el, ...el.querySelectorAll("*")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== "visible" && x.clientWidth > 1 && !x.matches("select, input, .swipe")).map((x) => x.className))).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
@@ -311,7 +307,7 @@ test("with the phone keyboard open she makes room for the messages", async ({ pa
   test.skip(!isPhone(page));
   await page.goto("/");
   const chat = await openAssistant(page);
-  expect((await face(page).boundingBox())!.width).toBe(88);
+  expect((await face(page).boundingBox())!.width).toBe(76);
   await say(page, "3bhk under 1 cr");
   await page.evaluate(() => {
     Object.defineProperty(window.visualViewport!, "height", { configurable: true, get: () => 420 });

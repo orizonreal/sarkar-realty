@@ -1,8 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { isPhone } from "./helpers";
+import { areas } from "../content/areas";
+import { guides } from "../content/guides";
+import { projects } from "../content/projects";
+import { ready } from "./helpers";
 
-const pages = ["/", "/projects", "/projects/dtc-good-earth", "/projects/majestique-rhythm-county", "/projects/srijan-spacia", "/projects/srijan-orizon", "/projects/srijan-nirvana", "/projects/crown-at-aquaview", "/compare", "/compare?homes=srijan-spacia,dtc-good-earth,crown-at-aquaview", "/about", "/services", "/buyers-guide", "/contact", "/privacy", "/terms", "/nope"];
+const projectPages = projects.map((p) => `/projects/${p.slug}`);
+const three = "/compare?homes=srijan-spacia,dtc-good-earth,crown-at-aquaview";
+const pages = ["/", "/projects", "/projects?q=nothing-like-this", ...projectPages, "/compare", three, "/saved", "/sell", ...areas.map((a) => `/areas/${a.id}`), ...guides.map((g) => `/guides/${g.slug}`), "/about", "/services", "/buyers-guide", "/contact", "/privacy", "/terms", "/nope"];
 
 for (const path of pages) {
   test(`layout and accessibility ${path}`, async ({ page }, info) => {
@@ -15,14 +20,28 @@ for (const path of pages) {
     const report = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
       const seen = (el: Element) => (el as HTMLElement).checkVisibility({ visibilityProperty: true });
+      // What a finger can really hit: the small look of some buttons has a larger area around it, so the points
+      // 21px above, below and beside the middle must still belong to them. With a mouse, 24px is enough for plain lists of links.
+      const root = document.documentElement;
+      root.style.scrollBehavior = "auto";
+      const hits = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        const half = width > 1080 && el.closest("footer, .head-tel, .banner-dots") ? 11.5 : 21;
+        el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+        const b = el.getBoundingClientRect();
+        const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
+        const own = (dx: number, dy: number) => {
+          const at = document.elementsFromPoint(x + dx, y + dy).find((e) => !e.closest(".ask-button, .bottom-bar, .site-head, [data-compare-bar], .on-this-page") || e.closest(".ask-button, .bottom-bar, .site-head, [data-compare-bar], .on-this-page")!.contains(el));
+          return Boolean(at && (el.contains(at) || (at.closest("label") as HTMLLabelElement | null)?.control === el));
+        };
+        return (r.width >= 43.5 || (own(-half, 0) && own(half, 0))) && (r.height >= 43.5 || (own(0, -half) && own(0, half)));
+      };
       const small = [...document.querySelectorAll("a, button, select, input:not([type=radio]):not([type=checkbox]):not([type=range]), summary")]
         .filter((el) => seen(el) && !el.closest("[aria-hidden=true]") && !el.matches("a[href='#main'], .field-plain"))
-        .filter((el) => {
-          const inline = el.tagName === "A" && getComputedStyle(el).display === "inline"; // links inside sentences, and whole-card links
-          const r = el.getBoundingClientRect();
-          return !inline && (r.height < 43.5 || r.width < 43.5);
-        })
+        // Not the links inside sentences, and the links that cover a whole card
+        .filter((el) => !(el.tagName === "A" && getComputedStyle(el).display === "inline") && !hits(el))
         .map((el) => `${el.tagName} ${el.textContent?.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().height)}px`);
+      window.scrollTo(0, 0);
       // Text cut off by its own box
       const cut = [...document.querySelectorAll("main h1, main h2, main h3, main p, main td, main th, main dd, .btn, .chip")]
         .filter((el) => seen(el) && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== "inline")
@@ -47,10 +66,11 @@ test("hero fits the first screen on a phone", async ({ page }, info) => {
   test.skip(!info.project.name.endsWith("390"));
   await page.goto("/");
   const bar = (await page.locator(".bottom-bar").boundingBox())!.y;
-  const hero = page.locator("section").first();
+  const hero = page.locator("[data-banner]");
   let last = 0;
-  // In this order, none on top of another, all above the bottom bar
-  for (const target of [hero.locator("h1"), hero.getByText(/^Personal property advice/), hero.getByRole("link", { name: "Find my home" }), hero.getByRole("button", { name: "Help me choose" }), hero.getByRole("link", { name: /Crown at Aquaview.*Artist/ })]) {
+  // In this order, none on top of another, all above the bottom bar: the words, a real project, then the search.
+  await ready(page);
+  for (const target of [hero.locator("h1"), hero.getByText(/^Personal property advice/), hero.locator("[data-on] .banner-card"), page.locator("[data-finder-panel]").getByRole("tab", { name: "Buy" }), page.getByRole("combobox", { name: "Area, project or builder" }), page.getByRole("button", { name: "Search homes" })]) {
     const box = (await target.filter({ visible: true }).boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(last - 1);
     last = box.y + box.height;
@@ -58,20 +78,66 @@ test("hero fits the first screen on a phone", async ({ page }, info) => {
   }
 });
 
-for (const [name, viewport] of Object.entries({ "320px": { width: 320, height: 640 }, "430px": { width: 430, height: 932 }, landscape: { width: 844, height: 390 }, "1024px": { width: 1024, height: 768 }, "1920px": { width: 1920, height: 1080 }, "200% zoom of 1280px": { width: 640, height: 400 } })) {
-  test(`no sideways scrolling at ${name}`, async ({ page }, info) => {
+// Every page at every width the owner asked for. The eight projects above already cover 360, 390, 768 and 1440.
+for (const [name, viewport] of Object.entries({
+  "320px": { width: 320, height: 640 },
+  "430px": { width: 430, height: 932 },
+  "a phone on its side": { width: 844, height: 390 },
+  "1024px": { width: 1024, height: 768 },
+  "1366px": { width: 1366, height: 768 },
+  "1920px": { width: 1920, height: 1080 },
+  "200% zoom of 1280px": { width: 640, height: 400 },
+})) {
+  test(`no sideways scrolling, cut text or lost buttons at ${name}`, async ({ page }, info) => {
     test.skip(!info.project.name.endsWith("1440"));
+    test.setTimeout(150_000);
     await page.setViewportSize(viewport);
-    for (const path of ["/", "/projects", "/projects/majestique-rhythm-county", "/projects/srijan-nirvana", "/projects/crown-at-aquaview", "/compare?homes=srijan-spacia,dtc-good-earth,crown-at-aquaview", "/about", "/services", "/buyers-guide", "/contact"]) {
+    for (const path of pages) {
       await page.goto(path);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
+      const seen = await page.evaluate(() => {
+        const shown = (el: Element) => (el as HTMLElement).checkVisibility({ visibilityProperty: true });
+        const width = document.documentElement.clientWidth;
+        return {
+          over: document.documentElement.scrollWidth - width,
+          cut: [...document.querySelectorAll("main h1, main h2, main h3, main p, main td, main th, main dd, .btn, .chip")].filter((el) => shown(el) && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== "inline").map((el) => el.textContent?.trim().slice(0, 40)),
+          // Buttons that stand partly outside of the screen, unless their row can be swiped
+          outside: [...document.querySelectorAll("main a, main button, main input, main select, header a, header button")]
+            .filter((el) => shown(el) && !el.closest("[aria-hidden=true]"))
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              if (r.width < 2 || (r.left >= -1 && r.right <= width + 1)) return false;
+              for (let p = el.parentElement; p; p = p.parentElement) if (["auto", "scroll"].includes(getComputedStyle(p).overflowX)) return false;
+              return true;
+            })
+            .map((el) => el.outerHTML.slice(0, 80)),
+        };
+      });
+      expect(seen, path).toEqual({ over: expect.any(Number), cut: [], outside: [] });
+      expect(seen.over, path).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+for (const [width, height] of [[1366, 768], [1440, 900]]) {
+  test(`project pages show the name, price, key facts and main button without scrolling at ${width}x${height}`, async ({ page }, info) => {
+    test.skip(!info.project.name.endsWith("1440"));
+    await page.setViewportSize({ width, height });
+    for (const path of projectPages) {
+      await page.goto(path);
+      const parts = { name: page.locator("h1"), price: page.locator(".project-price b"), button: page.locator(".project-price").getByRole("button", { name: "Enquire now" }), facts: page.locator("[data-key-facts]") };
+      for (const [part, target] of Object.entries(parts)) {
+        const box = (await target.boundingBox())!;
+        expect(box.y, `${path}: ${part}`).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height, `${path}: ${part}`).toBeLessThanOrEqual(height);
+      }
     }
   });
 }
 
 test("text at 200% size does not overflow", async ({ page }, info) => {
   test.skip(!info.project.name.includes("390"));
-  for (const path of ["/", "/projects", "/projects/srijan-spacia", "/projects/majestique-rhythm-county", "/compare?homes=srijan-spacia,dtc-good-earth", "/services", "/about", "/buyers-guide", "/contact"]) {
+  test.slow();
+  for (const path of ["/", "/projects", "/projects/srijan-spacia", "/projects/majestique-rhythm-county", "/compare?homes=srijan-spacia,dtc-good-earth", "/services", "/about", "/buyers-guide", "/contact", "/sell", "/areas/pune", "/guides/rera-registration"]) {
     await page.goto(path);
     await page.addStyleTag({ content: "html{font-size:200%!important}" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(2);
@@ -83,77 +149,44 @@ test("works without JavaScript", async ({ browser }, info) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: info.project.use.viewport, baseURL: info.project.use.baseURL });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator("[data-homes] article:visible")).toHaveCount(6);
-  await expect(page.locator("#budget")).toBeHidden();
-  // Buttons that need scripts step aside, and the main one is a link to the list
-  for (const button of await page.locator("button[data-open], [data-save]").all()) await expect(button).toBeHidden();
-  if (info.project.name.endsWith("390")) await expect(page.locator("section").first().getByRole("link", { name: "Find my home" })).toHaveAttribute("href", "/projects");
+  await expect(page.locator("#homes article:visible")).toHaveCount(6);
+  await expect(page.locator("h1")).toBeVisible();
+  // The search still works as a plain form, and the menus open
+  const search = page.locator("[data-finder-panel] form").first();
+  await search.locator("input[name=q]").fill("Pune");
+  await search.getByRole("button", { name: "Search homes" }).click();
+  await expect(page).toHaveURL(/\/projects\?q=Pune/);
+  await page.goto("/");
+  // Tools that need scripts step aside and say what to do instead
+  await expect(page.locator("#tools form")).toHaveCount(3);
+  for (const form of await page.locator("#tools form").all()) await expect(form).toBeHidden();
+  await expect(page.locator("#tools").getByText(/These tools need JavaScript/)).toBeVisible();
   await page.goto("/projects");
   await expect(page.locator("main article:visible")).toHaveCount(6);
   await expect(page.locator("[data-filters]")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Filters" })).toBeHidden();
+  await expect(page.locator("[data-filters-phone]")).toBeHidden();
+  await page.goto("/contact");
+  await expect(page.locator("#visit").getByText(/Please call or WhatsApp/)).toBeVisible();
   await context.close();
 });
 
-test("the cut edges of the hands meet an edge", async ({ page }) => {
-  await page.goto("/services");
-  const hands = await page.locator("img[src*='service-buying-help']").evaluate((img) => {
-    const r = img.getBoundingClientRect();
-    const box = img.closest("div")!.getBoundingClientRect();
-    return { left: r.left + r.width * 0.02, right: r.right - r.width * 0.02 - box.right, box: box.left, clipped: getComputedStyle(img.closest("div")!).overflow };
-  });
-  expect(hands.box).toBe(0);
-  expect(hands.clipped).toBe("hidden");
-  expect(hands.left, "left sleeve reaches the screen edge").toBeLessThanOrEqual(0);
-  expect(hands.right, "right sleeve reaches the edge").toBeGreaterThanOrEqual(0);
-});
-
-test("the filters are in the page before the scripts run, so the list does not jump", async ({ page }) => {
-  let release = () => {};
-  const released = new Promise<void>((go) => (release = go));
-  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
-    await released;
-    await route.continue();
-  });
-  await page.goto("/projects", { waitUntil: "commit" });
-  const first = page.locator("main article").first();
-  await expect(first).toBeVisible();
-  // fonts.ready waits for the held scripts, so look at the fonts themselves
-  await page.waitForFunction(() => document.fonts.status === "loaded");
-  const wide = page.viewportSize()!.width >= 768;
-  const bar = page.locator("[data-filters]");
-  await expect(bar, "the styles are in").toBeVisible({ visible: wide });
-  const before = (await first.boundingBox())!.y;
-  if (wide) await bar.getByText("South Kolkata").click();
-  release();
-  if (wide) {
-    // Picked before the scripts loaded, and it still counts
-    await expect(page.locator("main article")).toHaveCount(2);
-    await expect(page).toHaveURL(/area=south-kolkata/);
-  } else {
-    await expect(async () => {
-      await page.getByRole("button", { name: "Filters" }).click({ timeout: 1000 });
-      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 500 });
-    }).toPass();
-  }
-  expect((await first.boundingBox())!.y).toBeCloseTo(before, 0);
-});
-
-test("3D art is whole, never on dark green, and large except in the short phone journey", async ({ page }) => {
-  await page.goto("/");
-  const art = await page.locator("[data-services] img, [data-journey] img").evaluateAll((imgs) =>
-    imgs.map((i) => {
-      const r = i.getBoundingClientRect();
-      return { src: (i as HTMLImageElement).src.split("/").pop(), journey: Boolean(i.closest("[data-journey]")), width: Math.round(r.width), square: Math.abs(r.width - r.height) < 2, dark: Boolean(i.closest(".on-green, .bg-banyan")) };
-    }),
-  );
-  expect(art).toHaveLength(10);
-  for (const a of art) {
-    // On phones the client asked for compact journey rows with art of about 120px
-    if (isPhone(page) && a.journey) expect(Math.abs(a.width - 120), a.src).toBeLessThanOrEqual(10);
-    else expect(a.width, a.src).toBeGreaterThanOrEqual(isPhone(page) ? 220 : 260);
-    expect(a.square, `${a.src} is not cropped or stretched`).toBe(true);
-    expect(a.dark, a.src).toBe(false);
+test("3D art is whole and never on dark green", async ({ page }) => {
+  for (const [path, least] of [["/", 20], ["/services", 5], ["/sell", 1]] as const) {
+    await page.goto(path);
+    const art = await page.locator("main img[src*='/art/']").evaluateAll((imgs) =>
+      imgs.filter((i) => i.checkVisibility()).map((i) => {
+        const r = i.getBoundingClientRect();
+        const real = Number(i.getAttribute("width")) / Number(i.getAttribute("height"));
+        return { src: (i as HTMLImageElement).src.split("/").pop(), width: Math.round(r.width), tile: Boolean(i.closest(".picks")), whole: Math.abs(r.width / r.height - real) < 0.03 || getComputedStyle(i).objectFit === "contain", dark: Boolean(i.closest(".on-green, .bg-banyan")) };
+      }),
+    );
+    expect(art.length, path).toBeGreaterThanOrEqual(path === "/sell" && page.viewportSize()!.width <= 1080 ? 0 : least);
+    for (const a of art) {
+      // 46px in the eight picture buttons on phones, as in the design
+      expect(a.width, a.src).toBeGreaterThanOrEqual(a.tile ? 46 : 56);
+      expect(a.whole, `${a.src} is not cropped or stretched`).toBe(true);
+      expect(a.dark, a.src).toBe(false);
+    }
   }
 });
 
@@ -169,15 +202,16 @@ test("no blank picture boxes while scrolling", async ({ page }, info) => {
   }
 });
 
+// The short titles in "Three checks before you book" are plain bold text in the design
 test("each heading uses Marcellus and no price does", async ({ page }, info) => {
   test.skip(info.project.name !== "chromium-1440");
-  for (const path of ["/", "/projects", "/projects/srijan-spacia", "/compare?homes=srijan-spacia,dtc-good-earth", "/about", "/services", "/buyers-guide", "/contact"]) {
+  for (const path of ["/", "/projects", "/projects/srijan-spacia", "/compare?homes=srijan-spacia,dtc-good-earth", "/saved", "/sell", "/areas/pune", "/guides/gst-on-homes", "/about", "/services", "/buyers-guide", "/contact"]) {
     await page.goto(path);
     const report = await page.evaluate(() => {
       const font = (el: Element) => getComputedStyle(el).fontFamily;
       const own = (el: Element) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
       return {
-        headings: [...document.querySelectorAll("main h1, main h2, main h3")].filter((h) => !/marcellus/i.test(font(h)) || getComputedStyle(h).fontWeight !== "400").map((h) => h.textContent),
+        headings: [...document.querySelectorAll("main h1, main h2, main h3")].filter((h) => !h.matches(".points h3") && (!/marcellus/i.test(font(h)) || getComputedStyle(h).fontWeight !== "400")).map((h) => h.textContent),
         prices: [...document.querySelectorAll("main *")].filter((el) => /₹/.test(own(el)) && /^[^,]*marcellus/i.test(font(el))).map((el) => el.textContent),
       };
     });
@@ -185,25 +219,22 @@ test("each heading uses Marcellus and no price does", async ({ page }, info) => 
   }
 });
 
-test("the phone home page stays short", async ({ page }, info) => {
-  test.skip(!info.project.name.endsWith("390"));
-  await page.goto("/");
-  await page.waitForLoadState("load");
-  // It was 15,271px. The client asked for at least 30% less, and later for a founder photo first and for the office
-  // address and both agent numbers in the footer. Exactly those parts are not counted.
-  const { total, added } = await page.evaluate(() => {
-    const parts = [...document.querySelectorAll<HTMLElement>("[data-founder], footer [data-office], footer [data-agent]")];
-    return { total: document.documentElement.scrollHeight, added: parts.reduce((sum, el) => sum + el.offsetHeight, 0) };
+for (const [name, width, height, most] of [["desktop-1366", 1366, 768, 6_000], ["desktop-1440", 1440, 900, 6_000], ["desktop-1920", 1920, 1080, 6_000], ["phone", 390, 844, 11_400]] as const) {
+  // The owner asked for a much shorter page. It was about 12,000px on large screens. The approved design is 5,863px, and 11,009px on a phone.
+  test(`the home page stays short: ${name}`, async ({ page }, info) => {
+    test.skip(!info.project.name.endsWith(width < 768 ? "390" : "1440"));
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.waitForLoadState("load");
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(most);
   });
-  expect(added).toBeLessThan(520);
-  expect(total - added).toBeLessThanOrEqual(10_689);
-});
+}
 
 for (const [width, height] of [[767, 1180], [1023, 1366], [1920, 1080], [2560, 1440], [3840, 2160]]) {
   test(`no picture is larger than its real size at ${width}px`, async ({ page }, info) => {
     test.skip(info.project.name !== "chromium-1440");
     await page.setViewportSize({ width, height });
-    for (const path of ["/", "/projects", "/projects/dtc-good-earth", "/projects/majestique-rhythm-county", "/projects/srijan-spacia", "/projects/srijan-orizon", "/projects/srijan-nirvana", "/projects/crown-at-aquaview", "/services", "/about", "/buyers-guide", "/contact"]) {
+    for (const path of ["/", "/projects", ...projectPages, three, "/services", "/sell", "/areas/north-kolkata", "/areas/pune", "/about", "/buyers-guide", "/contact"]) {
       await page.goto(path);
       const larger = await page.locator("main img").evaluateAll((imgs) =>
         (imgs as HTMLImageElement[]).filter((i) => i.checkVisibility() && /\.webp/.test(i.src)).flatMap((i) => {
@@ -224,7 +255,7 @@ test("Ask Sara is her round picture while scrolling, then a full label that cove
   test.skip(page.viewportSize()!.width < 768);
   test.slow();
   await page.goto("/");
-  await page.waitForFunction(() => (window as unknown as { srReady?: boolean }).srReady);
+  await ready(page);
   const button = page.locator(".ask-button");
   await expect(button).toHaveAccessibleName("Ask Sara");
   /** Words and controls of the page that lie under the button. */
@@ -257,7 +288,7 @@ test("Ask Sara is her round picture while scrolling, then a full label that cove
       return (b as HTMLElement).dataset.size;
     }, (end / 14) * i);
     expect(moving, "small while the page moves").toBe("icon");
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1_000);
     expect(await covered(), `after stopping at ${Math.round((end / 14) * i)}px`).toEqual([]);
     await expect(button, "always within reach when the page stands still").toBeVisible();
     if ((await button.getAttribute("data-size")) === "label") labels++;

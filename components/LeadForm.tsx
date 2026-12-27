@@ -3,70 +3,93 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { todayInIndia, validateLead, type LeadErrors, type LeadInput } from "@/lib/lead";
-import { budgets, countries, meetOptions, NOT_SURE, visitTimes, type Meet } from "@/lib/lead-options";
-import { leadBudget } from "@/lib/needs";
-import { needsStore } from "@/lib/needsStore";
+import type { InterestGroups } from "@/lib/interests";
+import { limits, todayInIndia, validateLead, type LeadErrors, type LeadInput } from "@/lib/lead";
+import { budgets, countries, meetNeeds, needs, propertyStatuses, propertyTypes, SELL, visitTimes, type Need, type Source } from "@/lib/lead-options";
 import { track } from "@/lib/track";
 import { readUtm } from "@/lib/utm";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { useEarlyInput } from "@/lib/useEarlyInput";
+import { useHash } from "@/lib/useHash";
 import { CallLink } from "@/components/CallLink";
 
+export type LeadField = Exclude<keyof LeadInput, "country" | "consent" | "homeSize">;
+type Status = "idle" | "sending" | "failed" | "sent";
+
 interface Props {
-  /** Sent with the lead, for example "home-visit". */
-  form: string;
-  groups: { label: string; options: string[] }[];
-  /** On project pages the project is already known, so that field is not shown. */
-  project?: string;
+  source: Source;
+  /** The fields to ask for, in this order. Name and mobile number are always among them. */
+  fields: LeadField[];
+  /** Already known. Sent with the form, not asked again. */
+  known?: Partial<LeadInput>;
+  /** Filled in at the start. Can be changed. */
+  start?: Partial<LeadInput>;
+  /** The choices for "Project or area". */
+  groups?: InterestGroups;
   submit?: string;
-  /** A shorter form for the assistant, which already knows what the visitor wants. */
-  quick?: { meet: Meet; brochure?: boolean };
+  /** "strip" is one row on green, with the words inside the boxes. "stack" is a single column. */
+  look?: "grid" | "stack" | "strip";
+  /** Begins the form: the heading of the strip. */
+  children?: ReactNode;
+  /** Stands under the button. */
+  after?: ReactNode;
   /** "sending" only once the request has really left. */
   onStatus?: (status: "sending" | "sent" | "failed") => void;
 }
-type Status = "idle" | "sending" | "failed" | "sent";
-const MIN_FILL_MS = 2600;
 
-const read = (data: FormData, project?: string): LeadInput => {
-  const get = (key: string) => String(data.get(key) ?? "").trim();
-  return {
-    name: get("name"),
-    country: get("country"),
-    mobile: get("mobile"),
-    interest: project ?? get("interest"),
-    budget: get("budget"),
-    meet: get("meet"),
-    visitDate: get("visitDate"),
-    visitTime: get("visitTime"),
-    consent: data.get("consent") === "on",
-  };
+const MIN_FILL_MS = 2600;
+const EMPTY: LeadInput = {
+  name: "",
+  country: "91",
+  mobile: "",
+  need: "Buy a home",
+  interest: "",
+  homeSize: "",
+  budget: "",
+  visitDate: "",
+  visitTime: "",
+  message: "",
+  propertyType: "",
+  locality: "",
+  propertySize: "",
+  expectedPrice: "",
+  propertyStatus: "",
+  consent: false,
+};
+/** Asked instead of the buyer's fields when someone wants to sell. */
+const SELL_FIELDS: LeadField[] = ["propertyType", "locality", "propertySize", "expectedPrice", "propertyStatus"];
+const BUYER_FIELDS: LeadField[] = ["interest", "budget", "visitDate", "visitTime"];
+
+const newId = () => {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64;
+  b[8] = (b[8] & 63) | 128;
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 };
 
-const asMessage = (v: LeadInput & { brochure: boolean }) =>
+const asMessage = (v: LeadInput) =>
   [
     "Hello Monotosh, I tried to send this from your website:",
     `Name: ${v.name}`,
     `Mobile: ${v.country === "91" || v.mobile.startsWith("+") ? "" : `+${v.country} `}${v.mobile}`,
-    `Interested in: ${v.interest}`,
-    `Budget: ${v.budget}`,
-    `I would like: ${[meetOptions.find((m) => m.value === v.meet)?.label, v.visitDate, v.visitTime].filter(Boolean).join(", ")}`,
-    v.brochure && "Please send me the brochure.",
+    `I need: ${v.need}`,
+    v.need === SELL ? [v.propertyType, v.locality, v.propertySize, v.expectedPrice && `Expected price: ${v.expectedPrice}`, v.propertyStatus].filter(Boolean).join(", ") : [v.interest, v.homeSize, v.budget].filter(Boolean).join(", "),
+    [v.visitDate, v.visitTime].filter(Boolean).join(", "),
+    v.message,
   ]
     .filter(Boolean)
     .join("\n");
 
-const niceDate = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-function Field({ label, id, error, children }: { label: ReactNode; id: string; error?: string; children: ReactNode }) {
+function Field({ label, id, error, wide, hideLabel, className = "", children }: { label: ReactNode; id: string; error?: string; wide?: boolean; hideLabel?: boolean; className?: string; children: ReactNode }) {
   return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block font-medium">
+    <div className={`min-w-0 ${wide ? "col-span-full" : className}`}>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "label"}>
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-base leading-snug font-medium text-error">
+        <p id={`${id}-error`} className="field-error">
           {error}
         </p>
       )}
@@ -74,70 +97,79 @@ function Field({ label, id, error, children }: { label: ReactNode; id: string; e
   );
 }
 
-export function LeadForm({ form, groups, project, submit = "Send my request", quick, onStatus }: Props) {
+const Choices = ({ first, options }: { first: string; options: readonly string[] }) => (
+  <>
+    <option value="">{first}</option>
+    {options.map((o) => (
+      <option key={o}>{o}</option>
+    ))}
+  </>
+);
+
+/**
+ * Every enquiry form on the site. They differ only in which fields they ask for. All of them are checked by
+ * lib/lead.ts, sent to /api/lead, and say "sent" only when the enquiry sheet has confirmed the row.
+ */
+export function LeadForm({ source, fields, known, start, groups = [], submit = "Send enquiry", look = "grid", children, after, onStatus }: Props) {
   const uid = useId();
   const path = usePathname();
   const ref = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const failed = useRef<HTMLDivElement>(null);
   const started = useRef(0);
+  const attempt = useRef({ id: "", key: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<LeadErrors>({});
+  // The visit form picks one of three ways to meet, with buttons instead of a list
+  const meeting = fields.includes("visitTime") && !fields.includes("need") && !known?.need;
+  const [need, setNeed] = useState(known?.need ?? start?.need ?? (meeting ? meetNeeds[0] : EMPTY.need));
   const [country, setCountry] = useState("91");
   const countryRef = useRef<HTMLSelectElement>(null);
   useEarlyInput(countryRef, setCountry);
-  const [failure, setFailure] = useState<(LeadInput & { brochure: boolean }) | null>(null);
-  const [sent, setSent] = useState("");
-  const [meet, setMeet] = useState<Meet>(quick?.meet ?? "visit");
-  const [budget] = useState(() => (quick ? leadBudget(needsStore.read()) : undefined));
-  const brochureRef = useRef<HTMLInputElement>(null);
-  const budgetRef = useRef<HTMLSelectElement>(null);
+  const [last, setLast] = useState<LeadInput>(EMPTY);
+
+  const selling = need === SELL;
+  const wanted = (f: LeadField) => {
+    if (selling && BUYER_FIELDS.includes(f)) return false;
+    return !(f === "visitDate" && need === "Call back");
+  };
+  // The seller's questions take the place of the buyer's
+  const shown = fields.filter(wanted).flatMap((f) => (f === "need" && selling && !fields.includes("propertyType") ? [f, ...SELL_FIELDS] : [f]));
 
   useEffect(() => {
     started.current = Date.now();
-    // The budget given to the home finder or the assistant during this visit, unless one is already chosen here.
-    const known = leadBudget(needsStore.read());
-    if (budgetRef.current && !budgetRef.current.value && known !== NOT_SURE) budgetRef.current.value = known;
-    // Picked before the scripts had loaded
-    const early = ref.current?.querySelector<HTMLInputElement>('input[name="meet"]:checked')?.value as Meet | undefined;
-    if (early) setMeet(early);
   }, []);
-  // "Ask for the brochure" links to #brochure, which ticks the box. "Book a video call" links to #video-call.
-  useEffect(() => {
-    const tick = () => {
-      if (window.location.hash === "#brochure" && brochureRef.current) brochureRef.current.checked = true;
-      if (window.location.hash === "#video-call") setMeet("video");
-    };
-    tick();
-    window.addEventListener("hashchange", tick);
-    // A second click on the same link does not change the address, so it is caught here.
-    const again = (e: MouseEvent) => {
-      const link = (e.target as Element | null)?.closest?.('a[href$="#video-call"], a[href$="#brochure"]');
-      if (link) setTimeout(tick);
-    };
-    document.addEventListener("click", again);
-    return () => {
-      window.removeEventListener("hashchange", tick);
-      document.removeEventListener("click", again);
-    };
-  }, []);
+  // "Book a video call" links to #video-call
+  useHash((hash) => meeting && hash === "video-call" && setNeed("Video call"));
   useEffect(() => {
     if (status === "sent") done.current?.focus();
     if (status === "failed") failed.current?.focus();
   }, [status]);
 
+  const read = (data: FormData): LeadInput => {
+    const get = (key: LeadField) => (shown.includes(key) ? String(data.get(key) ?? "").trim() : (known?.[key] ?? ""));
+    return {
+      ...EMPTY,
+      ...known,
+      ...Object.fromEntries(shown.map((key) => [key, get(key)])),
+      country,
+      need,
+      consent: data.get("consent") === "on",
+    };
+  };
+
   const id = (name: string) => `${uid}-${name}`;
-  const props = (name: keyof LeadInput) => ({
+  const props = (name: LeadField | "consent") => ({
     id: id(name),
     name,
+    defaultValue: name === "consent" ? undefined : start?.[name],
     "aria-invalid": errors[name] ? (true as const) : undefined,
     "aria-describedby": errors[name] ? `${id(name)}-error` : undefined,
     onChange: () => errors[name] && setErrors((e) => ({ ...e, [name]: undefined })),
   });
   const showErrors = (found: LeadErrors) => {
     setErrors(found);
-    const order: (keyof LeadInput)[] = ["meet", "interest", "visitDate", "visitTime", "name", "mobile", "budget", "consent"];
-    const first = order.find((key) => found[key]);
+    const first = [...shown, "consent" as const].find((key) => found[key]);
     if (first) (ref.current?.elements.namedItem(first) as HTMLElement | null)?.focus();
   };
 
@@ -145,17 +177,16 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
     e.preventDefault();
     if (status === "sending") return;
     const data = new FormData(e.currentTarget);
-    const values = read(data, project);
-    const brochure = quick ? Boolean(quick.brochure) : data.get("brochure") === "on";
-    // The form name is how the enquiry sheet shows that a brochure was asked for.
-    const sentAs = brochure && !quick ? "project-brochure" : form;
-    const found = validateLead(values, project ? [project] : [...groups.flatMap((g) => g.options), NOT_SURE]);
-    if (Object.keys(found).length) {
-      showErrors(found);
-      return;
-    }
+    const values = read(data);
+    // Project names come from a list, and the server checks them again
+    const found = validateLead(values, source, [values.interest]);
+    if (Object.keys(found).length) return showErrors(found);
     setErrors({});
+    setLast(values);
     setStatus("sending");
+    // The same details sent again keep their ID, so the sheet never gets them twice
+    const key = JSON.stringify(values);
+    if (attempt.current.key !== key) attempt.current = { id: newId(), key };
     try {
       // Autofill can be faster than the server's minimum fill time, so wait out the rest.
       const wait = MIN_FILL_MS - (Date.now() - started.current);
@@ -164,22 +195,14 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          website: data.get("website"),
-          elapsed: Date.now() - started.current,
-          form: sentAs,
-          page: path,
-          utm: readUtm(),
-        }),
+        body: JSON.stringify({ ...values, id: attempt.current.id, source, website: data.get("website"), elapsed: Date.now() - started.current, page: path, utm: readUtm() }),
         signal: AbortSignal.timeout(28_000),
       });
       const body = await res.json().catch(() => null);
       if (res.ok && body?.ok === true) {
-        setSent([brochure && quick ? "Brochure" : meetOptions.find((m) => m.value === values.meet)?.label, values.interest, values.visitDate && niceDate(values.visitDate), values.visitTime].filter(Boolean).join(", "));
         setStatus("sent");
         onStatus?.("sent");
-        track("form_sent", { place: sentAs, project: values.interest });
+        track("form_sent", { place: source, project: values.need === SELL ? undefined : values.interest });
         return;
       }
       if (res.status === 422 && body?.errors) {
@@ -188,73 +211,105 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
         return;
       }
     } catch {}
-    setFailure({ ...values, brochure });
     setStatus("failed");
     onStatus?.("failed");
   }
 
+  const strip = look === "strip";
   if (status === "sent") {
     return (
-      <div ref={done} tabIndex={-1} role="status" className="border-y border-leaf py-6">
-        <p className="font-display text-3xl leading-tight">Request sent</p>
-        <p className="num mt-3">{sent}.</p>
-        <p className="mt-2">This is a request, not a confirmed booking. If it is urgent, call now.</p>
-        <CallLink place={form} className="link link-row num" />
+      <div ref={done} tabIndex={-1} role="status" className={strip ? "call-strip" : "rounded-lg bg-mist p-5"} data-sent>
+        <div data-wide>
+          <p className="font-display text-2xl leading-tight">Thank you, {last.name}.</p>
+          <p className="mt-1.5">Your enquiry has been sent. Monotosh will contact you.</p>
+          {(last.need === "Site visit" || last.need === "Video call") && <p className="mt-1.5">This is a request, not a confirmed booking.</p>}
+        </div>
       </div>
     );
   }
 
-  return (
-    <form ref={ref} onSubmit={onSubmit} noValidate className="grid gap-5" aria-label={submit}>
-      {quick && (
-        <>
-          <input type="hidden" name="meet" value={quick.meet} />
-          <input type="hidden" name="budget" value={budget} />
-        </>
-      )}
-      <div role="radiogroup" aria-labelledby={id("meet-label")} className={quick ? "hidden" : ""}>
-        <p id={id("meet-label")} className="mb-2 font-medium">
-          What would you like?
-        </p>
-        <div className="grid grid-cols-3">
-          {meetOptions.map((m) => (
-            <label key={m.value} className="chip relative -ml-px flex min-h-[52px] items-center justify-center px-2 text-center first:ml-0">
-              <input
-                type="radio"
-                name="meet"
-                disabled={Boolean(quick)}
-                value={m.value}
-                checked={meet === m.value}
-                onChange={() => setMeet(m.value)}
-                className="absolute inset-0 size-full cursor-pointer appearance-none focus-visible:outline-none"
-              />
-              {m.label}
-            </label>
-          ))}
-        </div>
-      </div>
-      {!project && (
-        <Field label="Project or area" id={id("interest")} error={errors.interest}>
-          <select {...props("interest")} className="field" defaultValue="" required>
-            <option value="" disabled>
-              Choose one
-            </option>
-            {groups.map((g) => (
-              <optgroup key={g.label} label={g.label}>
-                {g.options.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </optgroup>
-            ))}
-            <option>{NOT_SURE}</option>
-          </select>
-        </Field>
-      )}
-      <div className={`grid gap-5 ${quick?.brochure ? "hidden" : ""} ${meet === "call" ? "" : "min-[400px]:grid-cols-2 min-[400px]:gap-4"}`}>
-        {meet !== "call" && (
-          <Field label="Date" id={id("visitDate")} error={errors.visitDate}>
+  const select = (name: LeadField, first: string, options: readonly string[]) => (
+    <select {...props(name)} className="field">
+      <Choices first={first} options={options} />
+    </select>
+  );
+  const input = (name: LeadField, more: Record<string, string | number | boolean>) => <input {...props(name)} className="field" type="text" autoComplete="off" {...more} />;
+
+  const field = (name: LeadField) => {
+    const shared = { id: id(name), error: errors[name], hideLabel: strip };
+    switch (name) {
+      case "name":
+        return (
+          <Field key={name} label={strip ? "Your name" : "Name"} {...shared} className="max-md:col-span-full">
+            {input(name, { autoComplete: "name", maxLength: 80, required: true, ...(strip && { placeholder: "Your name" }) })}
+          </Field>
+        );
+      case "mobile":
+        return (
+          <Field key={name} label="Mobile number" {...shared} className="max-md:col-span-full">
+            <div className="flex gap-2">
+              <div className="relative w-[4.6rem] flex-none">
+                {/* The closed list shows only the code. The open list shows code and country. */}
+                <span aria-hidden="true" className={`num pointer-events-none absolute inset-y-0 left-3 flex items-center pt-0.5 ${strip ? "text-ink" : ""}`}>
+                  +{country}
+                </span>
+                <select
+                  ref={countryRef}
+                  name="country"
+                  aria-label="Country code"
+                  autoComplete="off"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="field num pr-5 pl-3 text-transparent [&>option]:text-ink"
+                  style={{ backgroundPosition: "right 8px center", backgroundSize: "11px" }}
+                >
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      +{c.code} {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {input(name, { type: "tel", inputMode: "tel", autoComplete: "tel", maxLength: 20, required: true, ...(strip && { placeholder: "Mobile number" }) })}
+            </div>
+          </Field>
+        );
+      case "need":
+        return (
+          <Field key={name} label="What do you need?" {...shared}>
+            <select {...props(name)} defaultValue={undefined} value={need} onChange={(e) => setNeed(e.target.value)} className="field">
+              {needs.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </Field>
+        );
+      case "interest":
+        return (
+          <Field key={name} label="Project or area" {...shared}>
+            <select {...props(name)} className="field">
+              <option value="">Not sure yet</option>
+              {groups.map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.options.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </Field>
+        );
+      case "budget":
+        return (
+          <Field key={name} label="Budget" {...shared}>
+            {select(name, "Choose one", budgets)}
+          </Field>
+        );
+      case "visitDate":
+        return (
+          <Field key={name} label="Date" {...shared}>
             <input
-              {...props("visitDate")}
+              {...props(name)}
               className="field"
               type="date"
               onFocus={(e) => {
@@ -262,114 +317,150 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
               }}
             />
           </Field>
-        )}
-        <Field label={meet === "call" ? "Best time to call" : "Time of day"} id={id("visitTime")} error={errors.visitTime}>
-          <select {...props("visitTime")} className="field" defaultValue="">
-            <option value="">Any time</option>
-            {visitTimes.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </Field>
-      </div>
-      <Field label="Name" id={id("name")} error={errors.name}>
-        <input {...props("name")} className="field" type="text" autoComplete="name" maxLength={80} required />
-      </Field>
-      <Field label="Mobile number" id={id("mobile")} error={errors.mobile}>
-        <div className="flex gap-2">
-          <div className="relative w-[5.4rem] flex-none">
-            {/* The closed list shows only the code. The open list shows code and country. */}
-            <span aria-hidden="true" className="num pointer-events-none absolute inset-y-0 left-3 flex items-center">
-              +{country}
-            </span>
-            <select
-              ref={countryRef}
-              name="country"
-              aria-label="Country code"
-              autoComplete="off"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="field num pr-7 pl-3 text-transparent [&>option]:text-ink"
-            >
-            {countries.map((c) => (
-              <option key={c.code} value={c.code}>
-                +{c.code} {c.name}
-              </option>
-            ))}
-            </select>
-          </div>
-          <input {...props("mobile")} className="field num" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required />
-        </div>
-      </Field>
-      {!quick && (
-      <Field label="Budget" id={id("budget")} error={errors.budget}>
-        <select {...props("budget")} ref={budgetRef} className="field" defaultValue="" required>
-          <option value="" disabled>
-            Choose one
-          </option>
-          {budgets.map((b) => (
-            <option key={b}>{b}</option>
-          ))}
-        </select>
-      </Field>
-      )}
+        );
+      case "visitTime":
+        return (
+          <Field key={name} label={need === "Call back" ? "Best time to call" : "Time of day"} {...shared} wide={need === "Call back"}>
+            {select(name, "Any time", visitTimes)}
+          </Field>
+        );
+      case "message":
+        return (
+          <Field key={name} label="Message (optional)" {...shared} wide>
+            <textarea {...props(name)} className="field" rows={2} maxLength={limits.message} />
+          </Field>
+        );
+      case "propertyType":
+        return (
+          <Field key={name} label="Property type" {...shared} className="max-md:col-span-full">
+            {select(name, "Choose one", propertyTypes)}
+          </Field>
+        );
+      case "locality":
+        return (
+          <Field key={name} label="City and locality" {...shared} className="max-md:col-span-full">
+            {input(name, { maxLength: limits.locality, placeholder: "For example, Rajarhat" })}
+          </Field>
+        );
+      case "propertySize":
+        return (
+          <Field key={name} label="Size" {...shared} className="max-md:col-span-full">
+            {input(name, { maxLength: limits.propertySize, placeholder: "For example, 1,200 sq ft" })}
+          </Field>
+        );
+      case "expectedPrice":
+        return (
+          <Field key={name} label="Expected price (optional)" {...shared} className="max-md:col-span-full">
+            {input(name, { maxLength: limits.expectedPrice, placeholder: "For example, 60 lakh" })}
+          </Field>
+        );
+      case "propertyStatus":
+        return (
+          <Field key={name} label="Status" {...shared} className="max-md:col-span-full">
+            {select(name, "Choose one", propertyStatuses)}
+          </Field>
+        );
+    }
+  };
 
-      {project && !quick && (
-        <label className="flex min-h-11 items-center gap-3 leading-snug">
-          <input ref={brochureRef} type="checkbox" name="brochure" className="check" />
-          Please send me the brochure
-        </label>
-      )}
-
-      <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
-        <label>
-          Leave this empty
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
-
-      <div>
-        <div className="flex items-start gap-3">
-          <input {...props("consent")} type="checkbox" className="check mt-0.5" required />
-          <label htmlFor={id("consent")} className="text-base leading-snug">
-            Sarkar Realty may call or message me about this enquiry. See the{" "}
-            <Link href="/privacy" className="link">
+  const honeypot = (
+    <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
+      <label>
+        Leave this empty
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+      </label>
+    </div>
+  );
+  const consent = (
+    <div className={strip ? "consent" : "col-span-full"}>
+      <div className={strip ? "contents" : "consent"}>
+        <input {...props("consent")} type="checkbox" required />
+        <div>
+          <label htmlFor={id("consent")}>
+            Sarkar Realty may call or message me. See the{" "}
+            <Link href="/privacy" className="tap">
               privacy policy
             </Link>
             .
           </label>
+          {errors.consent && (
+            <p id={`${id("consent")}-error`} className="field-error">
+              {errors.consent}
+            </p>
+          )}
         </div>
-        {errors.consent && (
-          <p id={`${id("consent")}-error`} className="mt-1.5 text-base font-medium text-error">
-            {errors.consent}
-          </p>
-        )}
       </div>
+    </div>
+  );
+  const failure = status === "failed" && (
+    <div ref={failed} tabIndex={-1} role="alert" data-wide className="col-span-full rounded-md border border-error bg-white p-4 text-ink">
+      <p className="font-semibold">We could not send your enquiry.</p>
+      <p className="mt-1">Your details are still here. Try again, or send them another way.</p>
+      <div className="mt-3 flex flex-wrap gap-2.5">
+        {/* A button, not a link, so analytics tools never see an address with personal details in it. */}
+        <button
+          type="button"
+          className="btn btn-line btn-s"
+          onClick={() => {
+            track("whatsapp_click", { place: "form_failed" });
+            window.open(whatsappUrl(asMessage(last)), "_blank", "noopener");
+          }}
+        >
+          Send on WhatsApp
+        </button>
+        <CallLink place="form_failed" className="btn btn-line btn-s num">
+          Call Monotosh
+        </CallLink>
+      </div>
+    </div>
+  );
+  const button = (
+    <button type="submit" className={`btn ${strip ? "btn-white" : "col-span-full w-full"}`} aria-disabled={status === "sending"}>
+      {status === "sending" ? "Sending" : status === "failed" ? "Try again" : submit}
+    </button>
+  );
+  const noscript = (
+    <noscript>
+      <p data-wide className="col-span-full">
+        This form needs JavaScript. Please call or WhatsApp +91 84449 11007 instead.
+      </p>
+    </noscript>
+  );
 
-      {status === "failed" && failure && (
-        <div ref={failed} tabIndex={-1} role="alert" className="border border-error p-4">
-          <p className="font-semibold">We could not send your request.</p>
-          <p className="mt-1">Your details are still here. Try again, or send them on WhatsApp.</p>
-          {/* A button, not a link, so analytics tools never see a URL with personal details in it. */}
-          <button
-            type="button"
-            className="btn btn-line mt-3"
-            onClick={() => {
-              track("whatsapp_click", { place: `${form}_failed`, project: failure.interest });
-              window.open(whatsappUrl(asMessage(failure)), "_blank", "noopener");
-            }}
-          >
-            Send on WhatsApp
-          </button>
+  if (strip) {
+    return (
+      <form ref={ref} onSubmit={onSubmit} noValidate className="call-strip on-green" aria-label={submit} data-source={source}>
+        {children}
+        {shown.map(field)}
+        {button}
+        {consent}
+        {failure}
+        {honeypot}
+        {noscript}
+      </form>
+    );
+  }
+  return (
+    <form ref={ref} onSubmit={onSubmit} noValidate aria-label={submit} data-source={source}>
+      {children}
+      {meeting && (
+        <div role="group" aria-label="How would you like to talk?" className="seg seg-full mb-5">
+          {meetNeeds.map((m: Need) => (
+            <button key={m} type="button" aria-pressed={need === m} onClick={() => setNeed(m)}>
+              {m}
+            </button>
+          ))}
         </div>
       )}
-
-      <button type="submit" className="btn btn-solid min-h-[54px] w-full text-lg" aria-disabled={status === "sending"}>
-        {status === "sending" ? "Sending" : status === "failed" ? "Try again" : submit}
-      </button>
-      <noscript>
-        <p>This form needs JavaScript. Please call or WhatsApp +91 84449 11007 instead.</p>
-      </noscript>
+      <div className={look === "grid" ? "form-grid" : "grid gap-3.5"}>
+        {shown.map(field)}
+        {consent}
+        {failure}
+        {button}
+        {noscript}
+      </div>
+      {after}
+      {honeypot}
     </form>
   );
 }

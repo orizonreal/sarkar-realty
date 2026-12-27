@@ -137,8 +137,8 @@ export function AskButton({ away }: { away: boolean }) {
   }, [away]);
 
   return (
-    <button ref={button} type="button" data-open="ask" data-size={size} data-hidden={hidden || undefined} data-away={away || undefined} className="ask-button max-md:hidden">
-      <SaraAvatar size={56} /> <span>Ask Sara</span>
+    <button ref={button} type="button" data-open="ask" data-size={size} data-hidden={hidden || undefined} data-away={away || undefined} className="ask-button">
+      <SaraAvatar size={54} /> <span>Ask Sara</span>
     </button>
   );
 }

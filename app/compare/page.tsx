@@ -27,9 +27,9 @@ const homes: CompareHome[] = projects
 
 export default function ComparePage() {
   return (
-    <div className="wrap pt-3 pb-24">
+    <div className="bg-paper"><div className="wrap pb-16">
       <Breadcrumbs trail={[{ name: "Compare", path: "/compare" }]} />
-      <h1 className="h1 mt-5 mb-5 lg:mt-8">Compare homes</h1>
+      <h1 className="h1 mt-1.5 mb-1.5">Compare homes</h1>
       <CompareHomes homes={homes} />
       <noscript>
         <p>
@@ -40,6 +40,6 @@ export default function ComparePage() {
           .
         </p>
       </noscript>
-    </div>
+    </div></div>
   );
 }

@@ -4,7 +4,7 @@ import type { Needs } from "@/lib/needs";
 
 /** What a visitor is asking about. */
 export const intents = [
-  "find", "price", "location", "possession", "compare", "emi", "visit", "video", "callback", "brochure", "talk", "rera", "size", "amenities", "plans", "developer", "hello", "thanks", "who", "saved", "agent", "office",
+  "find", "price", "location", "possession", "compare", "emi", "visit", "video", "callback", "brochure", "talk", "rera", "size", "amenities", "plans", "developer", "hello", "thanks", "who", "saved", "agent", "office", "sell", "enquire",
 ] as const;
 export type Intent = (typeof intents)[number];
 
@@ -51,15 +51,23 @@ const intentWords: Record<Intent, string> = {
   // Our own registration as an agent, and our own office. Both are found by the phrases below.
   agent: "",
   office: "office",
+  // Both are found by the phrases below only, because single words like "sell" and "interested" can mean other things
+  sell: "",
+  enquire: "",
 };
 /** Weaker words lose to any other subject in the same sentence. */
 const weak = new Set<string>("near area areas place budget book booking home homes house flat flats apartment ghar bari basha makan call phone number contact company amount complete ready floor buy buying purchase options bungalow villa rate rates approved registered".split(" "));
 /** When two subjects score the same, the earlier one wins. */
-const order: Intent[] = ["agent", "office", "video", "callback", "brochure", "compare", "rera", "possession", "emi", "price", "plans", "size", "amenities", "location", "developer", "visit", "talk", "saved", "who", "find", "thanks", "hello"];
+const order: Intent[] = ["sell", "enquire", "agent", "office", "video", "callback", "brochure", "compare", "rera", "possession", "emi", "price", "plans", "size", "amenities", "location", "developer", "visit", "talk", "saved", "who", "find", "thanks", "hello"];
 
 const OURS = "agents?|agency|brokers?|your|ur|yours|apnar|apnader|aapka|aapki|tumhara|tomar|company|firm|sarkar realty|sarkar|monotosh";
 const LICENCE = "rera|maharera|registration(?! (?:charges?|cost|fees?))|registered|licen[cs]ed?";
+/** "I want to sell my flat", "flat bechna hai", "bari bikri korbo". Not "do you sell plots?" and not "resale flats". */
+const SELLING =
+  /\b(sell|selling) (my|our)\b|\b(i|we) (\w+ ){0,3}(want|wish|need|like|plan|planning|looking|trying|have) (\w+ ){0,2}sell\b|\b(want|help( me| us)?|how|where)( to| do i| can i| should i)? sell\b|\b(i|we) (am|are|m) selling\b|\b(bechna|bechni|bechbo|bechte|sell karna|sell karni|sell korbo|sell korte|bikri|bikkri)\b/;
 const phrases: [RegExp, Intent, number?][] = [
+  [SELLING, "sell", 14],
+  [/(?<!\bnot )\binterested\b(?! in (invest|buying to))|\b(send|make|submit) (an? |my )?(enquiry|inquiry|query)\b|\b(enquire|inquire)\b|\b(share|take) my (details|number)\b/, "enquire", 5],
   [new RegExp(`\\b(${OURS})\\b(?! (?:projects?|flats?|homes?)\\b).*\\b(${LICENCE})\\b|\\b(${LICENCE})\\b.*\\b(agents?|brokers?|sarkar|monotosh|your (?:company|firm|agency))\\b|\\b(are|r) (you|u) (a )?(rera )?(registered|licen[cs]ed)\\b`), "agent", 9],
   [/\b(office(?! space)|(your|ur|apnar|apnader|aapka|tumhara|company|sarkar realty|monotosh)( s)? (address|adress|location)|where (are|r) (you|u)( based| located| from)?$|where is (sarkar realty|monotosh))\b/, "office", 7],
   [/\b((are|r) (you|u) (a |an )?(real |live |actual |ai )?(human|person|robot|bot|chatbot|real|ai|machine|computer|agent|employee|woman|girl|man)|(is|are) (this|it|sara) (a |an )?(real |live )?(human|person|robot|bot|real|ai|machine)|am i (talking|speaking|chatting) (to|with) (a |an )?(real |live )?(human|person|robot|bot|machine|ai)|(aap|tum|apni|tumi) .*(insaan|insan|manush|robot|machine)|who is sara|(your|ur) name|tomar naam|aapka naam|apnar naam)\b/, "who", 12],
@@ -67,7 +75,7 @@ const phrases: [RegExp, Intent, number?][] = [
   [/\b(how much|kitne ka|kitna hai|koto dam|dam koto|price list|starting price)\b/, "price"],
   [/\b(kab milega|kab tak|kobe pabo|kobe milbe|move in|ready to move|when (will|can) (i|we) (get|move)|when is it ready)\b/, "possession"],
   [/\b(video call|video tour|zoom call|google meet)\b/, "video"],
-  [/\b(call me|call back|phone (karo|korun|kijiye|korben)|call (karo|korun|kijiye|korben)|ring me)\b/, "callback"],
+  [/\b(call me|call back|contact me|reach me|give me a call|get in touch|phone (karo|korun|kijiye|korben)|call (karo|korun|kijiye|korben)|ring me)\b/, "callback"],
   [/\b(site visit|book (a )?(visit|tour)|visit (the )?site|come and see|see the (flat|home|site)|dekh(ne|te) (aa|ja|chai|jabo))/, "visit"],
   [/\b(floor plan|unit plan|naksha|noksha)\b/, "plans"],
   [/\b(carpet area|sq ?\.? ?ft|square f(ee|oo)t|how big|kitna bada|koto boro)\b/, "size"],
@@ -85,7 +93,7 @@ const guardRules: [RegExp, Guard][] = [
   [/\b((loan|bank) (\w+ ){0,3}(approv\w*|sanction\w*|eligib\w*|milega|milbe|pass|pabo|reject\w*)|(approv\w*|sanction\w*|eligib\w*) (\w+ ){0,3}loan|cibil|credit score)\b/, "loan"],
   [/\b(legal|lawyer|advocate|court|title (deed|clear)|income tax|capital gains?|tds|80c|tax (benefit|saving|advice|kitna|koto)|fema|repatriat\w*|power of attorney|will i pay tax)\b/, "legal"],
   [/\b(availab\w*|availib\w*|avail|sold out|units? left|flats? left|vacant|khali|inventory|how many (flats|units|homes) (are )?(left|open|remaining)|still open)\b/, "availability"],
-  [/\b(rent|rental|on rent|kiraya|bhada|bhara|lease|resale|sell my|commercial|office space|shop|plot|land|jomi|zameen|pg|hostel)\b/, "elsewhere"],
+  [/\b(rent|rental|on rent|kiraya|bhada|bhara|lease|resale|resell|commercial|office space|shop|plot|land|jomi|zameen|pg|hostel)\b/, "elsewhere"],
 ];
 
 const projectPhrases: [RegExp, string][] = [
@@ -108,7 +116,7 @@ const areaWords: [string, AreaId][] = [["madhyamgram", "north-kolkata"], ["modhy
 const otherPlaces = "new town|newtown|rajarhat|barasat|dum dum|dumdum|howrah|garia|sonarpur|behala|joka|ballygunge|tollygunge|jadavpur|kasba|kharadi|wakad|baner|hinjewadi|hinjawadi|kothrud|bavdhan|wagholi|mundhwa|koregaon park|viman nagar|mumbai|delhi|bangalore|bengaluru|hyderabad|chennai|siliguri|durgapur";
 
 // Ordinary words that are one letter away from a word above. They are never "corrected".
-const ordinary = new Set("there these those which about would could should their other right great first after under above money month years hours today going still small large night light might think thing please place point three seven eight family people mother father wife child children school metro station office start later early again never always every best good want need have with from this that what when then than them they your mine ours some more less most very much many only just also into over upto below within between around lakh lakhs crore crores bedroom bedrooms room rooms kitchen balcony tower towers north south east west kolkata calcutta srijan project projects would like love live lives living invest investment tell show give send make take does done near sure okay fine nice class rates later".split(" "));
+const ordinary = new Set("there these those which about would could should their other right great first after under above money month years hours today going still small large night light might think thing please place point three seven eight family people mother father wife child children school metro station office start later early again never always every best good want need have with from this that what when then than them they your mine ours some more less most very much many only just also into over upto below within between around lakh lakhs crore crores bedroom bedrooms room rooms kitchen balcony tower towers north south east west kolkata calcutta srijan project projects would like love live lives living invest investment tell show give send make take does done near sure okay fine nice class rates later interested enquiry enquire inquiry".split(" "));
 
 /** Letters changed, missing, added or swapped. */
 function distance(a: string, b: string) {
@@ -165,6 +173,15 @@ export function readBareBudget(text: string) {
   const n = Number(text.trim().replace(/^(rs\.?|₹)\s*/i, ""));
   if (!Number.isFinite(n) || n <= 0 || n >= 1000) return null;
   return upTo(Math.round(n * (n < 10 ? CRORE : LAKH)));
+}
+
+/** What someone wants to sell, in the words of the sell form. */
+export function readPropertyType(text: string): string {
+  const t = normalise(text);
+  if (/\b(plot|land|jomi|zameen)\b/.test(t)) return "Plot";
+  if (/\b(shop|office|showroom|dukan|dokan)\b/.test(t)) return "Shop or office";
+  if (/\b(house|villa|bungalow|bari|ghar|makan)\b/.test(t)) return "House or villa";
+  return /\b(flat|apartment|bhk)\b/.test(t) ? "Apartment" : "";
 }
 
 /* ---------- reading a message ---------- */
@@ -234,7 +251,8 @@ export function understand(text: string): Reading {
   }
   const intent = order.reduce<Intent | null>((best, i) => ((score.get(i) ?? 0) > (best ? (score.get(best) ?? 0) : 0) ? i : best), null);
 
-  const found = guardRules.filter(([r]) => r.test(t)).map(([, g]) => g);
+  // Someone who is selling a plot or a shop is not asking us to find one
+  const found = guardRules.filter(([r, g]) => r.test(t) && !(g === "elsewhere" && intent === "sell")).map(([, g]) => g);
   return {
     intent,
     // "land" and "shop" also appear inside ordinary questions about a project

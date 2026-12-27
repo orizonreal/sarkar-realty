@@ -22,7 +22,7 @@ export const services: Service[] = [
   {
     id: "luxury",
     name: "Luxury real estate",
-    art: "service-luxury",
+    art: "service-premium",
     text: "Specialised help for high-value homes and exclusive developments. At this level two flats at the same price can differ a great deal in layout, orientation, shared facilities and running costs.",
     points: ["Layout and orientation", "Shared facilities", "Total ownership cost, not only the price"],
     link: { href: "/projects/crown-at-aquaview", label: "See Crown at Aquaview" },

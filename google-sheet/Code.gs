@@ -5,24 +5,30 @@
 const SECRET = "PASTE-YOUR-SECRET-HERE"; // The same value as LEAD_WEBHOOK_SECRET on the website
 const ALERT_EMAIL = "PASTE-YOUR-EMAIL-HERE"; // New enquiry alerts go to this address
 
-const SHEET_NAME = "Enquiries";
+const SHEET_NAME = "Leads";
 const COLUMNS = [
-  ["Date and time (IST)", "receivedAt"],
+  ["Date and time (India)", "receivedAt"],
   ["Name", "name"],
   ["Mobile", "mobile"],
+  ["Need", "need"],
   ["Project or area", "project"],
+  ["Home size", "homeSize"],
   ["Budget", "budget"],
   ["Visit date", "visitDate"],
   ["Visit time", "visitTime"],
+  ["Message", "message"],
+  ["Source", "source"],
   ["Page", "page"],
-  ["Form", "form"],
-  ["UTM source", "utm_source"],
-  ["UTM medium", "utm_medium"],
-  ["UTM campaign", "utm_campaign"],
-  ["UTM term", "utm_term"],
-  ["UTM content", "utm_content"],
-  ["Enquiry ID", "id"],
+  ["Consent", "consent"],
+  ["Status", "status"],
+  ["Property type", "propertyType"],
+  ["Property size", "propertySize"],
+  ["Expected price", "expectedPrice"],
+  ["Property status", "propertyStatus"],
 ];
+/** The IDs of the last enquiries are remembered here, so that a double tap or a second try never adds a second row. */
+const RECENT = "recentEnquiryIds";
+const RECENT_MOST = 200;
 
 /** The website calls this for every enquiry. */
 function doPost(e) {
@@ -35,15 +41,16 @@ function doPost(e) {
   if (!secretIsSet() || !lead || lead.secret !== SECRET) return answer({ ok: false, reason: "secret" });
   if (!lead.id || !lead.name || !lead.mobile) return answer({ ok: false, reason: "incomplete" });
 
+  let isNew;
   try {
-    saveLead(lead);
+    isNew = saveLead(lead);
   } catch (error) {
     console.error("Enquiry not saved: " + error.message);
     return answer({ ok: false, reason: "not-saved" });
   }
   // The row is safe by now. A problem with the email must not turn a saved enquiry into a failure.
   try {
-    sendAlert(lead);
+    if (isNew) sendAlert(lead);
   } catch (error) {
     console.error("Enquiry saved, but the email alert failed: " + error.message);
   }
@@ -64,22 +71,33 @@ function testSetup() {
     receivedAt: Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss"),
     name: "=1+1 (test row, please delete)",
     mobile: "+910000000000",
+    need: "Call back",
     project: "Test",
-    budget: "Not sure yet",
-    form: "test",
+    message: "This is a test.",
+    source: "Test",
     page: "/",
+    consent: "Yes",
+    status: "New",
   };
-  const saved = saveLead(lead);
-  if (saved[1] !== lead.name || saved[2] !== lead.mobile) throw new Error("The test row was not stored as plain text. Do not go live yet.");
+  const headings = leadSheet().getRange(1, 1, 1, COLUMNS.length).getDisplayValues()[0];
+  if (COLUMNS.some(([title], i) => headings[i] !== title)) throw new Error('The tab "' + SHEET_NAME + '" has other headings. Rename that tab, then run this again and a new one is made.');
+  saveLead(lead);
+  if (saveLead(lead)) throw new Error("The same enquiry was saved twice. Do not go live yet.");
   sendAlert(lead);
-  console.log("All good. A test row is in the sheet and a test email is on its way to " + ALERT_EMAIL);
+  console.log("All good. A test row is in the " + SHEET_NAME + " tab and a test email is on its way to " + ALERT_EMAIL);
 }
 
-/** Adds one row, then reads it back. Throws unless the row is really there. */
+/**
+ * Adds one row, then reads it back. Throws unless the row is really there, exactly as it was sent.
+ * Returns false when this enquiry was saved before, so nothing was added.
+ */
 function saveLead(lead) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000); // two enquiries at the same moment take turns
   try {
+    const store = PropertiesService.getScriptProperties();
+    const recent = JSON.parse(store.getProperty(RECENT) || "[]");
+    if (recent.includes(lead.id)) return false;
     const sheet = leadSheet();
     const row = sheet.getLastRow() + 1;
     if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 1);
@@ -87,8 +105,10 @@ function saveLead(lead) {
     cells.setValues([COLUMNS.map(([, key]) => asPlainText(lead[key]))]);
     SpreadsheetApp.flush();
     const saved = cells.getDisplayValues()[0];
-    if (saved[COLUMNS.length - 1].replace(/^'/, "") !== String(lead.id)) throw new Error("the row could not be read back");
-    return saved;
+    if (["receivedAt", "name", "mobile"].some((key) => plain(saved[COLUMNS.findIndex(([, k]) => k === key)]) !== plain(asPlainText(lead[key])))) throw new Error("the row could not be read back");
+    // Each ID is short. 200 of them stay below the size Google allows for one stored value.
+    store.setProperty(RECENT, JSON.stringify([String(lead.id).slice(0, 40), ...recent].slice(0, RECENT_MOST)));
+    return true;
   } finally {
     lock.releaseLock();
   }
@@ -102,6 +122,8 @@ function asPlainText(value) {
   const text = value === undefined || value === null ? "" : String(value);
   return text === "" ? "" : "'" + text;
 }
+
+const plain = (value) => String(value).replace(/^'/, "");
 
 function leadSheet() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
@@ -118,7 +140,7 @@ function sendAlert(lead) {
   const lines = COLUMNS.filter(([, key]) => lead[key]).map(([title, key]) => title + ": " + lead[key]);
   MailApp.sendEmail({
     to: ALERT_EMAIL,
-    subject: ("New enquiry: " + lead.project).replace(/\s+/g, " ").slice(0, 150),
+    subject: ("New enquiry: " + [lead.need, lead.project].filter(Boolean).join(", ")).replace(/\s+/g, " ").slice(0, 150),
     body: lines.join("\n") + "\n\nOpen the sheet: " + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
   });
 }

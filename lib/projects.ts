@@ -30,13 +30,13 @@ export const areaSummaries = areas
   })
   .filter((a) => a.count > 0);
 
-/** Two others: same area first, then closest starting price. */
+/** Three others: same area first, then closest starting price. */
 export function similarProjects(p: Project) {
   const distance = (o: Project) =>
     Math.abs(Math.log(o.startingPrice / p.startingPrice)) + (o.area === p.area ? 0 : 0.6) + (o.city === p.city ? 0 : 0.6);
   return projects
     .filter((o) => o.slug !== p.slug)
     .sort((a, b) => distance(a) - distance(b))
-    .slice(0, 2)
+    .slice(0, 3)
     .map(toCard);
 }

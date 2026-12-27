@@ -11,15 +11,6 @@ const MAX_PHOTO = 2400;
 const MAX_PLAN = 3200; // plans are zoomed, so they keep more detail
 const WIDTHS = { photo: [480, 800, 1200, 1600, 2000], plan: [480, 900, 1500] };
 
-// The home page picture: one file for wide screens and its own upright crop for phones (in source pixels).
-// The Spacia pool picture was the first choice, but it is 1440px wide and goes soft on a 1920px screen.
-const HERO = {
-  slug: "crown-at-aquaview",
-  file: "04-crown-across-the-water.webp",
-  wide: { widths: [1024, 1440, 1836] },
-  phone: { crop: { left: 1150, top: 0, width: 686, height: 1223 }, widths: [480, 686] },
-};
-
 const list = async (dir) => {
   try {
     return (await readdir(dir, { withFileTypes: true })).sort((a, b) =>
@@ -110,8 +101,8 @@ async function webImage(from, to, max) {
  */
 await mkdir(`${OUT}/media`, { recursive: true });
 const made = new Set();
-async function copies(from, name, widths, crop, quality = { avif: 56, webp: 76 }) {
-  const source = crop?.width ?? (await sharp(from).metadata()).width;
+async function copies(from, name, widths, quality = { avif: 56, webp: 76 }) {
+  const source = (await sharp(from).metadata()).width;
   const wanted = widths.filter((w) => w < source * 0.92);
   if (wanted.length < widths.length) wanted.push(Math.min(source, widths[wanted.length]));
   await Promise.all(
@@ -120,9 +111,7 @@ async function copies(from, name, widths, crop, quality = { avif: 56, webp: 76 }
         const to = `${OUT}/media/${name}-${w}.${type}`;
         made.add(`${name}-${w}.${type}`);
         if (await fresh(from, to)) return;
-        let image = sharp(from).rotate();
-        if (crop) image = image.extract(crop);
-        image = image.resize({ width: w, withoutEnlargement: true });
+        const image = sharp(from).rotate().resize({ width: w, withoutEnlargement: true });
         await (type === "avif" ? image.avif({ quality: quality.avif, effort: 2 }) : image.webp({ quality: quality.webp, effort: 4 })).toFile(to);
       }),
     ),
@@ -130,10 +119,7 @@ async function copies(from, name, widths, crop, quality = { avif: 56, webp: 76 }
   return wanted;
 }
 /** A tiny soft preview that shows until the picture arrives, instead of an empty box. */
-const preview = async (from, crop) => {
-  const image = crop ? sharp(from).extract(crop) : sharp(from);
-  return `data:image/webp;base64,${(await image.resize(20).webp({ quality: 40 }).toBuffer()).toString("base64")}`;
-};
+const preview = async (from) => `data:image/webp;base64,${(await sharp(from).resize(20).webp({ quality: 40 }).toBuffer()).toString("base64")}`;
 
 // "01-front-gate" -> "Front gate", "plan-2-bhk" -> "2 BHK". Used when captions.json has no entry.
 const captionFromName = (id) =>
@@ -187,17 +173,11 @@ for (const { name: slug } of await list(`${OUT}/projects-media`))
   for (const { name } of await list(`${OUT}/projects-media/${slug}`))
     if (!keep.has(`${slug}/${name}`)) await rm(`${OUT}/projects-media/${slug}/${name}`, { force: true });
 
-const heroFile = `${OUT}/projects-media/${HERO.slug}/${HERO.file}`;
-const hero = {
-  slug: HERO.slug,
-  wide: { name: "hero-wide", widths: await copies(heroFile, "hero-wide", HERO.wide.widths) },
-  phone: { name: "hero-phone", widths: await copies(heroFile, "hero-phone", HERO.phone.widths, HERO.phone.crop), width: HERO.phone.crop.width, height: HERO.phone.crop.height },
-};
-if (founder) founder = { ...founder, name: "founder", preview: await preview(founderFile), widths: await copies(founderFile, "founder", [360, 520, 800, 1200], undefined, { avif: 68, webp: 86 }) };
+if (founder) founder = { ...founder, name: "founder", preview: await preview(founderFile), widths: await copies(founderFile, "founder", [360, 520, 800, 1200], { avif: 68, webp: 86 }) };
 for (const { name } of await list(`${OUT}/media`)) if (!made.has(name)) await rm(`${OUT}/media/${name}`, { force: true });
 
 const sorted = Object.fromEntries(slugs.map((s) => [s, projects[s]]));
-await writeFile("content/media.generated.json", JSON.stringify({ art, founder, hero, projects: sorted }, null, 2) + "\n");
+await writeFile("content/media.generated.json", JSON.stringify({ art, founder, projects: sorted }, null, 2) + "\n");
 // Main pictures on their own: a small file for the tools that load in the browser.
 const covers = Object.fromEntries(slugs.map((s) => [s, projects[s].photos[0] ?? null]));
 await writeFile("content/covers.generated.json", JSON.stringify(covers, null, 2) + "\n");
