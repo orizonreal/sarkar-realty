@@ -389,8 +389,10 @@ test.describe("the Projects page", () => {
       await expect(page).toHaveURL(/area=south-kolkata/);
     } else {
       await expect(async () => {
-        await page.locator("[data-filters-phone]").click({ timeout: 1000 });
-        await expect(page.locator("[data-filters-sheet]")).toBeVisible({ timeout: 500 });
+        // The first press can open it late. A second press would land on the open window
+        const sheet = page.locator("[data-filters-sheet]");
+        if (!(await sheet.isVisible())) await page.locator("[data-filters-phone]").click({ timeout: 1000 });
+        await expect(sheet).toBeVisible({ timeout: 500 });
       }).toPass();
     }
     expect((await first.boundingBox())!.y).toBeCloseTo(before, 0);

@@ -52,6 +52,9 @@ test("₹2.5 crore near Sector V: ask the assistant, then look at the 4 BHK", as
   else await assistant(page).getByRole("button", { name: "Close" }).click();
   await expect(page.locator(".project-price")).toContainText("From ₹2.02 crore");
   await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Prices and plans" }).click();
+  // The page glides there. Playwright scrolls by itself when it meets something that still moves, so press once it stands still
+  await expect.poll(() => page.evaluate(async () => { const y = scrollY; await new Promise((go) => setTimeout(go, 150)); return y > 0 && y === scrollY; })).toBe(true);
+  await expect(page.locator("#home-panel")).toBeInViewport();
   await page.getByRole("tab", { name: /^4 BHK/ }).click();
   await expect(page.locator("#home-panel")).toContainText("₹2.75 crore");
   await expect(page.locator("#home-panel")).toBeInViewport();

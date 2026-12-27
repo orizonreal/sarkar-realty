@@ -288,7 +288,7 @@ test("Ask Sara is her round picture while scrolling, then a full label that cove
       return (b as HTMLElement).dataset.size;
     }, (end / 14) * i);
     expect(moving, "small while the page moves").toBe("icon");
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1_000);
     expect(await covered(), `after stopping at ${Math.round((end / 14) * i)}px`).toEqual([]);
     await expect(button, "always within reach when the page stands still").toBeVisible();
     if ((await button.getAttribute("data-size")) === "label") labels++;

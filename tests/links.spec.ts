@@ -73,7 +73,7 @@ function listen(page: Page) {
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(`error: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && !/404|503/.test(m.text()) && problems.push(`console: ${m.text()}`));
-  page.on("response", (r) => r.status() >= 400 && r.url().startsWith("http://localhost:3100") && !/\/nope|\/api\/lead/.test(r.url()) && problems.push(`${r.status()} ${r.url()}`));
+  page.on("response", (r) => r.status() >= 400 && r.url().startsWith(test.info().project.use.baseURL!) && !/\/nope|\/api\/lead/.test(r.url()) && problems.push(`${r.status()} ${r.url()}`));
   return problems;
 }
 async function open(page: Page, path: string) {
@@ -254,7 +254,7 @@ test("the header, menus and footer are the same everywhere, and each of their li
   }
   await open(page, "/terms");
   await page.locator("header .site-logo").click();
-  await expect(page).toHaveURL(/3100\/$/);
+  await expect(page).toHaveURL("/");
   expect(problems).toEqual([]);
 });
 

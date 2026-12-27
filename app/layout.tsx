@@ -40,7 +40,7 @@ const noScript = `.needs-js,button[data-open],[data-save],[data-filters]{display
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${rupee.variable} ${anek.variable} ${marcellus.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${rupee.variable} ${anek.variable} ${marcellus.variable}`} suppressHydrationWarning>
       <head>
         <noscript>
           <style dangerouslySetInnerHTML={{ __html: noScript }} />
