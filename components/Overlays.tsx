@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { EVENT, type Opening } from "@/lib/overlay";
 import { track } from "@/lib/track";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { AskIcon } from "@/components/icons";
+import { AskButton } from "@/components/AskButton";
 
 export interface OverlayProps {
   /** A new number each time it is opened, so an open window can react to a second button. */
@@ -100,9 +100,7 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
 
   return (
     <>
-      <button type="button" data-open="ask" className={`ask-button btn btn-line fixed right-6 bottom-6 z-20 max-md:hidden ${open.ask ? "invisible" : ""}`}>
-        <AskIcon /> Ask us
-      </button>
+      <AskButton away={Boolean(open.ask)} />
       {problem && (
         <div role="status" className="fixed inset-x-0 bottom-[calc(var(--bar)+1rem)] z-40 mx-auto flex w-fit max-w-[92vw] items-center gap-4 border border-line bg-white px-5 py-3">
           {problem === "slow" ? (

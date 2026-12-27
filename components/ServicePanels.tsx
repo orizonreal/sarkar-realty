@@ -78,44 +78,52 @@ export function ServicePanels() {
     const width = (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
     el.scrollBy({ left: by * width, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
-  const arrow = "flex size-14 items-center justify-center border border-banyan bg-white text-banyan enabled:hover:bg-mist disabled:border-line disabled:text-field";
+  const arrow = "flex size-12 items-center justify-center border border-banyan bg-white text-banyan enabled:hover:bg-mist disabled:border-line disabled:text-field md:size-14";
+
+  const arrows = (where: string) => (
+    <div className={`needs-js flex ${where}`}>
+      <button type="button" aria-label="Previous" disabled={at.start} onClick={() => go(-1)} className={arrow}>
+        <ArrowIcon back />
+      </button>
+      <button type="button" aria-label="Next" disabled={at.end} onClick={() => go(1)} className={`${arrow} -ml-px`}>
+        <ArrowIcon />
+      </button>
+    </div>
+  );
 
   return (
-    <section className="pb-[clamp(4.75rem,9.5vw,9rem)]" aria-labelledby="help-title" data-services>
+    <section className="pb-(--space)" aria-labelledby="help-title" data-services>
       <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-6" data-rise>
         <h2 id="help-title" className="h2 max-w-2xl">
           How we help you find a home
         </h2>
-        <div className="needs-js flex">
-          <button type="button" aria-label="Previous" disabled={at.start} onClick={() => go(-1)} className={arrow}>
-            <ArrowIcon back />
-          </button>
-          <button type="button" aria-label="Next" disabled={at.end} onClick={() => go(1)} className={`${arrow} -ml-px`}>
-            <ArrowIcon />
-          </button>
-        </div>
+        {arrows("max-md:hidden")}
       </div>
-      <ul ref={strip} aria-label="Ways we help" tabIndex={0} className="swipe edge relative mt-9 gap-4 lg:mt-12 lg:gap-6">
+      <ul ref={strip} aria-label="Ways we help" tabIndex={0} className="swipe edge relative mt-7 gap-4 md:mt-9 lg:mt-12 lg:gap-6">
         {panels.map((p, i) => (
-          <li key={p.id} className={`flex w-[86vw] max-w-[560px] flex-col px-6 pt-8 pb-7 sm:px-10 sm:pt-11 sm:pb-10 ${i % 2 ? "border border-line bg-white" : "border border-mist bg-mist"}`} data-panel={p.id}>
+          <li key={p.id} className={`flex w-[86vw] max-w-[560px] flex-col px-6 pt-7 pb-6 sm:px-10 sm:pt-11 sm:pb-10 ${i % 2 ? "border border-line bg-white" : "border border-mist bg-mist"}`} data-panel={p.id}>
             <h3 className="text-[clamp(1.75rem,1.45rem+1.2vw,2.375rem)] leading-[1.12]">{p.title}</h3>
             <p className="mt-3 max-w-[40ch] leading-normal text-soft lg:mb-6 lg:min-h-[4.6em]">{p.text}</p>
             <Arch
               art={p.art}
               sizes="(min-width: 640px) 380px, 250px"
-              className="mx-auto mt-auto aspect-[250/306] w-[min(250px,100%)] border-b border-leaf max-sm:mt-8 sm:aspect-auto sm:h-[460px] sm:w-[380px]"
+              className="mx-auto mt-auto aspect-[250/306] w-[min(250px,100%)] border-b border-leaf max-sm:mt-6 sm:aspect-auto sm:h-[460px] sm:w-[380px]"
               door={i % 2 ? "bg-mist" : "bg-white"}
               artClass="w-full"
             />
-            <div className="mt-9 flex sm:mt-10">
+            <div className="mt-6 flex sm:mt-10">
               <Action id={p.id} />
             </div>
           </li>
         ))}
       </ul>
-      <p className="num wrap mt-5 text-base text-soft md:hidden" role="status">
-        {at.index + 1} of {panels.length}
-      </p>
+      {/* Phones: the count and the arrows share one row under the panels */}
+      <div className="wrap mt-4 flex items-center justify-between md:hidden">
+        <p className="num text-base text-soft" role="status">
+          {at.index + 1} of {panels.length}
+        </p>
+        {arrows("")}
+      </div>
     </section>
   );
 }

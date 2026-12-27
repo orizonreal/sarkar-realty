@@ -13,7 +13,8 @@ test("loads only when asked for, says it is automated, and closes", async ({ pag
   const before = scripts.length;
   const chat = await openAssistant(page);
   expect(scripts.length, "its code came only now").toBeGreaterThan(before);
-  await expect(chat.getByText("I am the automated assistant for Sarkar Realty.")).toBeVisible();
+  await expect(chat.getByText("Automated assistant", { exact: true })).toBeVisible();
+  await expect(chat.getByText("Hello, I'm Sarkar Realty's automated assistant. What would you like help with?", { exact: true })).toBeVisible();
   for (const name of ["Find a home", "Prices", "Locations", "Compare homes", "Loan and EMI", "Book a visit"]) await expect(chat.getByRole("button", { name, exact: true })).toBeVisible();
   await expect(chat.getByRole("link", { name: "Talk to Monotosh" })).toHaveAttribute("href", /wa\.me\/918444911007/);
 

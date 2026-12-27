@@ -56,7 +56,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   // Rather one that is not already in the picture wall
   const amenityPhotos = photos.slice(1).filter((x) => showsAmenity.test(x.caption));
   // Shown large, so it must be a large file. One from the end of the gallery first, because those are seen least.
-  const amenityPhoto = amenityPhotos.find((x) => photos.indexOf(x) > 5 && x.width >= 1000) ?? amenityPhotos.toSorted((a, b) => b.width - a.width)[0] ?? null;
+  const amenityPhoto = amenityPhotos.find((x) => photos.indexOf(x) > 5 && x.width >= 1000) ?? amenityPhotos.toReversed().toSorted((a, b) => b.width - a.width)[0] ?? null;
 
   return (
     <>

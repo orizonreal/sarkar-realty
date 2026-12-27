@@ -5,7 +5,8 @@
   },
   "02-swimming-pool-photo.webp": {
     "caption": "Swimming pool",
-    "alt": "Blue tiled swimming pool with a paved deck and towers behind it, one still under construction"
+    "alt": "Blue tiled swimming pool with a paved deck and towers behind it, one still under construction",
+    "hidden": "Hidden until the client confirms the photograph is of this project"
   },
   "03-courtyard-from-above.webp": {
     "caption": "Courtyard from above",
@@ -13,7 +14,8 @@
   },
   "04-gym-photo.webp": {
     "caption": "Gym",
-    "alt": "Indoor gym with benches, weights and treadmills by the window"
+    "alt": "Indoor gym with benches, weights and treadmills by the window",
+    "hidden": "Hidden until the client confirms the photograph is of this project"
   },
   "05-gardens-and-courts.webp": {
     "caption": "Gardens and courts",
@@ -21,15 +23,18 @@
   },
   "06-childrens-play-area-photo.webp": {
     "caption": "Children's play area",
-    "alt": "Colourful slides and seesaws on soft flooring beside a tower"
+    "alt": "Colourful slides and seesaws on soft flooring beside a tower",
+    "hidden": "Hidden until the client confirms the photograph is of this project"
   },
   "07-mini-theatre-photo.webp": {
     "caption": "Mini theatre",
-    "alt": "Rows of seats facing a screen in a small theatre"
+    "alt": "Rows of seats facing a screen in a small theatre",
+    "hidden": "Hidden until the client confirms the photograph is of this project"
   },
   "08-games-room-photo.webp": {
     "caption": "Games room",
-    "alt": "Games room with pool, table football and card tables"
+    "alt": "Games room with pool, table football and card tables",
+    "hidden": "Hidden until the client confirms the photograph is of this project"
   },
   "09-podium-pool-and-play-court.webp": {
     "caption": "Podium pool and play court",

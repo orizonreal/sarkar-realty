@@ -93,7 +93,7 @@ export const projects: Project[] = [
       { phase: "Phase V", number: "PR1260002501002" },
     ],
     website: "https://www.majestique-rhythmcounty.in/",
-    toConfirm: ["Possession date for each phase", "That the five pictures shown as photographs (pool, gym, play area, theatre, games room) are of this project"],
+    toConfirm: ["Possession date for each phase", "That the five photographs (pool, gym, play area, theatre, games room) are of this project. They are hidden until then"],
   },
   {
     slug: "srijan-spacia",
@@ -227,7 +227,7 @@ export const projects: Project[] = [
     priceNote: "Indicative, including GST and EDC",
     taxNote: "This price already includes GST and EDC, so leave GST empty.",
     intro:
-      "Crown at Aquaview is the largest-budget option on our list, at Mahisbathan off Sector V. Three developers are behind it: Sugam Homes, Diamond Group and Purti Homes. It has 528 homes in five towers. Carpet areas start at 981 sq ft for a 3 BHK with two toilets and go up to about 1,411 sq ft for a 4 BHK. The sky club has an infinity pool and a viewing deck, and some amenities are shared with Ideal Aquaview, so ask which ones. The indicative prices already include GST and EDC. Remember this when you compare them with projects that quote before charges.",
+      "Crown at Aquaview is the highest-priced project on our list, at Mahisbathan off Sector V. Three developers are behind it: Sugam Homes, Diamond Group and Purti Homes. It has 528 homes in five towers. Carpet areas start at 981 sq ft for a 3 BHK with two toilets and go up to about 1,411 sq ft for a 4 BHK. The sky club has an infinity pool and a viewing deck, and some amenities are shared with Ideal Aquaview, so ask which ones. The indicative prices already include GST and EDC. Remember this when you compare them with projects that quote before charges.",
     homes: [
       { name: "3 BHK + 2T", carpet: [981, 981], price: 20_200_000 },
       { name: "3 BHK + 3T", carpet: [1151, 1151], about: true, price: 23_500_000 },
@@ -239,10 +239,10 @@ export const projects: Project[] = [
     ],
     amenities: ["Sky club with infinity pool", "Viewing deck", "Landscaped gardens"],
     amenitiesNote: "Some amenities are shared with Ideal Aquaview.",
-    plansNote: "The project website lists towers T2 and T4 as currently offered. Ask before you plan around a home in T1, T3 or T5.",
+    plansNote: "These are the plans for towers T2 and T4, which the project website lists as currently offered.",
     possession: [],
     rera: [{ number: "WBRERA/P/NOR/2025/002592" }],
     website: "https://www.sugam-crown.in/",
-    toConfirm: ["Possession date", "If floor plans for towers T1, T3 and T5 should stay, since only T2 and T4 are on offer"],
+    toConfirm: ["Possession date", "If towers T1, T3 and T5 are on offer, and their prices. Their floor plans and the site plan are hidden until then"],
   },
 ];

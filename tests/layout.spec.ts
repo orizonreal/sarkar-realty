@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { isPhone } from "./helpers";
 
 const pages = ["/", "/projects", "/projects/dtc-good-earth", "/projects/majestique-rhythm-county", "/projects/srijan-spacia", "/projects/srijan-orizon", "/projects/srijan-nirvana", "/projects/crown-at-aquaview", "/compare", "/compare?homes=srijan-spacia,dtc-good-earth,crown-at-aquaview", "/about", "/services", "/buyers-guide", "/contact", "/privacy", "/terms", "/nope"];
 
@@ -138,18 +139,19 @@ test("the filters are in the page before the scripts run, so the list does not j
   expect((await first.boundingBox())!.y).toBeCloseTo(before, 0);
 });
 
-test("3D art is large, whole, and never on dark green", async ({ page }) => {
+test("3D art is whole, never on dark green, and large except in the short phone journey", async ({ page }) => {
   await page.goto("/");
   const art = await page.locator("[data-services] img, [data-journey] img").evaluateAll((imgs) =>
     imgs.map((i) => {
       const r = i.getBoundingClientRect();
-      return { src: (i as HTMLImageElement).src.split("/").pop(), width: Math.round(r.width), square: Math.abs(r.width - r.height) < 2, dark: Boolean(i.closest(".on-green, .bg-banyan")) };
+      return { src: (i as HTMLImageElement).src.split("/").pop(), journey: Boolean(i.closest("[data-journey]")), width: Math.round(r.width), square: Math.abs(r.width - r.height) < 2, dark: Boolean(i.closest(".on-green, .bg-banyan")) };
     }),
   );
   expect(art).toHaveLength(10);
-  const least = page.viewportSize()!.width < 768 ? 220 : 260;
   for (const a of art) {
-    expect(a.width, a.src).toBeGreaterThanOrEqual(least);
+    // On phones the client asked for compact journey rows with art of about 120px
+    if (isPhone(page) && a.journey) expect(Math.abs(a.width - 120), a.src).toBeLessThanOrEqual(10);
+    else expect(a.width, a.src).toBeGreaterThanOrEqual(isPhone(page) ? 220 : 260);
     expect(a.square, `${a.src} is not cropped or stretched`).toBe(true);
     expect(a.dark, a.src).toBe(false);
   }
@@ -181,4 +183,78 @@ test("each heading uses Marcellus and no price does", async ({ page }, info) => 
     });
     expect(report, path).toEqual({ headings: [], prices: [] });
   }
+});
+
+test("the phone home page stays short", async ({ page }, info) => {
+  test.skip(!info.project.name.endsWith("390"));
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  // It was 15,271px. The client asked for at least 30% less.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(10_689);
+});
+
+for (const [width, height] of [[767, 1180], [1023, 1366], [1920, 1080], [2560, 1440], [3840, 2160]]) {
+  test(`no picture is larger than its real size at ${width}px`, async ({ page }, info) => {
+    test.skip(info.project.name !== "chromium-1440");
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/projects", "/projects/dtc-good-earth", "/projects/majestique-rhythm-county", "/projects/srijan-spacia", "/projects/srijan-orizon", "/projects/srijan-nirvana", "/projects/crown-at-aquaview", "/services", "/about", "/buyers-guide", "/contact"]) {
+      await page.goto(path);
+      const larger = await page.locator("main img").evaluateAll((imgs) =>
+        (imgs as HTMLImageElement[]).filter((i) => i.checkVisibility() && /\.webp/.test(i.src)).flatMap((i) => {
+          const crop = [...i.parentElement!.querySelectorAll<HTMLSourceElement>("source[media]")].find((s) => matchMedia(s.media).matches);
+          const [w, h] = ["width", "height"].map((side) => Number((crop ?? i).getAttribute(side)));
+          const across = i.clientWidth / w;
+          const down = i.clientHeight / h;
+          const scale = getComputedStyle(i).objectFit === "cover" ? Math.max(across, down) : Math.min(across, down);
+          return scale > 1.005 ? [`${i.src.split("/").pop()} ${scale.toFixed(2)}x`] : [];
+        }),
+      );
+      expect(larger, path).toEqual([]);
+    }
+  });
+}
+
+test("Ask us is an icon while scrolling, then a full label that covers nothing", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 768);
+  test.slow();
+  await page.goto("/");
+  await page.waitForFunction(() => (window as unknown as { srReady?: boolean }).srReady);
+  const button = page.locator(".ask-button");
+  await expect(button).toHaveAccessibleName("Ask us");
+  /** Words and controls of the page that lie under the button. */
+  const covered = () =>
+    button.evaluate((b) => {
+      if (getComputedStyle(b).visibility === "hidden") return [];
+      const r = b.getBoundingClientRect();
+      const hit = (q: DOMRect) => q.width > 1 && q.right > r.left + 1 && q.left < r.right - 1 && q.bottom > r.top + 1 && q.top < r.bottom - 1;
+      const main = document.querySelector("main")!;
+      const range = document.createRange();
+      const words = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      const found: string[] = [];
+      while (words.nextNode()) {
+        const text = words.currentNode;
+        if (!text.textContent!.trim() || !text.parentElement!.checkVisibility({ visibilityProperty: true })) continue;
+        range.selectNodeContents(text);
+        if ([...range.getClientRects()].some(hit)) found.push(text.textContent!.trim());
+      }
+      for (const c of main.querySelectorAll("a, button, input, select, summary")) if (!c.querySelector("img") && c.checkVisibility() && [...c.getClientRects()].some(hit)) found.push(c.outerHTML.slice(0, 60));
+      return found;
+    });
+  const end = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  let labels = 0;
+  await expect(button, "there from the start").toBeVisible();
+  for (let i = 1; i <= 14; i++) {
+    const moving = await button.evaluate(async (b, y) => {
+      const moved = new Promise((go) => window.addEventListener("scroll", go, { once: true }));
+      window.scrollTo(0, y);
+      await moved;
+      return (b as HTMLElement).dataset.size;
+    }, (end / 14) * i);
+    expect(moving, "small while the page moves").toBe("icon");
+    await page.waitForTimeout(500);
+    expect(await covered(), `after stopping at ${Math.round((end / 14) * i)}px`).toEqual([]);
+    await expect(button, "always within reach when the page stands still").toBeVisible();
+    if ((await button.getAttribute("data-size")) === "label") labels++;
+  }
+  expect(labels, "the full label comes back").toBeGreaterThan(3);
 });

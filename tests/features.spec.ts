@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { calculateCost, emptyCost } from "../lib/cost";
 import { calculateEmi } from "../lib/emi";
-import { catchWindows, opened, ready } from "./helpers";
+import { catchWindows, openCosts, opened, ready } from "./helpers";
 
 const phone = (page: Page) => page.viewportSize()!.width < 768;
 const names = (page: Page) => page.locator("[data-homes] article h3").allTextContents();
@@ -168,6 +168,7 @@ test("the full cost adds up, and nothing is assumed", async ({ page }) => {
   for (const name of ["GST", "Stamp duty", "Registration", "Parking", "Other charges", "Your own money", "Interest, % a year"]) await expect(plan.getByLabel(name, { exact: true }), name).toHaveValue("");
   await expect(page.getByTestId("cost-total")).toHaveText("₹81,30,000");
   await expect(page.getByTestId("emi-monthly")).toHaveText("–");
+  await openCosts(page);
   await plan.getByLabel("Price", { exact: true }).fill("5000000");
   await plan.getByLabel("GST", { exact: true }).fill("5");
   await expect(plan.getByText("₹2,50,000").first()).toBeVisible();
@@ -178,9 +179,37 @@ test("the full cost adds up, and nothing is assumed", async ({ page }) => {
   await plan.getByLabel("Your own money").fill("300000");
   await plan.getByLabel("Interest, % a year").fill("8.5");
   await expect(page.getByTestId("emi-monthly")).toHaveText("₹43,391");
-  await expect(plan.getByText("Estimate only.")).toBeVisible();
+  await expect(plan.getByText("Estimate only.").filter({ visible: true })).toHaveCount(1);
   await plan.getByRole("button", { name: "Check this with Monotosh" }).click();
   expect(await opened(page)).toContain("Total ₹53,00,000");
+});
+
+test("phones: home, price and total come first, then charges and loan open on request", async ({ page }) => {
+  test.skip(!phone(page));
+  await page.goto("/");
+  await ready(page);
+  const plan = page.getByRole("form", { name: "Full cost and EMI" });
+  let last = 0;
+  for (const part of [plan.getByLabel("Home", { exact: true }), plan.getByLabel("Price", { exact: true }), page.getByTestId("cost-total"), plan.getByRole("button", { name: "Add charges" }), plan.getByRole("button", { name: "Add loan" })]) {
+    const { y } = (await part.boundingBox())!;
+    expect(y).toBeGreaterThan(last);
+    last = y;
+  }
+  await expect(plan.getByLabel("GST", { exact: true })).toBeHidden();
+  await expect(plan.getByLabel("Your own money")).toBeHidden();
+  await plan.getByRole("button", { name: "Add charges" }).click();
+  await plan.getByLabel("Parking", { exact: true }).fill("100000");
+  await expect(plan.getByText("Total now ₹82,30,000")).toBeVisible();
+  await expect(plan.getByLabel("Your own money"), "one part at a time").toBeHidden();
+  // Closed again, what was added still counts and is listed
+  await plan.getByRole("button", { name: "Hide charges" }).click();
+  await expect(plan.getByLabel("Parking", { exact: true })).toBeHidden();
+  await expect(page.getByTestId("cost-total")).toHaveText("₹82,30,000");
+  await expect(plan.getByRole("button", { name: "Change charges" })).toHaveAttribute("aria-expanded", "false");
+  await plan.getByRole("button", { name: "Add loan" }).click();
+  await plan.getByLabel("Interest, % a year").fill("8.5");
+  await expect(page.getByTestId("emi-monthly")).toBeVisible();
+  await expect(page.getByTestId("emi-monthly")).toHaveText(/^₹\d/);
 });
 
 test("save homes, compare up to three and share the shortlist", async ({ page }) => {
@@ -276,9 +305,15 @@ test("figures typed before the scripts load still count", async ({ page }) => {
   await page.goto("/", { waitUntil: "commit" });
   const plan = page.getByRole("form", { name: "Full cost and EMI" });
   await plan.getByLabel("Home", { exact: true }).selectOption("crown-at-aquaview:4");
-  await plan.getByLabel("GST", { exact: true }).fill("5");
-  await plan.getByLabel("Parking", { exact: true }).fill("100000");
+  await openCosts(page);
+  const charges = async () => {
+    await plan.getByLabel("GST", { exact: true }).fill("5");
+    await plan.getByLabel("Parking", { exact: true }).fill("100000");
+  };
+  // On phones the charges open as soon as the page has started, because the button was already pressed
+  if (!phone(page)) await charges();
   release();
+  if (phone(page)) await charges();
   await expect(page.getByTestId("cost-total")).toHaveText("₹2,89,75,000");
   await expect(plan.getByLabel("Price", { exact: true })).toHaveValue("2,75,00,000");
 });

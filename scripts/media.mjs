@@ -137,7 +137,8 @@ const captionFromName = (id) =>
     .replace(/\bbhk\b/gi, "BHK");
 
 // Projects: photos and floor plans ("plan" in the name). captions.json in each folder gives the
-// captions, alt text, plan groups, the order and the home page picture. Files it does not list come last, by name.
+// captions, alt text, plan groups and the order. Files it does not list come last, by name. A file with "hidden"
+// (and the reason) stays in assets-source and is not copied to the site at all.
 // Brochures are never copied into public/: they are sent only after an enquiry.
 const projects = {};
 const keep = new Set();
@@ -156,6 +157,7 @@ await Promise.all(
       const id = safeName(name);
       const isPlan = /plan/i.test(name);
       const note = notes[name] ?? {};
+      if (note.hidden) continue;
       const size = await webImage(`${SOURCE}/${slug}/${name}`, `${dir}/${id}.webp`, isPlan ? MAX_PLAN : MAX_PHOTO);
       keep.add(`${slug}/${id}.webp`);
       const caption = note.caption ?? captionFromName(id);

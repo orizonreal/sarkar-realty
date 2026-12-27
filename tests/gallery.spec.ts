@@ -8,7 +8,7 @@ test("every project shows only its own pictures, described and labelled", async 
   test.skip(info.project.name !== "chromium-1440");
   for (const slug of slugs) {
     const { photos, plans } = media.projects[slug];
-    expect(photos.length, slug).toBeGreaterThanOrEqual(6);
+    expect(photos.length, slug).toBeGreaterThanOrEqual(slug === "majestique-rhythm-county" ? 4 : 6);
     expect(plans.length, slug).toBeGreaterThan(0);
     for (const p of [...photos, ...plans]) {
       expect(p.src).toContain(`/projects-media/${slug}/`);
@@ -30,11 +30,19 @@ test("floor plans are chosen by home type", async ({ page }) => {
   await page.goto("/projects/crown-at-aquaview");
   const plans = page.getByRole("list", { name: "Floor plans of Crown at Aquaview" });
   const choices = page.getByRole("group", { name: "Choose a home type" });
-  await expect(choices.getByRole("button")).toHaveText(["3 BHK + 2T", "3 BHK + 3T", "4 BHK + 3T", "4 BHK + 4T", "5 BHK + 4T", "Whole floors", "Site plan"]);
+  await expect(choices.getByRole("button")).toHaveText(["3 BHK + 2T", "3 BHK + 3T", "4 BHK + 3T", "4 BHK + 4T", "Whole floors"]);
   await choices.getByRole("button", { name: "4 BHK + 3T" }).click();
-  for (const text of await plans.getByRole("listitem").allTextContents()) expect(text).toMatch(/^Tower T\d\. Unit \w, 4 BHK \+ 3T$/);
+  for (const text of await plans.getByRole("listitem").allTextContents()) expect(text).toMatch(/^Tower T4\. Unit \w, 4 BHK \+ 3T$/);
   await plans.getByRole("button").first().click();
   await expect(page.getByRole("dialog", { name: "Floor plans of Crown at Aquaview" }).getByText(/^1 of \d+\. /)).toBeVisible();
+});
+
+test("what the client has not confirmed is not on the site", async ({ request }, info) => {
+  test.skip(info.project.name !== "chromium-1440");
+  const crown = media.projects["crown-at-aquaview"].plans;
+  expect(new Set(crown.map((p) => ("group" in p ? p.group : null)))).toEqual(new Set(["Tower T2", "Tower T4"]));
+  expect(JSON.stringify(media), "no photograph of Rhythm County, and no other towers of Crown").not.toMatch(/-photo\b|aquaview[-/]plan-(t1|t3|t5|site)/);
+  for (const file of ["crown-at-aquaview/plan-t1-unit-a", "crown-at-aquaview/plan-t5-unit-a", "crown-at-aquaview/plan-site", "majestique-rhythm-county/02-swimming-pool-photo"]) expect((await request.get(`/projects-media/${file}.webp`)).status(), file).toBe(404);
 });
 
 test("no floor plan is lost when they are grouped", ({}, info) => {

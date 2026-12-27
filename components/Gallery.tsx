@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Photo } from "@/lib/cards";
 import { keepUnits } from "@/lib/format";
 import type { PlanGroup } from "@/lib/plans";
-import { Picture } from "@/components/Picture";
+import { Picture, realSize } from "@/components/Picture";
 import { Impression } from "@/components/ProjectPhoto";
 import { ZoomImage } from "@/components/ZoomImage";
 import { ArrowIcon, CloseIcon } from "@/components/icons";
@@ -107,8 +107,8 @@ const mosaics: Record<number, string[]> = {
 };
 
 /**
- * The large opening picture. A file wide enough fills the screen from edge to edge. A smaller one stays inside the
- * page width, where it is still sharp.
+ * The large opening picture. A file wide enough fills the screen from edge to edge. On a screen wider than the file
+ * it gets a clear margin on both sides instead of being enlarged. A smaller file stays inside the page width.
  */
 export function OpeningPicture({ name, photos }: { name: string; photos: Photo[] }) {
   const { show, viewer } = useViewer(photos, `Pictures of ${name}`);
@@ -116,7 +116,7 @@ export function OpeningPicture({ name, photos }: { name: string; photos: Photo[]
   const full = lead.width >= 1800;
   return (
     <div className={full ? "" : "wrap max-sm:px-0"}>
-      <button type="button" onClick={() => show(0)} className={`relative block w-full overflow-hidden bg-mist aspect-[4/3] ${full ? "sm:aspect-auto sm:h-[clamp(420px,76svh,820px)]" : "sm:aspect-[16/9]"}`} data-opening>
+      <button type="button" onClick={() => show(0)} className={`relative block w-full overflow-hidden bg-mist aspect-[4/3] ${full ? "mx-auto sm:aspect-auto sm:h-[clamp(420px,76svh,820px)]" : "sm:aspect-[16/9]"}`} style={{ ...realSize(lead), ...(full && { width: `calc(100% - clamp(0px, (100% - ${lead.width}px) * 999, 20rem))` }) }} data-opening>
         <Picture photo={lead} alt={lead.alt} eager sizes={full ? "100vw" : "(min-width: 1344px) 1280px, 100vw"} frame={4 / 3} className="absolute inset-0 size-full object-cover" />
         {lead.impression && <Impression />}
         <span className="absolute right-0 bottom-0 bg-white px-5 py-3 text-base leading-tight font-medium text-banyan">See all {photos.length} pictures</span>
@@ -140,7 +140,7 @@ export function PhotoGallery({ name, photos, skip }: { name: string; photos: Pho
       <ul ref={strip} aria-label={label} className="swipe -mx-5 gap-3 scroll-px-5 px-5 md:-mx-8 md:scroll-px-8 md:gap-5 md:px-8 lg:mx-0 lg:grid lg:grid-cols-12 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible lg:px-0">
         {rest.map((p, i) => (
           <li key={p.src} className={`w-[86%] md:w-[62%] lg:w-auto ${mosaic[i] ?? "lg:hidden"}`}>
-            <button type="button" onClick={() => show(photos.indexOf(p))} className={`relative block aspect-[4/3] w-full overflow-hidden bg-mist ${tall(i) ? "lg:aspect-auto lg:h-[clamp(300px,31vw,440px)]" : ""}`}>
+            <button type="button" onClick={() => show(photos.indexOf(p))} className={`relative block aspect-[4/3] w-full overflow-hidden bg-mist ${tall(i) ? "lg:aspect-auto lg:h-[clamp(300px,31vw,440px)]" : ""}`} style={realSize(p)}>
               <Picture photo={p} alt={p.alt} sizes={`(min-width: 1024px) ${i === 0 ? "60vw" : "45vw"}, (min-width: 768px) 62vw, 86vw`} frame={4 / 3} className="absolute inset-0 size-full object-cover" />
               {p.impression && <Impression />}
             </button>

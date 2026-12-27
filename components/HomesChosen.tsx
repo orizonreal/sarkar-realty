@@ -36,10 +36,10 @@ export function HomesChosen({ projects }: { projects: ProjectCard[] }) {
   return (
     <section id="homes" className="section" aria-labelledby="homes-title">
       <div className="wrap">
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-12 lg:items-end" data-rise>
+        <div className="grid gap-x-16 gap-y-6 md:gap-y-8 lg:grid-cols-12 lg:items-end" data-rise>
           <div className="lg:col-span-5">
             <h2 id="homes-title" className="h2">
-              Homes chosen for you
+              Selected homes
             </h2>
             <p role="status" className="lead mt-4 text-soft">
               {all
@@ -64,7 +64,7 @@ export function HomesChosen({ projects }: { projects: ProjectCard[] }) {
         </div>
 
         {feature ? (
-          <div className="mt-12 lg:mt-16" data-homes>
+          <div className="mt-9 md:mt-12 lg:mt-16" data-homes>
             <div className="max-lg:-mx-5 max-lg:[&_article>div:last-child]:px-5 md:max-lg:-mx-8 md:max-lg:[&_article>div:last-child]:px-8">
               <HomeCard
                 key={feature.slug}
@@ -84,7 +84,7 @@ export function HomesChosen({ projects }: { projects: ProjectCard[] }) {
                 <ul
                   ref={strip}
                   aria-label="More homes"
-                  className="swipe -mx-5 mt-14 gap-5 scroll-px-5 px-5 md:-mx-8 md:scroll-px-8 md:gap-7 md:px-8 lg:mx-0 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:gap-y-20 lg:overflow-visible lg:px-0"
+                  className="swipe -mx-5 mt-9 gap-5 scroll-px-5 px-5 md:-mx-8 md:mt-14 md:scroll-px-8 md:gap-7 md:px-8 lg:mx-0 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:gap-y-20 lg:overflow-visible lg:px-0"
                 >
                   {others.map((p, i) => {
                     const span = rows[others.length]?.[i] ?? "lg:col-span-4";
@@ -113,7 +113,7 @@ export function HomesChosen({ projects }: { projects: ProjectCard[] }) {
           </div>
         )}
 
-        <div className="mt-12 flex flex-wrap gap-x-10 gap-y-1 border-t border-line pt-5 lg:mt-20">
+        <div className="mt-6 flex flex-wrap gap-x-10 border-t border-line pt-3 md:mt-12 md:gap-y-1 md:pt-5 lg:mt-20">
           <Link href="/projects" className="link link-row">
             Filter by area and size
           </Link>

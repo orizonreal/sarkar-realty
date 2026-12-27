@@ -23,6 +23,9 @@ const enlarge = (sizes: string, by: number) =>
         .map((s) => s.trim().replace(/(\S+)$/, `calc($1 * ${by.toFixed(2)})`))
         .join(", ");
 
+/** A frame no wider and no taller than the picture itself, so the picture is never enlarged. */
+export const realSize = (photo: Pick<Photo, "width" | "height">): CSSProperties => ({ maxWidth: photo.width, maxHeight: photo.height });
+
 /**
  * A picture from the ready-made sizes in public/media. Nothing is resized while a visitor waits, and a soft
  * preview fills the space until the picture arrives.

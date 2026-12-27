@@ -72,6 +72,7 @@ The spam limit (8 enquiries per visitor in 10 minutes) is held in memory, so eac
 | A name with `photo` or `actual` in it | A real photograph. **All other pictures are labelled "Artist's impression"** |
 | A name with `plan` in it, such as `plan-3-bhk.png` | Floor plan with pinch zoom |
 | `captions.json` | For each file name: `caption`, `alt` (what the picture shows), and `group` for floor plans (a tower or size). Write the home type in a plan's caption, such as "3 BHK + 2T": the page sorts plans by it. Its order is the order on the page. Without it, the file name becomes the caption |
+| `"hidden"` on a file in `captions.json` | Keeps the picture in `assets-source` but off the site. Used now for five photographs of Rhythm County and the Crown at Aquaview plans that are not for towers T2 and T4. Once the client confirms one, delete its `hidden` line and build again |
 
 Brochures are not published. "Ask for the brochure" opens the enquiry form with the brochure box ticked. A PDF left in the folder is ignored, and `npm run media` says so.
 

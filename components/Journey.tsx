@@ -11,7 +11,7 @@ const steps = [
 /**
  * Five steps on one fine line. On wide screens the line runs across the whole screen and rises into five
  * connected doorways. On tablets the doorways stand in rows, with the heading in the first space. On phones the
- * line runs down the page from one doorway to the next.
+ * line runs down the page from one small doorway to the next, with the words beside each.
  */
 export function Journey() {
   return (
@@ -22,24 +22,24 @@ export function Journey() {
             From first call to front door
           </h2>
         </div>
-        <ol role="list" className="relative justify-center max-md:mt-12 tablet:contents min-[1320px]:mt-16 min-[1320px]:grid min-[1320px]:grid-cols-[repeat(5,260px)]">
+        <ol role="list" className="relative justify-center max-md:mt-7 tablet:contents min-[1320px]:mt-16 min-[1320px]:grid min-[1320px]:grid-cols-[repeat(5,260px)]">
           {steps.map((s, i) => (
-            <li key={s.title} className="flex flex-col max-md:items-center">
+            <li key={s.title} className="max-md:grid max-md:grid-cols-[120px_minmax(0,1fr)] max-md:gap-x-4 max-md:px-5 md:flex md:flex-col">
               <Arch
                 art={s.art}
-                sizes="(min-width: 1320px) 260px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 260px"
-                className="flex-none border-leaf max-[1319px]:border-b max-md:h-[328px] max-md:w-[260px] md:-mr-px tablet:aspect-[260/335] min-[1320px]:h-[340px]"
+                sizes="(min-width: 1320px) 260px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 120px"
+                className="flex-none border-leaf max-[1319px]:border-b max-md:min-h-[150px] max-md:w-[120px] md:-mr-px tablet:aspect-[260/335] min-[1320px]:h-[340px]"
                 door="border border-b-0 border-leaf"
                 artClass="w-full"
               />
-              <div className="max-w-[300px] px-3 pt-6 max-md:text-center md:pt-7 md:pr-6 md:pl-[10px]">
-                <h3 className="text-[1.625rem] leading-[1.15]">
+              <div className="self-center md:max-w-[300px] md:self-auto md:pt-7 md:pr-6 md:pl-[10px]">
+                <h3 className="text-[1.375rem] leading-[1.15] md:text-[1.625rem]">
                   <span className="sr-only">Step {i + 1}: </span>
                   {s.title}
                 </h3>
-                <p className="mt-2 leading-normal text-soft">{s.text}</p>
+                <p className="mt-1.5 leading-snug text-soft md:mt-2 md:leading-normal">{s.text}</p>
               </div>
-              {i < steps.length - 1 && <span aria-hidden="true" className="my-5 h-16 w-px bg-leaf md:hidden" />}
+              {i < steps.length - 1 && <span aria-hidden="true" className="ml-[60px] h-4 w-px bg-leaf md:hidden" />}
             </li>
           ))}
           {/* The ground, from one side of the screen to the other */}

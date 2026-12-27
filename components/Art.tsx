@@ -40,7 +40,7 @@ export function Art({
         fetchPriority={eager ? "high" : undefined}
         decoding="sync"
         className={`object-contain ${className}`}
-        style={style}
+        style={{ maxWidth: largest, ...style }}
       />
     </picture>
   );

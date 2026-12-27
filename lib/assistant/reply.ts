@@ -76,12 +76,12 @@ const projectButtons = (p: Project, except = ""): Button[] =>
 export function greeting(project?: string, needs: Needs = {}): Turn {
   const p = get(project);
   const chat: Chat = { needs, project: p?.slug, shown: [] };
-  const hello = "I am the automated assistant for Sarkar Realty.";
+  const hello = "Hello, I'm Sarkar Realty's automated assistant.";
   return p
-    ? { chat, reply: { text: [`${hello} You are looking at ${p.name}. What would you like to know?`], buttons: [...projectButtons(p), b("Something else", "menu")] } }
+    ? { chat, reply: { text: [`${hello} You are looking at ${p.name}. What would you like help with?`], buttons: [...projectButtons(p), b("Something else", "menu")] } }
     : describeNeeds(needs)
       ? { chat, reply: { text: [`${hello} You told us earlier: ${describeNeeds(needs)}.`], buttons: [b("Show matching homes", "results"), b("Change my answers", "change"), ...startButtons(chat)] } }
-      : { chat, reply: { text: [`${hello} How can I help?`], buttons: startButtons(chat) } };
+      : { chat, reply: { text: [`${hello} What would you like help with?`], buttons: startButtons(chat) } };
 }
 
 /* ---------- finding a home ---------- */

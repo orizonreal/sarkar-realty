@@ -1,7 +1,7 @@
 // Lists everything still missing. Exits with an error, and the site stays hidden from Google, while anything on the
 // "must fix" list is open.
 import { existsSync, readFileSync } from "node:fs";
-import { company, namesToCheck, reraSites } from "../content/company";
+import { company, namesToCheck, reraSites, statementsToConfirm } from "../content/company";
 import { projects } from "../content/projects";
 import { services } from "../content/services";
 import { launchGaps } from "../lib/launch";
@@ -36,6 +36,7 @@ if (!process.env.ANTHROPIC_API_KEY) missing.push("ANTHROPIC_API_KEY (optional). 
 const print = (title: string, items: string[]) => console.log(`\n${title}\n${items.map((i) => `  - ${i}`).join("\n") || "  none"}`);
 print(`Must fix before launch (${mustFix.length})`, mustFix);
 print(`Missing or to confirm (${missing.length})`, missing);
+print(`Client to confirm: statements that are on the site now (${statementsToConfirm.length})`, statementsToConfirm);
 console.log(
   mustFix.length
     ? "\nNot ready to launch. Until the first list is empty, every page tells search engines not to list the site (noindex).\n"

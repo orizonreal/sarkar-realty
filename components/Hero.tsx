@@ -4,11 +4,11 @@ import { getProject } from "@/lib/projects";
 import { HeroPicture } from "@/components/HeroPicture";
 import { SearchBar } from "@/components/SearchBar";
 
-/** One project picture from edge to edge, the promise, and the search. */
+/** One project picture from edge to edge, the promise, and the search. The picture is 1836 by 1223 and never enlarged: on wider screens it stays at the right and dark green goes on to the left. */
 export function Hero() {
   const project = getProject(media.hero.slug)!;
   return (
-    <section aria-labelledby="hero-title" className="on-green relative isolate flex min-h-[max(85svh,560px)] flex-col overflow-hidden bg-banyan-deep text-white max-md:min-h-[calc(100svh-60px-var(--bar))]">
+    <section aria-labelledby="hero-title" className="on-green relative isolate flex min-h-[min(max(85svh,560px),1223px)] flex-col overflow-hidden bg-banyan-deep text-white max-md:min-h-[min(calc(100svh-60px-var(--bar)),1223px)]">
       <HeroPicture alt={`${project.name}: its towers at dawn, seen across open water`} />
       {/* Plain dark green, only behind the words. On phones the evening sky is dark enough by itself. */}
       <div aria-hidden="true" className="hero-shade absolute inset-0" />
@@ -16,7 +16,7 @@ export function Hero() {
         <h1 id="hero-title" className="max-w-[11ch] text-[clamp(2.75rem,1.7rem+3.9vw,5.75rem)] leading-[1.02] tracking-[-0.015em]">
           Find a home that feels right.
         </h1>
-        <p className="mt-4 max-w-[27ch] text-xl leading-snug md:mt-6 md:max-w-none md:text-[1.375rem]">Personal property advice in Kolkata and Pune, since 2012.</p>
+        <p className="mt-4 max-w-[27ch] text-xl leading-snug md:mt-6 md:max-w-none md:text-[1.375rem]">Personal property advice in Kolkata and Pune.</p>
 
         <div className="mt-auto md:hidden">
           {/* A plain link, so it still leads somewhere before scripts load */}

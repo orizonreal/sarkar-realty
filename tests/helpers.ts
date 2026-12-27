@@ -12,6 +12,12 @@ export const asVisitor = (page: Page) =>
 export const rows = async (request: APIRequestContext) => (await (await request.get(SHEET)).json()) as Record<string, string>[];
 export const rowOf = async (page: Page, name: string) => (await rows(page.request)).find((r) => r.Name === name);
 
+/** Phones: the home page planner shows the total first. Charges and the loan open with a button each. */
+export async function openCosts(page: Page) {
+  if (!isPhone(page)) return;
+  for (const name of ["Add charges", "Add loan"]) await page.getByRole("button", { name, exact: true }).click();
+}
+
 /** Keeps the address a button tries to open in a new window. */
 export const catchWindows = (page: Page) =>
   page.addInitScript(() => {

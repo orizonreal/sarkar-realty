@@ -249,7 +249,7 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
             <h2 id="assistant-title" className="text-[1.375rem] leading-tight">
               Sarkar Realty Assistant
             </h2>
-            <p className="mt-0.5 text-base leading-snug text-soft">Automated. Not a person.</p>
+            <p className="mt-0.5 text-base leading-snug text-soft">Automated assistant</p>
           </div>
           <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className="-mt-1 flex size-12 flex-none items-center justify-center text-banyan">
             <CloseIcon />
