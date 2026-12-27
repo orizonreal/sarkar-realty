@@ -64,14 +64,23 @@ for (const { name } of await list(`${SOURCE}/art`)) {
 }
 for (const widths of Object.values(art)) widths.sort((a, b) => a - b);
 
-// Brand: logos, app icons, founder photo (any image whose name starts with "founder").
+// Sara, the assistant: her avatars, still pictures and short clips, as supplied. Not kept in Git: the build makes the copies.
+await mkdir(`${OUT}/sara`, { recursive: true });
+for (const { name } of await list(`${SOURCE}/brand/sara`)) {
+  if (!/^sara-(avatar-\d+\.webp|\w+\.(webm|mp4)|\w+-still\.jpg)$/.test(name)) continue;
+  if (!(await fresh(`${SOURCE}/brand/sara/${name}`, `${OUT}/sara/${name}`))) await copyFile(`${SOURCE}/brand/sara/${name}`, `${OUT}/sara/${name}`);
+}
+
+// Brand: logos, app icons, founder photo. The photograph is only made smaller. The large original is not published.
 await mkdir(`${OUT}/brand`, { recursive: true });
 let founder = null;
+let founderFile = "";
 for (const { name } of await list(`${SOURCE}/brand`)) {
   const from = `${SOURCE}/brand/${name}`;
-  if (/^founder/i.test(name) && IMAGE.test(name)) {
+  if (/^monotosh-sarkar\./i.test(name) && IMAGE.test(name)) {
+    founderFile = from;
     const to = `${OUT}/brand/founder.webp`;
-    const info = await sharp(from).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 84 }).toFile(to);
+    const info = await sharp(from).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 88 }).toFile(to);
     founder = { src: "/brand/founder.webp", width: info.width, height: info.height };
   } else if (/\.(svg|png)$/i.test(name) && !(await fresh(from, `${OUT}/brand/${name}`))) {
     await copyFile(from, `${OUT}/brand/${name}`);
@@ -101,7 +110,7 @@ async function webImage(from, to, max) {
  */
 await mkdir(`${OUT}/media`, { recursive: true });
 const made = new Set();
-async function copies(from, name, widths, crop) {
+async function copies(from, name, widths, crop, quality = { avif: 56, webp: 76 }) {
   const source = crop?.width ?? (await sharp(from).metadata()).width;
   const wanted = widths.filter((w) => w < source * 0.92);
   if (wanted.length < widths.length) wanted.push(Math.min(source, widths[wanted.length]));
@@ -114,7 +123,7 @@ async function copies(from, name, widths, crop) {
         let image = sharp(from).rotate();
         if (crop) image = image.extract(crop);
         image = image.resize({ width: w, withoutEnlargement: true });
-        await (type === "avif" ? image.avif({ quality: 56, effort: 2 }) : image.webp({ quality: 76, effort: 4 })).toFile(to);
+        await (type === "avif" ? image.avif({ quality: quality.avif, effort: 2 }) : image.webp({ quality: quality.webp, effort: 4 })).toFile(to);
       }),
     ),
   );
@@ -184,7 +193,7 @@ const hero = {
   wide: { name: "hero-wide", widths: await copies(heroFile, "hero-wide", HERO.wide.widths) },
   phone: { name: "hero-phone", widths: await copies(heroFile, "hero-phone", HERO.phone.widths, HERO.phone.crop), width: HERO.phone.crop.width, height: HERO.phone.crop.height },
 };
-if (founder) founder = { ...founder, name: "founder", widths: await copies(`${OUT}/brand/founder.webp`, "founder", WIDTHS.photo) };
+if (founder) founder = { ...founder, name: "founder", preview: await preview(founderFile), widths: await copies(founderFile, "founder", [360, 520, 800, 1200], undefined, { avif: 68, webp: 86 }) };
 for (const { name } of await list(`${OUT}/media`)) if (!made.has(name)) await rm(`${OUT}/media/${name}`, { force: true });
 
 const sorted = Object.fromEntries(slugs.map((s) => [s, projects[s]]));

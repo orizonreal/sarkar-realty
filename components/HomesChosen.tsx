@@ -104,7 +104,7 @@ export function HomesChosen({ projects }: { projects: ProjectCard[] }) {
             {budget < lowest && !band && <p>The lowest starting price we show is {formatPrice(lowest)}.</p>}
             <div className="mt-5 flex flex-wrap gap-3">
               <button type="button" className="btn btn-solid" data-open="ask" data-topic="find">
-                Not sure? Ask us
+                Not sure? Ask Sara
               </button>
               <WhatsAppLink message={messages.budget(band ? band.phrase : formatPrice(budget))} place="budget_empty">
                 WhatsApp Monotosh

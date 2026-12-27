@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { company, disclaimers } from "@/content/company";
+import { officeMapUrl } from "@/lib/format";
 import { founderPhoto } from "@/lib/projects";
 
 /** Title and description for a page. The share image comes from app/og/[image]. */
@@ -45,7 +46,15 @@ export const businessLd = {
   areaServed: ["Kolkata", "Pune"].map((name) => ({ "@type": "City", name })),
   founder: personLd,
   ...(company.email && { email: company.email }),
-  ...(company.address && { address: company.address }),
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: company.addressParts.street,
+    addressLocality: company.addressParts.city,
+    postalCode: company.addressParts.postcode,
+    addressRegion: company.addressParts.state,
+    addressCountry: "IN",
+  },
+  hasMap: officeMapUrl,
   ...(company.social.length > 0 && { sameAs: company.social.map((s) => s.url) }),
 };
 

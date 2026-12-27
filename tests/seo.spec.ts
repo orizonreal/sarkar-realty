@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { company } from "../content/company";
-import { launchGaps } from "../lib/launch";
+import { launchGaps, reraWarnings } from "../lib/launch";
 
 test("every page in the sitemap has unique, complete metadata", async ({ request }, info) => {
   test.skip(info.project.name !== "chromium-1440");
@@ -70,8 +70,21 @@ test("the launch list covers what Google must wait for", ({}, info) => {
   expect(gaps({ ...ready, LEAD_WEBHOOK_URL: "https://example.test" })).toContain("must be the Google web app address");
   expect(gaps({ ...ready, LEAD_WEBHOOK_SECRET: "short" })).toContain("LEAD_WEBHOOK_SECRET");
   // Once the company details are filled in, nothing is left
-  if (!company.agentRera.WB) expect(gaps(ready)).toContain("West Bengal RERA agent registration number");
-  if (!company.agentRera.MH) expect(gaps(ready)).toContain("MahaRERA agent registration number");
-  if (!company.email) expect(gaps(ready)).toContain("Email address");
-  if (!company.address) expect(gaps(ready)).toContain("Office address");
+  expect(gaps(ready)).toBe(company.email ? "" : "Email address");
+});
+
+test("warns 60 days before one of our agent registrations runs out", ({}, info) => {
+  test.skip(info.project.name !== "chromium-1440");
+  const on = (day: string) => reraWarnings(new Date(`${day}T12:00:00Z`));
+  expect(on("2026-12-28")).toEqual([]);
+  // West Bengal, 9 March 2030
+  expect(on("2030-01-07")).toEqual([]);
+  expect(on("2030-01-08")).toEqual([expect.stringMatching(/^West Bengal agent RERA WBRERA\/A\/SOU\/2025\/000652 expires on 2030-03-09, in 60 days/)]);
+  expect(on("2030-03-09")).toHaveLength(1);
+  expect(on("2030-03-10")).toEqual([expect.stringContaining("EXPIRED")]);
+  // Maharashtra, 17 December 2031
+  const pune = (day: string) => on(day).filter((w) => w.startsWith("Maharashtra"));
+  expect(pune("2031-10-17")).toEqual([]);
+  expect(pune("2031-10-18")).toEqual([expect.stringMatching(/A031262606476 expires on 2031-12-17, in 60 days/)]);
+  expect(pune("2031-12-18")).toEqual([expect.stringContaining("EXPIRED")]);
 });

@@ -115,6 +115,9 @@ test("other subjects lead to the right place", () => {
   expect(ask("broucher of nirvana").reply.widget).toMatchObject({ brochure: true, project: "srijan-nirvana" });
   expect(ask("new town me flat hai?").reply.text[0]).toContain("do not have a project in New Town");
   expect(ask("are you a robot").reply.text[0]).toContain("automated assistant, not a person");
+  for (const text of ["Are you human?", "are you a real person", "is this a real human", "am I talking to a person?", "Are you an agent?", "aap insaan ho?"])
+    expect(ask(text).reply.text, text).toEqual(["No, I am an automated assistant. I can connect you with Monotosh on WhatsApp."]);
+  expect(ask("who are you").reply.text[0]).toContain("I am Sara, Sarkar Realty's automated assistant.");
   expect(ask("namaste").reply.text[0]).toContain("automated assistant");
   expect(words(ask("compare spacia and good earth"))).toMatch(/₹81.30 lakh/);
   // A phone number typed in the chat is not kept. It has to go through the form with its consent box.
@@ -129,10 +132,61 @@ test("other subjects lead to the right place", () => {
 
 test("talk to Monotosh carries the buyer's needs", () => {
   const t = ask("3 bhk madhyamgram 85 lakh");
-  const link = t.reply.buttons.find((b) => b.label === "Talk to Monotosh") as { href: string };
+  const link = t.reply.buttons.find((b) => b.label === "Talk to Monotosh on WhatsApp") as { href: string };
   const text = decodeURIComponent(link.href);
   expect(text).toContain("wa.me/918444911007");
   expect(text).toContain("I am looking for: 3 BHK, North Kolkata (Madhyamgram), up to ₹85 lakh.");
+});
+
+test("gives our own RERA numbers and the office address, and keeps them apart from a project's", () => {
+  const WB = "WBRERA/A/SOU/2025/000652";
+  const MH = "A031262606476";
+  for (const text of ["what is your agent rera number", "are you rera registered?", "your rera no", "agent licence number", "is sarkar realty registered with rera", "apnar rera number"]) {
+    expect(words(ask(text)), text).toContain(`${WB} Registered to Monotosh Sarkar. Valid until 9 March 2030.`);
+    expect(words(ask(text)), text).toContain(`${MH} Registered to Sarkar Realtor Monotosh Sarkar. Valid until 17 December 2031.`);
+  }
+  expect(words(ask("your agent rera in maharashtra"))).not.toContain(WB);
+  expect(words(ask("your agent rera for kolkata"))).not.toContain(MH);
+  // A project's own number, and never ours in its place
+  for (const text of ["rera number of spacia", "is crown rera approved", "nirvana registration number"]) {
+    expect(words(ask(text)), text).toContain("project registration");
+    expect(words(ask(text)), text).not.toMatch(/WBRERA\/A\/|A031262606476/);
+  }
+  expect(words(ask("rera number"))).toContain("Which project's");
+  for (const text of ["where is your office", "office address", "apnader office kothay", "sarkar realty address", "office ka address kya hai"]) {
+    const t = ask(text);
+    expect(words(t), text).toContain("P97 Kanungo Park, Kolkata 700084, West Bengal");
+    expect(t.reply.buttons, text).toContainEqual({ label: "Open in Google Maps", href: "https://www.google.com/maps/search/?api=1&query=P97%20Kanungo%20Park%2C%20Kolkata%20700084%2C%20West%20Bengal" });
+  }
+  // Nothing is made up
+  expect(words(ask("what are your office hours"))).toMatch(/do not have office hours/);
+  expect(words(ask("do you have an office in pune"))).toMatch(/do not list an office there/);
+  // A project's place is still the project's
+  expect(words(ask("where is spacia"))).not.toContain("Kanungo");
+});
+
+test("never shows more than three homes at once, then the next ones", () => {
+  let t = act(act(act(act(greeting().chat, "find").chat, "set:area:any").chat, "set:homes:any").chat, "set:budget:any");
+  const all = [...cards(t)];
+  expect(all).toHaveLength(3);
+  for (;;) {
+    const more = t.reply.buttons.find((b) => b.label === "See more");
+    if (!more || !("act" in more)) break;
+    t = act(t.chat, more.act);
+    expect(cards(t).length).toBeLessThanOrEqual(3);
+    all.push(...cards(t));
+  }
+  expect(new Set(all).size, "every home once").toBe(projects.filter((p) => p.published).length);
+  expect(all.length).toBe(new Set(all).size);
+});
+
+test("each expression belongs to the right moment", () => {
+  expect(ask("find a home").mood).toBe("curious");
+  expect(ask("3bhk under 1 cr").mood).toBe("happy");
+  expect(ask("bungalow in pune under 40 lakh").mood).toBe("caring");
+  expect(ask("flat in mumbai").mood).toBe("caring");
+  expect(ask("I am not sure").mood).toBe("thinking");
+  for (const text of ["asdf qwer", "good earth price", "your office", "Are you human?", "namaste", "10% discount", "book a visit"]) expect(ask(text).mood, text).toBeUndefined();
 });
 
 test("every button leads somewhere, and every price shown is one of ours", () => {
@@ -145,7 +199,8 @@ test("every button leads somewhere, and every price shown is one of ours", () =>
   for (let depth = 0; depth < 5; depth++) {
     const next: typeof queue = [];
     for (const { turn, path } of queue)
-      for (const b of turn.reply.buttons) {
+      // Buttons, facts that can be pressed, and "Ask about it" on a home
+      for (const b of [...turn.reply.buttons, ...(turn.reply.rows ?? []).flatMap((r) => (r.act ? [{ label: r.label, act: r.act }] : [])), ...(turn.reply.cards ?? []).map((c) => ({ label: "Ask about it", act: `know:${c.slug}` }))]) {
         if (!("act" in b)) {
           expect(b.href, path).toMatch(/^(\/|https:\/\/)/);
           continue;

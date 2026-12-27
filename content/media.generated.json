@@ -61,7 +61,19 @@
       800
     ]
   },
-  "founder": null,
+  "founder": {
+    "src": "/brand/founder.webp",
+    "width": 1005,
+    "height": 1280,
+    "name": "founder",
+    "preview": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAQBQCdASoUABkAPu1krE+ppSQiMBgIATAdiWQAw5EgAVeUAivyo1mSHytToEfvITyAAP7zggAIb/iYsua30Gz7OzLSfyAKM0/iRJRQCaOHhNK5WKR7VvwlWHth8PxxR78iXO1PHJLzHsICPnuVhDfCvMIk15HjBLb0TUTyeWtGpLuGTIdnDc1W1s7IU6HEnopy4+XVfRXrA+wwtkRogGb+8OXYBatbh0gAAA==",
+    "widths": [
+      360,
+      520,
+      800,
+      1005
+    ]
+  },
   "hero": {
     "slug": "crown-at-aquaview",
     "wide": {

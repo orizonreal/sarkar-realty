@@ -1,5 +1,6 @@
 import { interestGroups } from "@/lib/interests";
 import { pageMeta } from "@/lib/seo";
+import { AgentRera } from "@/components/AgentRera";
 import { Art } from "@/components/Art";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactDetails } from "@/components/ContactDetails";
@@ -20,7 +21,7 @@ export default function Contact() {
         <div className="lg:col-span-5">
           <h1 className="h1">Talk to Monotosh</h1>
           <p className="lead mt-4 mb-8 max-w-lg">Call, send a WhatsApp message, or fill in the form.</p>
-          <ContactDetails place="contact" gst />
+          <ContactDetails place="contact" full />
           <Art name="tool-contact" eager sizes="(min-width: 1024px) 420px, 240px" className="mt-12 h-auto w-[240px] max-lg:hidden lg:w-[400px]" />
         </div>
         <section id="visit" aria-labelledby="visit-title" className="lg:col-span-7">
@@ -31,6 +32,8 @@ export default function Contact() {
             <p className="mb-7 text-soft">See a home in person or on a video call, or ask us to call you back.</p>
             <LeadForm form="contact" groups={interestGroups} />
           </div>
+          <h2 className="h3 mt-12 mb-4">Our agent registration</h2>
+          <AgentRera />
         </section>
       </div>
     </div>

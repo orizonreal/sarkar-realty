@@ -22,6 +22,7 @@
 
 # picture sizes, made by scripts/media.mjs before every build
 /public/media/
+/public/sara/
 
 # misc
 .DS_Store

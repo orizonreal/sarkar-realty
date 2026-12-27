@@ -112,3 +112,18 @@ export const MapIcon = (p: P) => (
     <circle cx="12" cy="9.500" r="2.400" />
   </Icon>
 );
+export const HomeIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 11.200 12 4.500l8 6.700V20h-5.500v-5.500h-5V20H4Z" />
+  </Icon>
+);
+export const RupeeIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M7 5h10M7 9.200h10M7 5h2.800a4.200 4.200 0 0 1 0 8.400H7l7.500 6.600" />
+  </Icon>
+);
+export const LoanIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M5.500 3.500h13v17h-13zM8.500 7h7v3h-7zM8.500 13.600v.1M12 13.600v.1M15.500 13.600v.1M8.500 17v.1M12 17v.1M15.500 17v.1" />
+  </Icon>
+);

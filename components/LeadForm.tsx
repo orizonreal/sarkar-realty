@@ -22,6 +22,8 @@ interface Props {
   submit?: string;
   /** A shorter form for the assistant, which already knows what the visitor wants. */
   quick?: { meet: Meet; brochure?: boolean };
+  /** "sending" only once the request has really left. */
+  onStatus?: (status: "sending" | "sent" | "failed") => void;
 }
 type Status = "idle" | "sending" | "failed" | "sent";
 const MIN_FILL_MS = 2600;
@@ -72,7 +74,7 @@ function Field({ label, id, error, children }: { label: ReactNode; id: string; e
   );
 }
 
-export function LeadForm({ form, groups, project, submit = "Send my request", quick }: Props) {
+export function LeadForm({ form, groups, project, submit = "Send my request", quick, onStatus }: Props) {
   const uid = useId();
   const path = usePathname();
   const ref = useRef<HTMLFormElement>(null);
@@ -158,6 +160,7 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
       // Autofill can be faster than the server's minimum fill time, so wait out the rest.
       const wait = MIN_FILL_MS - (Date.now() - started.current);
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      onStatus?.("sending");
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -175,6 +178,7 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
       if (res.ok && body?.ok === true) {
         setSent([brochure && quick ? "Brochure" : meetOptions.find((m) => m.value === values.meet)?.label, values.interest, values.visitDate && niceDate(values.visitDate), values.visitTime].filter(Boolean).join(", "));
         setStatus("sent");
+        onStatus?.("sent");
         track("form_sent", { place: sentAs, project: values.interest });
         return;
       }
@@ -186,6 +190,7 @@ export function LeadForm({ form, groups, project, submit = "Send my request", qu
     } catch {}
     setFailure({ ...values, brochure });
     setStatus("failed");
+    onStatus?.("failed");
   }
 
   if (status === "sent") {

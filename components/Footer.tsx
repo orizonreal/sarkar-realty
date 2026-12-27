@@ -1,17 +1,15 @@
 import Link from "next/link";
-import { company, disclaimers } from "@/content/company";
+import { agentStates, company, disclaimers } from "@/content/company";
 import { projects } from "@/lib/projects";
 import { nav } from "@/lib/nav";
 import { CallLink } from "@/components/CallLink";
+import { Office } from "@/components/Office";
+import { Rera } from "@/components/Rera";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 const link = "inline-flex min-h-11 items-center hover:underline underline-offset-4";
 
 export function Footer() {
-  const agent = [
-    company.agentRera.WB && `West Bengal agent RERA: ${company.agentRera.WB}`,
-    company.agentRera.MH && `Maharashtra agent RERA: ${company.agentRera.MH}`,
-  ].filter(Boolean);
   return (
     <footer className="on-green bg-banyan text-white">
       <div className="wrap pt-12 pb-8 md:pt-14 md:pb-10 lg:pt-20">
@@ -32,7 +30,7 @@ export function Footer() {
                 {company.email}
               </a>
             )}
-            {company.address && <p className="mt-2 max-w-sm">{company.address}</p>}
+            <Office className="mt-3 max-w-sm" link={`${link} underline decoration-1`} />
           </div>
           <nav aria-label="Projects">
             <h2 className="text-2xl">Projects</h2>
@@ -67,16 +65,18 @@ export function Footer() {
           </nav>
         </div>
         <div className="mt-9 grid gap-x-10 gap-y-4 md:mt-12 border-t border-white/35 pt-6 text-base leading-normal lg:grid-cols-[1.5fr_2fr]">
-          <p>
-            <span className="num">GSTIN {company.gstin}</span>
-            <br />
-            Registered name: {company.registeredName}
-            {agent.map((a) => (
-              <span key={String(a)} className="block">
-                {a}
-              </span>
+          <div>
+            {agentStates.map((s) => (
+              <p key={s} data-agent={s}>
+                Agent RERA, {company.agentRera[s].state}: <Rera value={company.agentRera[s].number} />
+              </p>
             ))}
-          </p>
+            <p className="mt-3">
+              <span className="num">GSTIN {company.gstin}</span>
+              <br />
+              Registered name: {company.registeredName}
+            </p>
+          </div>
           <p>{disclaimers.channelPartner}</p>
         </div>
       </div>

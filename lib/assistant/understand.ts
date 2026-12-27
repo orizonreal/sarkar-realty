@@ -4,7 +4,7 @@ import type { Needs } from "@/lib/needs";
 
 /** What a visitor is asking about. */
 export const intents = [
-  "find", "price", "location", "possession", "compare", "emi", "visit", "video", "callback", "brochure", "talk", "rera", "size", "amenities", "plans", "developer", "hello", "thanks", "who", "saved",
+  "find", "price", "location", "possession", "compare", "emi", "visit", "video", "callback", "brochure", "talk", "rera", "size", "amenities", "plans", "developer", "hello", "thanks", "who", "saved", "agent", "office",
 ] as const;
 export type Intent = (typeof intents)[number];
 
@@ -39,22 +39,30 @@ const intentWords: Record<Intent, string> = {
   callback: "callback",
   brochure: "brochure brochures broucher broshure broachure pdf catalogue",
   talk: "talk speak human person monotosh agent whatsapp baat kotha contact number phone call",
-  rera: "rera registration registered approved approval",
+  rera: "rera maharera registration registered approved approval",
   size: "size sizes carpet sqft squarefeet feet builtup dimension dimensions",
   amenities: "amenities amenity facilities facility pool swimming gym clubhouse park garden playground lift security",
   plans: "plan plans layout floorplan",
   developer: "developer builder builders promoter company",
   hello: "hi hello hey hii helo namaste namaskar nomoskar",
   thanks: "thanks thank thankyou dhanyavad dhonnobad dhanyabad shukriya",
-  who: "robot bot chatbot automated",
+  who: "robot bot chatbot automated sara",
   saved: "saved shortlist shortlisted favourites favorites",
+  // Our own registration as an agent, and our own office. Both are found by the phrases below.
+  agent: "",
+  office: "office",
 };
 /** Weaker words lose to any other subject in the same sentence. */
 const weak = new Set<string>("near area areas place budget book booking home homes house flat flats apartment ghar bari basha makan call phone number contact company amount complete ready floor buy buying purchase options bungalow villa rate rates approved registered".split(" "));
 /** When two subjects score the same, the earlier one wins. */
-const order: Intent[] = ["video", "callback", "brochure", "compare", "rera", "possession", "emi", "price", "plans", "size", "amenities", "location", "developer", "visit", "talk", "saved", "who", "find", "thanks", "hello"];
+const order: Intent[] = ["agent", "office", "video", "callback", "brochure", "compare", "rera", "possession", "emi", "price", "plans", "size", "amenities", "location", "developer", "visit", "talk", "saved", "who", "find", "thanks", "hello"];
 
-const phrases: [RegExp, Intent][] = [
+const OURS = "agents?|agency|brokers?|your|ur|yours|apnar|apnader|aapka|aapki|tumhara|tomar|company|firm|sarkar realty|sarkar|monotosh";
+const LICENCE = "rera|maharera|registration(?! (?:charges?|cost|fees?))|registered|licen[cs]ed?";
+const phrases: [RegExp, Intent, number?][] = [
+  [new RegExp(`\\b(${OURS})\\b(?! (?:projects?|flats?|homes?)\\b).*\\b(${LICENCE})\\b|\\b(${LICENCE})\\b.*\\b(agents?|brokers?|sarkar|monotosh|your (?:company|firm|agency))\\b|\\b(are|r) (you|u) (a )?(rera )?(registered|licen[cs]ed)\\b`), "agent", 9],
+  [/\b(office(?! space)|(your|ur|apnar|apnader|aapka|tumhara|company|sarkar realty|monotosh)( s)? (address|adress|location)|where (are|r) (you|u)( based| located| from)?$|where is (sarkar realty|monotosh))\b/, "office", 7],
+  [/\b((are|r) (you|u) (a |an )?(real |live |actual |ai )?(human|person|robot|bot|chatbot|real|ai|machine|computer|agent|employee|woman|girl|man)|(is|are) (this|it|sara) (a |an )?(real |live )?(human|person|robot|bot|real|ai|machine)|am i (talking|speaking|chatting) (to|with) (a |an )?(real |live )?(human|person|robot|bot|machine|ai)|(aap|tum|apni|tumi) .*(insaan|insan|manush|robot|machine)|who is sara|(your|ur) name|tomar naam|aapka naam|apnar naam)\b/, "who", 12],
   [/\b((total|full|complete|final|on ?road) (cost|price)|cost sheet|stamp duty|gst|registration (charges?|cost|fee)|parking (charges?|cost|price)|maintenance|hidden charges?)\b/, "price"],
   [/\b(how much|kitne ka|kitna hai|koto dam|dam koto|price list|starting price)\b/, "price"],
   [/\b(kab milega|kab tak|kobe pabo|kobe milbe|move in|ready to move|when (will|can) (i|we) (get|move)|when is it ready)\b/, "possession"],
@@ -114,7 +122,7 @@ function distance(a: string, b: string) {
     }
   return d[a.length][b.length];
 }
-const lexicon = Object.entries(intentWords).flatMap(([intent, words]) => words.split(" ").map((w) => [w, intent as Intent] as const));
+const lexicon = Object.entries(intentWords).flatMap(([intent, words]) => words.split(" ").filter(Boolean).map((w) => [w, intent as Intent] as const));
 const exact = new Map<string, Intent>(lexicon.map(([w, i]) => [w, i]));
 
 /** The closest known word, for spelling mistakes. Short words must be exact. */
@@ -219,7 +227,7 @@ export function understand(text: string): Reading {
   /* subject */
   const score = new Map<Intent, number>();
   const add = (i: Intent, by: number) => score.set(i, (score.get(i) ?? 0) + by);
-  for (const [r, i] of phrases) if (r.test(t)) add(i, 4);
+  for (const [r, i, by = 4] of phrases) if (r.test(t)) add(i, by);
   for (const token of tokens) {
     const found = exact.get(token) ?? closest(token, lexicon)?.[1];
     if (found) add(found, weak.has(token) ? 0.6 : 2);

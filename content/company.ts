@@ -13,13 +13,22 @@ export const company = {
   phoneDisplay: "+91 84449 11007",
   whatsapp: "918444911007",
   email: null as string | null,
-  address: null as string | null,
+  /** The only address to use. The parts are for search engines. */
+  address: "P97 Kanungo Park, Kolkata 700084, West Bengal",
+  addressParts: { street: "P97 Kanungo Park", city: "Kolkata", postcode: "700084", state: "West Bengal" },
   social: [] as { name: string; url: string }[],
   gstin: "19DLDPS3203L1ZV",
   registeredName: "Monotosh Sarkar (Proprietorship), West Bengal",
-  /** Real estate agent registration numbers, by state. */
-  agentRera: { WB: null, MH: null } as Record<"WB" | "MH", string | null>,
+  /**
+   * Our own registrations as a real estate agent, copied from the certificates. The certificates themselves never
+   * go into this project. `npm run check:launch` warns 60 days before one runs out.
+   */
+  agentRera: {
+    WB: { state: "West Bengal", number: "WBRERA/A/SOU/2025/000652", registeredTo: "Monotosh Sarkar", validUntil: "2030-03-09" },
+    MH: { state: "Maharashtra", number: "A031262606476", registeredTo: "Sarkar Realtor Monotosh Sarkar", validUntil: "2031-12-17" },
+  },
 };
+export const agentStates = ["WB", "MH"] as const;
 
 export const reraSites = {
   WB: { name: "West Bengal RERA", url: "https://rera.wb.gov.in/" },

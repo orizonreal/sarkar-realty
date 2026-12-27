@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { areas } from "@/content/areas";
-import { disclaimers, reraSites } from "@/content/company";
+import { company, disclaimers, reraSites } from "@/content/company";
 import { formatCarpet, formatPrice, fromPrice, keepUnits } from "@/lib/format";
 import { faqLd, projectFaq } from "@/lib/faq";
 import { interestGroups } from "@/lib/interests";
@@ -9,6 +9,7 @@ import { plansByHome } from "@/lib/plans";
 import { getMedia, getProject, projectCards, projects, similarProjects } from "@/lib/projects";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import { messages } from "@/lib/whatsapp";
+import { agentNote } from "@/components/AgentRera";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactDetails } from "@/components/ContactDetails";
 import { CostPlanner } from "@/components/CostPlanner";
@@ -237,20 +238,45 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
               <p className="mt-5 max-w-sm font-medium">{disclaimers.channelPartner}</p>
             </div>
             <div className="lg:col-span-8">
-              <dl>
-                {[
-                  ...p.possession.map((d) => ({ label: d.label, value: <>{d.value}</> })),
-                  ...p.rera.map((r) => ({ label: r.phase ? `RERA number, ${r.phase}` : "RERA number", value: <Rera value={r.number} /> })),
-                ].map((r) => (
-                  <div key={r.label} className="border-t border-line py-4 last:border-b sm:grid sm:grid-cols-[2fr_3fr] sm:gap-6">
-                    <dt className="text-soft">{r.label}</dt>
-                    <dd className="font-medium">{r.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <a href={rera.url} target="_blank" rel="noopener noreferrer" className="link link-row mt-3">
-                Check it on the {rera.name} website
-              </a>
+              {p.possession.length > 0 && (
+                <dl className="mb-10">
+                  {p.possession.map((d) => (
+                    <div key={d.label} className="border-t border-line py-4 last:border-b sm:grid sm:grid-cols-[2fr_3fr] sm:gap-6">
+                      <dt className="text-soft">{d.label}</dt>
+                      <dd className="font-medium">{d.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {/* Two different numbers: the project's, and ours as its agent */}
+              <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+                <div data-project-rera>
+                  <h3 className="h3">Project registration</h3>
+                  <dl className="mt-4">
+                    {p.rera.map((r) => (
+                      <div key={r.number} className="border-t border-line py-3.5 last:border-b">
+                        <dt className="text-soft">{r.phase ? `RERA number, ${r.phase}` : "RERA number"}</dt>
+                        <dd className="font-medium">
+                          <Rera value={r.number} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <a href={rera.url} target="_blank" rel="noopener noreferrer" className="link link-row mt-2">
+                    Check it on the {rera.name} website
+                  </a>
+                </div>
+                <div className="self-start bg-mist p-5 md:p-6" data-our-rera>
+                  <h3 className="h3">Our agent registration</h3>
+                  <dl className="mt-4">
+                    <dt className="text-soft">Agent RERA, {company.agentRera[p.state].state}</dt>
+                    <dd className="font-medium">
+                      <Rera value={company.agentRera[p.state].number} />
+                    </dd>
+                  </dl>
+                  <p className="num mt-2 text-base leading-snug text-soft">{agentNote(p.state)} This is Sarkar Realty&apos;s number, not the project&apos;s.</p>
+                </div>
+              </div>
             </div>
           </section>
 

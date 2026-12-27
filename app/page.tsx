@@ -84,42 +84,32 @@ export default function Home() {
         </ul>
       </section>
 
-      <section className="on-green mt-(--space) bg-banyan py-[min(var(--space),clamp(4.75rem,9vw,8.5rem))] text-white" aria-labelledby="founder-title">
-        <div className="wrap grid gap-x-16 gap-y-6 md:gap-y-10 lg:grid-cols-12" data-rise>
-          {founderPhoto ? (
-            <div className="lg:col-span-5">
-              <FounderPhoto photo={founderPhoto} sizes="(min-width: 1024px) 42vw, 100vw" />
-            </div>
-          ) : (
-            <div className="lg:col-span-5">
-              <h2 id="founder-title" className="h2">
-                Meet Monotosh Sarkar
-              </h2>
-              <p className="lead mt-5">
-                {company.founderRole}
-                <br />
-                {company.since}
-              </p>
+      <section className="section mt-(--space) bg-mist" aria-labelledby="founder-title">
+        <div className="wrap grid items-center gap-x-16 gap-y-7 md:grid-cols-12 md:gap-x-10 lg:gap-x-16" data-rise>
+          {founderPhoto && (
+            <div className="md:col-span-5">
+              <FounderPhoto photo={founderPhoto} sizes="(min-width: 1024px) 416px, (min-width: 768px) 38vw, 216px" className="w-[234px] md:mx-auto md:w-full md:max-w-[440px]" />
             </div>
           )}
-          <div className={founderPhoto ? "lg:col-span-7 lg:self-center" : "lg:col-span-7"}>
-            {founderPhoto && (
-              <h2 id="founder-title" className="h2 mb-6">
-                Meet Monotosh Sarkar
-              </h2>
-            )}
-            <p className="font-display text-[clamp(1.5rem,1.25rem+1.15vw,2.25rem)] leading-[1.32]">
+          <div className={founderPhoto ? "md:col-span-7" : "md:col-span-12"}>
+            <h2 id="founder-title" className="h2">
+              Meet Monotosh Sarkar
+            </h2>
+            <p className="lead mt-3 text-soft md:mt-4">
+              {company.founderRole}
+              <br />
+              {company.since}
+            </p>
+            <p className="mt-5 font-display text-[clamp(1.375rem,1.15rem+1.05vw,2.125rem)] leading-[1.32] text-banyan md:mt-8">
               Monotosh founded Sarkar Realty to help buyers in Kolkata and Pune. His approach is simple: understand what you need, match it to your budget and give you
               clear information.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/35 pt-6 md:mt-9 md:pt-8">
-              <CallLink place="founder" className="btn btn-white num">
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 md:mt-9">
+              <CallLink place="founder" className="btn btn-solid num">
                 Call {company.phoneDisplay}
               </CallLink>
-              <WhatsAppLink place="founder" className="btn btn-ghost">
-                WhatsApp
-              </WhatsAppLink>
-              <Link href="/about" className="inline-flex min-h-11 items-center font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2">
+              <WhatsAppLink place="founder">WhatsApp</WhatsAppLink>
+              <Link href="/about" className="link link-row">
                 His career and our story
               </Link>
             </div>
