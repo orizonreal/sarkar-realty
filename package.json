@@ -2,7 +2,9 @@
   "name": "sarkar-realty",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20.9" },
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "media": "node scripts/media.mjs",
     "predev": "npm run media",
@@ -13,9 +15,11 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "test": "playwright test",
+    "screens": "node scripts/screens.mjs",
     "check:launch": "tsx scripts/check-launch.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -24,6 +28,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@fontsource/anek-latin": "^5.2.0",
+    "@fontsource/marcellus": "^5.3.1",
     "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24",

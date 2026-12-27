@@ -1,0 +1,100 @@
+{
+  "crown-at-aquaview": {
+    "src": "/projects-media/crown-at-aquaview/01-towers-at-twilight.webp",
+    "width": 1836,
+    "height": 1223,
+    "name": "crown-at-aquaview-01-towers-at-twilight",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1836
+    ],
+    "caption": "Towers at twilight",
+    "alt": "Curved towers with lit rooftops against an evening sky",
+    "impression": true,
+    "preview": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASoUAA0APu1iqU2ppaQiMAgBMB2JYgCdMoGv/gKK4fYY+sQBSxoAAP6eyw1IKG+1oYF8lQ4KljOgvBXwEn3LfNFJNrTesXK6VVX4kifv8dnaBxrYmiJXH72ADQDBtenKquAweCV9MYAAAA=="
+  },
+  "dtc-good-earth": {
+    "src": "/projects-media/dtc-good-earth/01-towers-at-dusk.webp",
+    "width": 1200,
+    "height": 675,
+    "name": "dtc-good-earth-01-towers-at-dusk",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "caption": "Towers at dusk",
+    "alt": "Blue and yellow towers lit up at dusk, with shops and palm trees along the road in front",
+    "impression": true,
+    "preview": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JYgCdL1ABoSdHk3DTx4yAAP54wNvCxh95EoRrGfMCpfqSiP19S86lUjVbaMH2wpO26EKW4uCgg1vHwlrFoO8o6S4wAA=="
+  },
+  "majestique-rhythm-county": {
+    "src": "/projects-media/majestique-rhythm-county/01-towers-from-the-street.webp",
+    "width": 1600,
+    "height": 746,
+    "name": "majestique-rhythm-county-01-towers-from-the-street",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "caption": "Towers from the street",
+    "alt": "White and orange towers side by side at sunset, seen from the street",
+    "impression": true,
+    "preview": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAwCdASoUAAkAPu1iqU2ppaQiMAgBMB2JYwCdAB6vpRrtKeDNMAAA+FdKQHmP44yhH7lcouJ7Vz3ONvvWwJgv4M8HcAB+wt1ep519+E3YIV/5ZEddk2/hmPhwHQLIn1uysiAA"
+  },
+  "srijan-nirvana": {
+    "src": "/projects-media/srijan-nirvana/01-bungalows-from-above.webp",
+    "width": 1920,
+    "height": 816,
+    "name": "srijan-nirvana-01-bungalows-from-above",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "caption": "Bungalows from above",
+    "alt": "Row of duplex bungalows with lit windows along a paved road, seen from above at dusk",
+    "impression": true,
+    "preview": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoUAAgAPu1iqk2ppaQiMAgBMB2JYwCo9BjZugyPACly+AAA/tBo01x0XR3FOq3t9V2G2bwzW7m781eHlWi2BwpbfpDf1+0jKvVWz7xPZ7p3xKA9uTkrgBPAz8CNKbhscoQAAA=="
+  },
+  "srijan-orizon": {
+    "src": "/projects-media/srijan-orizon/01-the-towers.webp",
+    "width": 2400,
+    "height": 1274,
+    "name": "srijan-orizon-01-the-towers",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "caption": "The towers",
+    "alt": "Tall sand-coloured towers rising above trees in evening light",
+    "impression": true,
+    "preview": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADQAwCdASoUAAsAPu1iqk2ppaQiMAgBMB2JQBOgBCkNTR1ZUG1RKoQA/urYU12kVXXqFx/GyZ/Ke1jsZy+lhIlSU9JuQ24to1U8Vor+gHUN2RpqH5gPd0M9/DGtG0PtuDdIYBB8bZKlQjEIZiNeDtHd9fc/MMriOgAAAA=="
+  },
+  "srijan-spacia": {
+    "src": "/projects-media/srijan-spacia/01-pool-between-the-towers.webp",
+    "width": 1440,
+    "height": 720,
+    "name": "srijan-spacia-01-pool-between-the-towers",
+    "widths": [
+      480,
+      800,
+      1200,
+      1440
+    ],
+    "caption": "Pool between the towers",
+    "alt": "Podium pool lit at twilight, with white towers on both sides",
+    "impression": true,
+    "preview": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JQBbZA+pWY+8T/8pAMAAA/tlqxnS8i4cFksiprPl49vWryqVd4caUWisqKm+Xq8MdKAih4GymQWEEQdm+1E9l79dDGsNc6miAAA=="
+  }
+}

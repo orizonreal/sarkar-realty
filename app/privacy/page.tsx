@@ -13,11 +13,12 @@ export const metadata = pageMeta({
 // The analytics section follows the same settings that switch the tools on, so the page always matches the site.
 const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID);
 const pixel = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+const ai = Boolean(process.env.ANTHROPIC_API_KEY);
 
 export default function Privacy() {
   const tools = [ga && "Google Analytics", pixel && "Meta Pixel"].filter(Boolean).join(" and ");
   return (
-    <LegalPage title="Privacy policy" path="/privacy" updated="24 December 2026">
+    <LegalPage title="Privacy policy" path="/privacy" updated="27 December 2026">
       <p>
         This website is run by {company.name}, registered as {company.registeredName}. This page says what we collect here,
         why, and where it goes.
@@ -28,7 +29,7 @@ export default function Privacy() {
         <li>your name and mobile number</li>
         <li>the project or area you chose and your budget</li>
         <li>whether you asked for a brochure</li>
-        <li>your preferred visit date and time, if you add them</li>
+        <li>whether you want a site visit, a video call or a call back, with a date and time if you add them</li>
         <li>the page and form you used, and the time you sent it</li>
         <li>campaign tags from the link that brought you here, if it had any (for example, which advert it was)</li>
       </ul>
@@ -44,8 +45,25 @@ export default function Privacy() {
         also emails us an alert with the same details. If you ask us to arrange a site visit or a booking, we may share your name and number with that project&apos;s developer so
         they can arrange it.
       </p>
+      <h2>The Sarkar Realty Assistant</h2>
+      <p>
+        The assistant on this website is automated. We do not save your conversation with it. It asks for your name and mobile number only
+        when you want a visit, a call or a brochure. Those details go through the same form and consent box as every other enquiry on this
+        website, marked &ldquo;Chatbot&rdquo;.
+      </p>
+      {ai ? (
+        <p>
+          Most messages are read in your own browser. If the assistant does not understand a message, it sends that one message through our
+          server to Anthropic, the company that makes the Claude AI service, to find out what it is about. Phone numbers and email addresses
+          are taken out first. Please do not type private details in the chat.
+        </p>
+      ) : (
+        <p>What you type to the assistant is read in your own browser. It is not sent to us or to any AI service.</p>
+      )}
       <h2>What stays in your browser</h2>
       <ul>
+        <li>Homes you save are kept on your own device until you remove them. We cannot see them unless you share the list with us.</li>
+        <li>What you tell the home finder and the assistant, such as area, size and budget, is kept until you close the tab.</li>
         <li>Ticks in the buyer&apos;s guide are saved on your own device. We cannot see them unless you send them to us.</li>
         <li>Campaign tags are kept until you close the tab.</li>
       </ul>
@@ -61,11 +79,14 @@ export default function Privacy() {
       )}
       <h2>Security checks</h2>
       <p>
-        To stop spam, the server briefly keeps the internet address of anyone who sends a form in memory and counts recent attempts. The hosting
+        To stop spam, the server briefly keeps the internet address of anyone who sends a form{ai && " or an unclear message to the assistant"} in memory and counts recent attempts. The hosting
         company may also keep standard technical logs.
       </p>
       <h2>Other websites</h2>
-      <p>WhatsApp, Google Maps, RERA and project websites open only when you tap their links. They follow their own privacy policies.</p>
+      <p>
+        WhatsApp, RERA and project websites open only when you tap their links. A Google map loads on a project page only after you tap
+        &ldquo;Show the map&rdquo;. These services follow their own privacy policies.
+      </p>
       <h2>Questions about your details</h2>
       <p>
         For any question about the details you sent, or to stop our calls and messages, contact {company.founder} on{" "}

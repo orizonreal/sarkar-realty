@@ -2,20 +2,21 @@ import { company } from "@/content/company";
 import { CallLink } from "@/components/CallLink";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
-export function ContactDetails({ place, gst = false }: { place: string; gst?: boolean }) {
+/** With `short`, phones show the two numbers beside each other where they fit. */
+export function ContactDetails({ place, project, gst = false, short = false }: { place: string; project?: string; gst?: boolean; short?: boolean }) {
   const row = "border-b border-line py-3";
   return (
-    <dl className="border-t border-line">
+    <dl className={`border-t border-line ${short ? "max-md:grid max-md:grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] max-md:gap-x-3 max-md:[&>:nth-child(n+3)]:col-span-full" : ""}`}>
       <div className={row}>
         <dt className="text-soft">Phone</dt>
         <dd>
-          <CallLink place={place} className="link link-row num text-xl font-semibold" />
+          <CallLink place={place} project={project} className="link link-row num text-xl font-semibold" />
         </dd>
       </div>
       <div className={row}>
         <dt className="text-soft">WhatsApp</dt>
         <dd>
-          <WhatsAppLink place={place} className="link link-row num text-xl font-semibold">
+          <WhatsAppLink place={place} project={project} className="link link-row num text-xl font-semibold">
             {company.phoneDisplay}
           </WhatsAppLink>
         </dd>

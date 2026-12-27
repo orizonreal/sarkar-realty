@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { Photo } from "@/lib/projects";
+import type { Photo } from "@/lib/cards";
+import { Picture, realSize } from "@/components/Picture";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 
 const MAX = 5;
@@ -100,7 +100,13 @@ export function ZoomImage({ photo, alt, onSwipe }: { photo: Photo; alt: string; 
           className="absolute inset-0"
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
         >
-          <Image src={photo.src} alt={alt} fill sizes={view.scale > 1 ? "200vw" : "100vw"} quality={70} draggable={false} className="object-contain" />
+          {/* Never larger than the picture itself until someone zooms in. Then the full original replaces the smaller copy. */}
+          {view.scale > 1.3 ? (
+            // eslint-disable-next-line @next/next/no-img-element -- the untouched original
+            <img src={photo.src} alt={alt} draggable={false} className="absolute inset-0 m-auto size-full object-contain" style={realSize(photo)} />
+          ) : (
+            <Picture photo={{ ...photo, preview: undefined }} alt={alt} sizes="100vw" eager draggable={false} className="absolute inset-0 m-auto size-full object-contain" style={realSize(photo)} />
+          )}
         </div>
       </div>
       <div className="flex justify-center gap-2 py-2">

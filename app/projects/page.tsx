@@ -17,7 +17,7 @@ export default function ProjectsPage() {
   return (
     <div className="wrap pt-3 pb-20">
       <Breadcrumbs trail={[{ name: "Projects", path: "/projects" }]} />
-      <h1 className="h1 mt-3 mb-6 max-w-4xl lg:mt-4 lg:mb-7">Projects in Kolkata and Pune</h1>
+      <h1 className="h1 mt-4 mb-8 max-w-4xl lg:mt-8 lg:mb-10">Projects in Kolkata and Pune</h1>
       <ProjectFinder projects={sorted} areas={areas.map(({ id, name, places }) => ({ id, name, places }))} />
     </div>
   );

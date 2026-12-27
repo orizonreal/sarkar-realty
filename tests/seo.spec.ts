@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { company } from "../content/company";
+import { launchGaps } from "../lib/launch";
 
 test("every page in the sitemap has unique, complete metadata", async ({ request }, info) => {
   test.skip(info.project.name !== "chromium-1440");
   const xml = await (await request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(urls).toHaveLength(14);
+  expect(urls).toHaveLength(15);
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   for (const url of urls) {
@@ -27,6 +29,10 @@ test("every page in the sitemap has unique, complete metadata", async ({ request
     if (path !== "/") expect(types, path).toContain("BreadcrumbList");
     if (path.startsWith("/projects/")) expect(types, path).toContain("FAQPage");
     expect(html, path).not.toMatch(/aggregateRating|\bCONFIRM\b/);
+    // Hidden from search engines while anything in lib/launch.ts is missing, and only then
+    const hidden = launchGaps().length > 0;
+    expect(/<meta name="robots" content="noindex, nofollow"/.test(html), path).toBe(hidden);
+    expect((await request.get(path)).headers()["x-robots-tag"], path).toBe(hidden ? "noindex" : undefined);
     if (path.startsWith("/projects/")) expect(html).toContain("Sarkar Realty is a channel partner, not the developer. Please confirm all details");
   }
   expect(titles.size).toBe(urls.length);
@@ -46,4 +52,26 @@ test("nothing is requested from other companies until the visitor asks", async (
   }
   expect(outside).toEqual([]);
   expect(await page.context().cookies()).toEqual([]);
+
+  // The map loads only after a tap
+  await page.route(/google\.com/, (r) => r.fulfill({ contentType: "text/html", body: "map" }));
+  await page.goto("/projects/srijan-spacia");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the map" }).click();
+  await expect(page.getByTitle("Map of Srijan Spacia")).toHaveAttribute("src", /google\.com\/maps/);
+  expect(outside.length).toBeGreaterThan(0);
+});
+
+test("the launch list covers what Google must wait for", ({}, info) => {
+  test.skip(info.project.name !== "chromium-1440");
+  const gaps = (env: Record<string, string>) => launchGaps(env).join("\n");
+  const ready = { LEAD_WEBHOOK_URL: "https://script.google.com/macros/s/abc/exec", LEAD_WEBHOOK_SECRET: "x".repeat(24) };
+  expect(gaps({})).toContain("LEAD_WEBHOOK_URL is not set");
+  expect(gaps({ ...ready, LEAD_WEBHOOK_URL: "https://example.test" })).toContain("must be the Google web app address");
+  expect(gaps({ ...ready, LEAD_WEBHOOK_SECRET: "short" })).toContain("LEAD_WEBHOOK_SECRET");
+  // Once the company details are filled in, nothing is left
+  if (!company.agentRera.WB) expect(gaps(ready)).toContain("West Bengal RERA agent registration number");
+  if (!company.agentRera.MH) expect(gaps(ready)).toContain("MahaRERA agent registration number");
+  if (!company.email) expect(gaps(ready)).toContain("Email address");
+  if (!company.address) expect(gaps(ready)).toContain("Office address");
 });

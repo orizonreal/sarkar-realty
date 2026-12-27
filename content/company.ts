@@ -6,7 +6,9 @@ export const company = {
   motto: "Your Property. Your Investment. Our Commitment.",
   founder: "Monotosh Sarkar",
   founderRole: "Founder and Director",
+  /** About Monotosh, never about the company: Sarkar Realty itself did not begin in 2012. */
   since: "In real estate since 2012",
+  founderSince: "Monotosh Sarkar, in real estate since 2012",
   phone: "+918444911007",
   phoneDisplay: "+91 84449 11007",
   whatsapp: "918444911007",
@@ -90,4 +92,11 @@ export const namesToCheck = [
   "Rajat Ante",
   "Khosla Patil",
   "Seva Group",
+];
+
+/** On the site now, but not confirmed by the client. `npm run check:launch` lists them. They do not block the launch. */
+export const statementsToConfirm = [
+  "Details may be shared with the developer for a site visit or a booking (privacy page)",
+  "Sarkar Realty may call or message the buyer about the enquiry (every form, and the assistant)",
+  "Monotosh can help with negotiation (home page, Services, About, and the assistant)",
 ];

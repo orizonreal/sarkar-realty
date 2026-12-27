@@ -60,6 +60,7 @@ export const projects: Project[] = [
     homeTags: ["2", "3"],
     startingPrice: 6_982_400,
     priceNote: "All-inclusive price. Parking and maintenance extra",
+    taxNote: "The developer calls this price all-inclusive. Ask which taxes it covers before you add them again.",
     intro:
       "Majestique Rhythm County is our Pune project, on Handewadi Road in Hadapsar. Majestique Landmarks has planned it across 21 acres, with more than 1,400 apartments in several phases. There are two sizes of 2 BHK, 669 and 721 sq ft carpet, and a 3 BHK of 892 sq ft carpet that is priced on request. We show two figures for each 2 BHK, the agreement value and the all-inclusive price, because the gap between them is about ₹8 lakh. Parking and maintenance are extra even on the all-inclusive figure. Each phase has its own MahaRERA number, so check the one that covers your building.",
     homes: [
@@ -92,7 +93,7 @@ export const projects: Project[] = [
       { phase: "Phase V", number: "PR1260002501002" },
     ],
     website: "https://www.majestique-rhythmcounty.in/",
-    toConfirm: ["Possession date for each phase", "That the five pictures shown as photographs (pool, gym, play area, theatre, games room) are of this project"],
+    toConfirm: ["Possession date for each phase", "That the five photographs (pool, gym, play area, theatre, games room) are of this project. They are hidden until then"],
   },
   {
     slug: "srijan-spacia",
@@ -159,7 +160,7 @@ export const projects: Project[] = [
     facts: [
       { label: "Land", value: "8.3 acres" },
       { label: "Towers", value: "6" },
-      { label: "Homes", value: "702" },
+      { label: "Number of homes", value: "702" },
     ],
     amenities: [
       "33,000 sq ft clubhouse",
@@ -224,8 +225,9 @@ export const projects: Project[] = [
     homeTags: ["3", "4"],
     startingPrice: 20_200_000,
     priceNote: "Indicative, including GST and EDC",
+    taxNote: "This price already includes GST and EDC, so leave GST empty.",
     intro:
-      "Crown at Aquaview is the largest-budget option on our list, at Mahisbathan off Sector V. Three developers are behind it: Sugam Homes, Diamond Group and Purti Homes. It has 528 homes in five towers. Carpet areas start at 981 sq ft for a 3 BHK with two toilets and go up to about 1,411 sq ft for a 4 BHK. The sky club has an infinity pool and a viewing deck, and some amenities are shared with Ideal Aquaview, so ask which ones. The indicative prices already include GST and EDC. Remember this when you compare them with projects that quote before charges.",
+      "Crown at Aquaview is the highest-priced project on our list, at Mahisbathan off Sector V. Three developers are behind it: Sugam Homes, Diamond Group and Purti Homes. It has 528 homes in five towers. Carpet areas start at 981 sq ft for a 3 BHK with two toilets and go up to about 1,411 sq ft for a 4 BHK. The sky club has an infinity pool and a viewing deck, and some amenities are shared with Ideal Aquaview, so ask which ones. The indicative prices already include GST and EDC. Remember this when you compare them with projects that quote before charges.",
     homes: [
       { name: "3 BHK + 2T", carpet: [981, 981], price: 20_200_000 },
       { name: "3 BHK + 3T", carpet: [1151, 1151], about: true, price: 23_500_000 },
@@ -233,14 +235,14 @@ export const projects: Project[] = [
     ],
     facts: [
       { label: "Towers", value: "5" },
-      { label: "Homes", value: "528" },
+      { label: "Number of homes", value: "528" },
     ],
     amenities: ["Sky club with infinity pool", "Viewing deck", "Landscaped gardens"],
     amenitiesNote: "Some amenities are shared with Ideal Aquaview.",
-    plansNote: "The project website lists towers T2 and T4 as currently offered. Ask before you plan around a home in T1, T3 or T5.",
+    plansNote: "These are the plans for towers T2 and T4, which the project website lists as currently offered.",
     possession: [],
     rera: [{ number: "WBRERA/P/NOR/2025/002592" }],
     website: "https://www.sugam-crown.in/",
-    toConfirm: ["Possession date", "If floor plans for towers T1, T3 and T5 should stay, since only T2 and T4 are on offer"],
+    toConfirm: ["Possession date", "If towers T1, T3 and T5 are on offer, and their prices. Their floor plans and the site plan are hidden until then"],
   },
 ];

@@ -13,8 +13,7 @@
   },
   "04-crown-across-the-water.webp": {
     "caption": "Crown across the water",
-    "alt": "The towers at dawn, seen across open water",
-    "showcase": true
+    "alt": "The towers at dawn, seen across open water"
   },
   "05-treetop-walk.webp": {
     "caption": "Treetop walk",
@@ -110,136 +109,163 @@
   "plan-site.webp": {
     "caption": "Site plan",
     "alt": "Site plan of Crown at Aquaview showing five towers, gardens and driveways",
-    "group": "Site plan"
+    "group": "Site plan",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-unit-a.webp": {
     "caption": "Unit A, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T1 unit A, 3 BHK + 2T",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-unit-b.webp": {
     "caption": "Unit B, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T1 unit B, 3 BHK + 2T",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-unit-c.webp": {
     "caption": "Unit C, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T1 unit C, 3 BHK + 2T",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-unit-d.webp": {
     "caption": "Unit D, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T1 unit D, 3 BHK + 2T",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-x1-5th-floor.webp": {
     "caption": "5th floor",
     "alt": "Floor layout of tower T1, 5th floor",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-x2-floor-6.webp": {
     "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27",
     "alt": "Floor layout of tower T1, floors 6, 9, 12, 15, 18, 21, 24, 27",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-x3-floor-7.webp": {
     "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
     "alt": "Floor layout of tower T1, floors 7, 10, 13, 16, 19, 22, 25, 28",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t1-x4-floor-8.webp": {
     "caption": "Floors 8, 11, 14, 17, 20, 23, 26",
     "alt": "Floor layout of tower T1, floors 8, 11, 14, 17, 20, 23, 26",
-    "group": "Tower T1"
+    "group": "Tower T1",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-unit-a.webp": {
     "caption": "Unit A, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T3 unit A, 3 BHK + 2T",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-unit-b.webp": {
     "caption": "Unit B, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T3 unit B, 3 BHK + 2T",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-unit-c.webp": {
     "caption": "Unit C, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T3 unit C, 3 BHK + 2T",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-unit-d.webp": {
     "caption": "Unit D, 3 BHK + 2T",
     "alt": "Floor plan and 3D view of tower T3 unit D, 3 BHK + 2T",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-x1-5th-floor.webp": {
     "caption": "5th floor",
     "alt": "Floor layout of tower T3, 5th floor",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-x2-floor-6.webp": {
     "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27",
     "alt": "Floor layout of tower T3, floors 6, 9, 12, 15, 18, 21, 24, 27",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-x3-floor-7.webp": {
     "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
     "alt": "Floor layout of tower T3, floors 7, 10, 13, 16, 19, 22, 25, 28",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t3-x4-floor-8.webp": {
     "caption": "Floors 8, 11, 14, 17, 20, 23, 26",
     "alt": "Floor layout of tower T3, floors 8, 11, 14, 17, 20, 23, 26",
-    "group": "Tower T3"
+    "group": "Tower T3",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-unit-a.webp": {
     "caption": "Unit A, 3 BHK + 3T",
     "alt": "Floor plan and 3D view of tower T5 unit A, 3 BHK + 3T",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-unit-b.webp": {
     "caption": "Unit B, 4 BHK + 3T",
     "alt": "Floor plan and 3D view of tower T5 unit B, 4 BHK + 3T",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-unit-c.webp": {
     "caption": "Unit C, 5 BHK + 4T",
     "alt": "Floor plan and 3D view of tower T5 unit C, 5 BHK + 4T",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-unit-d.webp": {
     "caption": "Unit D, 4 BHK + 3T",
     "alt": "Floor plan and 3D view of tower T5 unit D, 4 BHK + 3T",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-unit-e.webp": {
     "caption": "Unit E, 3 BHK + 3T",
     "alt": "Floor plan and 3D view of tower T5 unit E, 3 BHK + 3T",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-unit-f.webp": {
     "caption": "Unit F, 3 BHK + 3T",
     "alt": "Floor plan and 3D view of tower T5 unit F, 3 BHK + 3T",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-x1-5th-floor.webp": {
     "caption": "5th floor",
     "alt": "Floor layout of tower T5, 5th floor",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-x2-floor-6.webp": {
     "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27, 30",
     "alt": "Floor layout of tower T5, floors 6, 9, 12, 15, 18, 21, 24, 27, 30",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-x3-floor-7.webp": {
     "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
     "alt": "Floor layout of tower T5, floors 7, 10, 13, 16, 19, 22, 25, 28",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   },
   "plan-t5-x4-floor-8.webp": {
     "caption": "Floors 8, 11, 14, 17, 20, 23, 26, 29",
     "alt": "Floor layout of tower T5, floors 8, 11, 14, 17, 20, 23, 26, 29",
-    "group": "Tower T5"
+    "group": "Tower T5",
+    "hidden": "Only towers T2 and T4 are shown until the client confirms the others"
   }
 }

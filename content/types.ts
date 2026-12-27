@@ -35,6 +35,8 @@ export interface Project {
   startingPrice: number;
   approximatePrice?: boolean;
   priceNote: string;
+  /** Shown in the cost planner when the price already covers some taxes. */
+  taxNote?: string;
   intro: string;
   homes: HomeType[];
   facts: { label: string; value: string }[];

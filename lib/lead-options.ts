@@ -1,15 +1,19 @@
-export const budgets = [
-  "Up to ₹50 lakh",
-  "₹50 to 75 lakh",
-  "₹75 lakh to ₹1 crore",
-  "₹1 to 1.5 crore",
-  "₹1.5 to 2 crore",
-  "Above ₹2 crore",
-  "Not sure yet",
-] as const;
+import { BANDS } from "@/lib/budget";
+
+export const NOT_SURE = "Not sure yet";
+
+/** The same price bands as the home finder, so an answer given there can fill in the form. */
+export const budgets: readonly string[] = [...BANDS.map((b) => b.label), NOT_SURE];
 
 export const visitTimes = ["Morning", "Afternoon", "Evening"] as const;
-export const NOT_SURE = "Not sure yet";
+
+/** How the buyer wants to meet. The label is what the enquiry sheet shows. */
+export const meetOptions = [
+  { value: "visit", label: "Site visit" },
+  { value: "video", label: "Video call" },
+  { value: "call", label: "Call back" },
+] as const;
+export type Meet = (typeof meetOptions)[number]["value"];
 
 export const countries = [
   { code: "91", name: "India" },

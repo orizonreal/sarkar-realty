@@ -30,7 +30,7 @@ export default function Services() {
       <div className="wrap pt-3 pb-12 lg:pb-16">
         <Breadcrumbs trail={[{ name: "Services", path: "/services" }]} />
         <h1 className="h1 mt-5 max-w-4xl lg:mt-8">Help at every step of buying a home</h1>
-        <p className="mt-5 max-w-2xl lg:text-xl">
+        <p className="lead mt-5 max-w-2xl">
           Use one of these or all of them. We start with what you need, before we suggest a property.
         </p>
       </div>
@@ -77,7 +77,7 @@ export default function Services() {
           );
         }
         return (
-          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className={`py-14 md:py-20 ${i % 2 === 0 ? "bg-mist" : ""}`}>
+          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className={`py-16 md:py-28 ${i % 2 === 0 ? "bg-mist" : ""}`}>
             {withArt ? (
               <div className="wrap grid gap-6 md:grid-cols-12 md:items-center md:gap-8">
                 <div className={`${l.art} md:row-start-1`}>

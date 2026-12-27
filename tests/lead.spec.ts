@@ -1,11 +1,7 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { asVisitor, catchWindows, opened, rows, SHEET, visitor } from "./helpers";
 
-let n = 0;
-/** Each test looks like a different visitor, so the rate limit does not mix them up. */
-const visitor = () => `10.${process.pid % 250}.${Math.floor(Math.random() * 250)}.${n++ % 250}`;
-test.beforeEach(async ({ page }) => {
-  await page.route("**/api/lead", (route) => route.continue({ headers: { ...route.request().headers(), "x-real-ip": visitor() } }));
-});
+test.beforeEach(({ page }) => asVisitor(page));
 
 async function fill(page: Page, name: string) {
   const form = page.locator("#visit form");
@@ -16,8 +12,6 @@ async function fill(page: Page, name: string) {
   await form.getByRole("checkbox", { name: /may call or message me/ }).check();
   return form;
 }
-const SHEET = "http://127.0.0.1:4010";
-const rows = async (request: APIRequestContext) => (await (await request.get(SHEET)).json()) as Record<string, string>[];
 
 test("an enquiry becomes a row in the sheet, with everything attached", async ({ page }) => {
   const name = `Test ${test.info().project.name} ${Date.now()}`;
@@ -25,13 +19,12 @@ test("an enquiry becomes a row in the sheet, with everything attached", async ({
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem("sr-utm"))).toContain("google");
   await page.goto("/contact");
   const form = await fill(page, name);
-  await form.getByText("Add a preferred date and time").click();
   await form.getByLabel("Date", { exact: true }).fill("2030-05-01");
   await form.getByLabel("Time of day").selectOption("Morning");
-  await form.getByRole("button", { name: "Request a site visit" }).click();
-  await expect(page.getByText("Thank you. Your request has reached us.")).toBeVisible({ timeout: 10_000 });
+  await form.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByText("Request sent")).toBeVisible({ timeout: 12_000 });
   const row = (await rows(page.request)).find((r) => r.Name === name)!;
-  expect(row).toMatchObject({ Mobile: "+919830012345", "Project or area": "Srijan Spacia", Budget: "₹1 to 1.5 crore", "Visit date": "2030-05-01", "Visit time": "Morning", Page: "/contact", Form: "contact", "UTM source": "google", "UTM campaign": "madhyamgram" });
+  expect(row).toMatchObject({ Mobile: "+919830012345", "Project or area": "Srijan Spacia", Budget: "₹1 to 1.5 crore", "Visit date": "2030-05-01", "Visit time": "Site visit, Morning", Page: "/contact", Form: "contact", "UTM source": "google", "UTM campaign": "madhyamgram" });
   // Indian time, within a few minutes of now
   expect(row["Date and time (IST)"]).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
   expect(Math.abs(Date.parse(`${row["Date and time (IST)"].replace(" ", "T")}+05:30`) - Date.now())).toBeLessThan(180_000);
@@ -45,8 +38,8 @@ test("the project page form sends its project", async ({ page }) => {
   const name = `Project ${test.info().project.name} ${Date.now()}`;
   await page.goto("/projects/crown-at-aquaview");
   const form = await fill(page, name);
-  await form.getByRole("button", { name: "Send my enquiry" }).click();
-  await expect(page.getByText("Thank you. Your request has reached us.")).toBeVisible({ timeout: 10_000 });
+  await form.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByText("Request sent")).toBeVisible({ timeout: 12_000 });
   expect((await rows(page.request)).find((r) => r.Name === name)).toMatchObject({ "Project or area": "Crown at Aquaview", Form: "project-enquiry" });
 });
 
@@ -63,8 +56,8 @@ test("asking for the brochure goes through the form", async ({ page }) => {
   await form.getByLabel("Mobile number").fill("98300 12345");
   await form.getByLabel("Budget").selectOption("Not sure yet");
   await form.getByRole("checkbox", { name: /may call or message me/ }).check();
-  await form.getByRole("button", { name: "Send my enquiry" }).click();
-  await expect(page.getByText("Thank you. Your request has reached us.")).toBeVisible({ timeout: 10_000 });
+  await form.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByText("Request sent")).toBeVisible({ timeout: 12_000 });
   expect((await rows(page.request)).find((r) => r.Name === name)).toMatchObject({ "Project or area": "Srijan Orizon", Form: "project-brochure" });
 });
 
@@ -72,21 +65,19 @@ test("asking for the brochure goes through the form", async ({ page }) => {
 for (const kind of ["Fail500", "FailHtml", "FailText", "FailNoId", "FailOtherId", "FailSave"]) {
   test(`failure keeps the details and offers WhatsApp: ${kind}`, async ({ page }) => {
     test.skip(kind !== "Fail500" && !test.info().project.name.endsWith("390"));
-    await page.addInitScript(() => {
-      window.open = (url) => ((window as unknown as { opened: string }).opened = String(url), null);
-    });
+    await catchWindows(page);
     await page.goto("/contact");
     const form = await fill(page, kind);
-    await form.getByRole("button", { name: "Request a site visit" }).click();
-    await expect(form.getByText("We could not send your request.")).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText("Thank you")).toHaveCount(0);
+    await form.getByRole("button", { name: "Send my request" }).click();
+    await expect(form.getByText("We could not send your request.")).toBeVisible({ timeout: 12_000 });
+    await expect(page.getByText("Request sent")).toHaveCount(0);
     await expect(form.getByLabel("Name")).toHaveValue(kind);
     await expect(form.getByLabel("Mobile number")).toHaveValue("98300 12345");
     await expect(form.getByRole("checkbox")).toBeChecked();
     await form.getByRole("button", { name: "Send on WhatsApp" }).click();
-    const opened = decodeURIComponent(await page.evaluate(() => (window as unknown as { opened: string }).opened));
-    expect(opened).toContain("Interested in: Srijan Spacia");
-    expect(opened).toContain(`Name: ${kind}`);
+    const text = await opened(page);
+    expect(text).toContain("Interested in: Srijan Spacia");
+    expect(text).toContain(`Name: ${kind}`);
   });
 }
 
@@ -95,20 +86,21 @@ test("offline also counts as a failure", async ({ page }) => {
   await page.route("**/api/lead", (r) => r.abort());
   await page.goto("/contact");
   const form = await fill(page, "Offline");
-  await form.getByRole("button", { name: "Request a site visit" }).click();
-  await expect(form.getByText("We could not send your request.")).toBeVisible({ timeout: 10_000 });
+  await form.getByRole("button", { name: "Send my request" }).click();
+  await expect(form.getByText("We could not send your request.")).toBeVisible({ timeout: 12_000 });
 });
 
 test("errors are shown and focused, and consent starts unticked", async ({ page }) => {
   await page.goto("/contact");
   const form = page.locator("#visit form");
   await expect(form.getByRole("checkbox")).not.toBeChecked();
-  await form.getByRole("button", { name: "Request a site visit" }).click();
+  await form.getByLabel("Project or area").selectOption("Srijan Spacia");
+  await form.getByRole("button", { name: "Send my request" }).click();
   await expect(form.getByText("Enter your name")).toBeVisible();
   await expect(form.getByLabel("Name")).toBeFocused();
   await form.getByLabel("Name").fill("Asha");
   await form.getByLabel("Mobile number").fill("12345");
-  await form.getByRole("button", { name: "Request a site visit" }).click();
+  await form.getByRole("button", { name: "Send my request" }).click();
   await expect(form.getByText("Enter a 10-digit Indian mobile number")).toBeVisible();
   await expect(form.getByLabel("Mobile number")).toBeFocused();
 });

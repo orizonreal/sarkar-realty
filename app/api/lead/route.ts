@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { normaliseMobile, validateLead, type LeadInput } from "@/lib/lead";
 import { interests } from "@/lib/interests";
+import { meetOptions } from "@/lib/lead-options";
+import { foreignOrigin, limited, visitorIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -10,22 +12,6 @@ const WINDOW_MS = 10 * 60 * 1000;
 const PER_VISITOR = 8; // mobile networks in India share addresses, so not too strict
 const PER_SERVER = 120;
 const MAX_BODY = 8_000;
-
-// Held in memory, so each server instance counts separately. See README for a stricter option.
-const hits = new Map<string, number[]>();
-function limited(key: string, max: number, now: number) {
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= max) {
-    hits.set(key, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 5000) {
-    for (const [k, times] of hits) if (now - times[times.length - 1] >= WINDOW_MS) hits.delete(k);
-  }
-  return false;
-}
 
 const reply = (status: number, body: Record<string, unknown>) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -46,13 +32,10 @@ async function saved(res: Response, id: string) {
 }
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (origin && host && URL.canParse(origin) && new URL(origin).host !== host) return reply(403, { ok: false, reason: "origin" });
+  if (foreignOrigin(request)) return reply(403, { ok: false, reason: "origin" });
 
   const now = Date.now();
-  const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (limited(`ip:${ip}`, PER_VISITOR, now) || limited("all", PER_SERVER, now)) return reply(429, { ok: false, reason: "busy" });
+  if (limited(`lead:${visitorIp(request)}`, PER_VISITOR, WINDOW_MS, now) || limited("lead:all", PER_SERVER, WINDOW_MS, now)) return reply(429, { ok: false, reason: "busy" });
 
   let data: Record<string, unknown>;
   try {
@@ -73,6 +56,7 @@ export async function POST(request: Request) {
     mobile: text(data.mobile, 30),
     interest: text(data.interest),
     budget: text(data.budget),
+    meet: text(data.meet, 10),
     visitDate: text(data.visitDate, 10),
     visitTime: text(data.visitTime, 20),
     consent: data.consent === true,
@@ -100,7 +84,8 @@ export async function POST(request: Request) {
     project: input.interest,
     budget: input.budget,
     visitDate: input.visitDate,
-    visitTime: input.visitTime,
+    // "Video call, Evening". It goes in the existing column, so the sheet script does not have to change.
+    visitTime: [meetOptions.find((m) => m.value === input.meet)?.label, input.visitTime].filter(Boolean).join(", "),
     utm_source: text(utm.utm_source, 120),
     utm_medium: text(utm.utm_medium, 120),
     utm_campaign: text(utm.utm_campaign, 120),

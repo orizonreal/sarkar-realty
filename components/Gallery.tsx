@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Photo } from "@/lib/cards";
 import { keepUnits } from "@/lib/format";
-import type { Photo } from "@/lib/projects";
+import type { PlanGroup } from "@/lib/plans";
+import { Picture, realSize } from "@/components/Picture";
 import { Impression } from "@/components/ProjectPhoto";
 import { ZoomImage } from "@/components/ZoomImage";
 import { ArrowIcon, CloseIcon } from "@/components/icons";
@@ -61,18 +62,34 @@ function useViewer(items: Photo[], label: string) {
   return { show, viewer };
 }
 
-function useStrip() {
+/** A row that can be swiped, with arrows on larger screens. They are gone when everything fits. `shown` names what is in the row. */
+function useStrip(shown: string) {
   const strip = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState({ fits: false, start: true, end: false });
+  useEffect(() => {
+    const el = strip.current!;
+    const read = () => {
+      const room = el.scrollWidth - el.clientWidth;
+      setAt({ fits: room < 4, start: el.scrollLeft < 4, end: el.scrollLeft > room - 4 });
+    };
+    const size = new ResizeObserver(read);
+    size.observe(el);
+    el.addEventListener("scroll", read, { passive: true });
+    return () => {
+      size.disconnect();
+      el.removeEventListener("scroll", read);
+    };
+  }, [shown]);
   const slide = (by: 1 | -1) => {
     const el = strip.current;
     if (el) el.scrollBy({ left: by * el.clientWidth * 0.7, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const arrows = (kind: string) => (
-    <div className="hidden flex-none md:flex">
-      <button type="button" aria-label={`Previous ${kind}`} onClick={() => slide(-1)} className="flex size-12 items-center justify-center text-banyan">
+    <div className={`hidden flex-none ${at.fits ? "" : "md:flex"}`}>
+      <button type="button" aria-label={`Previous ${kind}`} disabled={at.start} onClick={() => slide(-1)} className="flex size-12 items-center justify-center text-banyan disabled:text-field">
         <ArrowIcon back />
       </button>
-      <button type="button" aria-label={`Next ${kind}`} onClick={() => slide(1)} className="flex size-12 items-center justify-center text-banyan">
+      <button type="button" aria-label={`Next ${kind}`} disabled={at.end} onClick={() => slide(1)} className="flex size-12 items-center justify-center text-banyan disabled:text-field">
         <ArrowIcon />
       </button>
     </div>
@@ -80,95 +97,109 @@ function useStrip() {
   return { strip, arrows };
 }
 
-/** One large leading picture, then the page heading (children), then a wide strip with the rest. */
-export function PhotoGallery({ name, photos, children }: { name: string; photos: Photo[]; children: ReactNode }) {
+/** Large screens: how the pictures after the first share each row. */
+const mosaics: Record<number, string[]> = {
+  1: ["lg:col-span-12"],
+  2: ["lg:col-span-7", "lg:col-span-5"],
+  3: ["lg:col-span-7", "lg:col-span-5", "lg:col-span-12"],
+  4: ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"],
+  5: ["lg:col-span-7", "lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4"],
+};
+
+/**
+ * The large opening picture. A file wide enough fills the screen from edge to edge. On a screen wider than the file
+ * it gets a clear margin on both sides instead of being enlarged. A smaller file stays inside the page width.
+ */
+export function OpeningPicture({ name, photos }: { name: string; photos: Photo[] }) {
+  const { show, viewer } = useViewer(photos, `Pictures of ${name}`);
+  const lead = photos[0];
+  const full = lead.width >= 1800;
+  return (
+    <div className={full ? "" : "wrap max-sm:px-0"}>
+      <button type="button" onClick={() => show(0)} className={`relative block w-full overflow-hidden bg-mist aspect-[4/3] ${full ? "mx-auto sm:aspect-auto sm:h-[clamp(420px,76svh,820px)]" : "sm:aspect-[16/9]"}`} style={{ ...realSize(lead), ...(full && { width: `calc(100% - clamp(0px, (100% - ${lead.width}px) * 999, 20rem))` }) }} data-opening>
+        <Picture photo={lead} alt={lead.alt} eager sizes={full ? "100vw" : "(min-width: 1344px) 1280px, 100vw"} frame={4 / 3} className="absolute inset-0 size-full object-cover" />
+        {lead.impression && <Impression />}
+        <span className="absolute right-0 bottom-0 bg-white px-5 py-3 text-base leading-tight font-medium text-banyan">See all {photos.length} pictures</span>
+      </button>
+      {viewer}
+    </div>
+  );
+}
+
+/** The other pictures: a strip on phones, a wall of different sizes on large screens. */
+export function PhotoGallery({ name, photos, skip }: { name: string; photos: Photo[]; skip?: string }) {
   const label = `Pictures of ${name}`;
   const { show, viewer } = useViewer(photos, label);
-  const { strip, arrows } = useStrip();
-  const [lead, ...rest] = photos;
-
+  const { strip, arrows } = useStrip(name);
+  // The opening picture and the one beside the amenities are already on the page. All are in the viewer.
+  const rest = photos.slice(1).filter((p) => p.src !== skip);
+  const mosaic = mosaics[Math.min(rest.length, 5)] ?? [];
+  const tall = (i: number) => mosaic[i] !== undefined && mosaic[i] !== "lg:col-span-4";
   return (
     <>
-      <div className="wrap max-md:px-0">
-        <button
-          type="button"
-          onClick={() => show(0)}
-          className="relative block aspect-[4/3] w-full overflow-hidden bg-mist sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(400px,62svh,660px)]"
-        >
-          <Image src={lead.src} alt={lead.alt} fill preload quality={70} sizes="(min-width: 1344px) 1280px, 100vw" className="object-cover" />
-          {lead.impression && <Impression />}
-          <span className="absolute right-0 bottom-0 bg-banyan px-4 py-2.5 text-base leading-tight font-semibold text-white">See all {photos.length} pictures</span>
+      <ul ref={strip} aria-label={label} className="swipe -mx-5 gap-3 scroll-px-5 px-5 md:-mx-8 md:scroll-px-8 md:gap-5 md:px-8 lg:mx-0 lg:grid lg:grid-cols-12 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible lg:px-0">
+        {rest.map((p, i) => (
+          <li key={p.src} className={`w-[86%] md:w-[62%] lg:w-auto ${mosaic[i] ?? "lg:hidden"}`}>
+            <button type="button" onClick={() => show(photos.indexOf(p))} className={`relative block aspect-[4/3] w-full overflow-hidden bg-mist ${tall(i) ? "lg:aspect-auto lg:h-[clamp(300px,31vw,440px)]" : ""}`} style={realSize(p)}>
+              <Picture photo={p} alt={p.alt} sizes={`(min-width: 1024px) ${i === 0 ? "60vw" : "45vw"}, (min-width: 768px) 62vw, 86vw`} frame={4 / 3} className="absolute inset-0 size-full object-cover" />
+              {p.impression && <Impression />}
+            </button>
+            <p className="mt-2.5 text-base leading-snug">{keepUnits(p.caption)}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 flex items-center justify-between gap-4 lg:mt-10">
+        <button type="button" onClick={() => show(0)} className="btn btn-line">
+          See all {photos.length} pictures
         </button>
+        <div className="lg:hidden">{arrows("picture")}</div>
       </div>
-      {children}
-      {rest.length > 0 && (
-        <div className="pb-4 md:pb-8">
-          <ul ref={strip} aria-label={label} className="swipe edge gap-3 md:gap-4">
-            {rest.map((p, i) => (
-              <li key={p.src} className="w-[86%] md:w-auto md:max-w-[86%]" style={ratio(p)}>
-                <button
-                  type="button"
-                  onClick={() => show(i + 1)}
-                  className="relative block aspect-[4/3] w-full overflow-hidden bg-mist md:aspect-(--ratio) md:h-[min(56svh,480px)] md:w-auto md:max-w-full"
-                >
-                  <Image src={p.src} alt={p.alt} fill quality={70} sizes={`(min-width: 768px) ${Math.round((480 * p.width) / p.height)}px, 86vw`} className="object-cover" />
-                  {p.impression && <Impression />}
-                </button>
-                <p className="mt-2 text-base leading-snug">{keepUnits(p.caption)}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="wrap mt-1 flex items-center justify-end">{arrows("picture")}</div>
-        </div>
-      )}
       {viewer}
     </>
   );
 }
 
-/** Floor plans in a strip. When a project has several towers or sizes, buttons choose which ones to show. */
-export function PlanGallery({ name, plans }: { name: string; plans: Photo[] }) {
-  const groups = [...new Set(plans.map((p) => p.group).filter(Boolean))];
-  const [group, setGroup] = useState(groups[0]);
-  const items = groups.length > 1 ? plans.filter((p) => p.group === group) : plans;
-  const label = `Floor plans of ${name}`;
-  const { show, viewer } = useViewer(items, label);
-  const { strip, arrows } = useStrip();
+/** Floor plans by home type. */
+export function PlanGallery({ name, groups }: { name: string; groups: PlanGroup[] }) {
+  const [label, setLabel] = useState(groups[0].label);
+  const items = groups.find((g) => g.label === label)!.plans;
+  const { show, viewer } = useViewer(items, `Floor plans of ${name}`);
+  const { strip, arrows } = useStrip(label);
 
   return (
     <div>
       {groups.length > 1 && (
-        <div role="group" aria-label="Choose which floor plans to show" className="mb-5 flex flex-wrap gap-2">
+        <div role="group" aria-label="Choose a home type" className="mb-7 flex flex-wrap gap-2">
           {groups.map((g) => (
             <button
-              key={g}
+              key={g.label}
               type="button"
-              aria-pressed={g === group}
-              className="chip num"
+              aria-pressed={g.label === label}
+              className="chip num px-4"
               onClick={() => {
-                setGroup(g);
+                setLabel(g.label);
                 strip.current?.scrollTo({ left: 0 });
               }}
             >
-              {g}
+              {g.label}
             </button>
           ))}
         </div>
       )}
-      <ul ref={strip} aria-label={label} className="swipe gap-3 max-md:-mx-5 max-md:scroll-px-5 max-md:px-5">
+      <ul ref={strip} aria-label={`Floor plans of ${name}`} className="swipe -mx-5 gap-4 scroll-px-5 px-5 md:mx-0 md:scroll-px-0 md:gap-6 md:px-0">
         {items.map((p, i) => (
           <li key={p.src} className="max-w-[88%] sm:max-w-full" style={ratio(p)}>
-            <button type="button" onClick={() => show(i)} className="relative block aspect-(--ratio) h-[210px] max-w-full overflow-hidden border border-line bg-white sm:h-[330px]">
-              <Image src={p.src} alt={p.alt} fill quality={70} sizes={`(min-width: 640px) ${Math.round((330 * p.width) / p.height)}px, 88vw`} className="object-contain p-2" />
+            <button type="button" onClick={() => show(i)} className="relative block aspect-(--ratio) h-[230px] max-w-full overflow-hidden border border-line bg-white sm:h-[400px]">
+              <Picture photo={p} alt={p.alt} sizes={`(min-width: 640px) ${Math.round((400 * p.width) / p.height)}px, 88vw`} className="absolute inset-0 size-full object-contain p-2" />
             </button>
-            <p className="mt-2 text-base leading-snug [contain:inline-size]">{keepUnits(p.caption)}</p>
+            <p className="num mt-2.5 text-base leading-snug [contain:inline-size]">{keepUnits(p.caption)}</p>
           </li>
         ))}
       </ul>
-      <div className="mt-1 flex min-h-12 items-center justify-between gap-4">
+      <div className="mt-2 flex min-h-12 items-center justify-between gap-4">
         <p role="status" className="num text-base text-soft">
           {items.length} {items.length === 1 ? "plan" : "plans"}
-          {groups.length > 1 && `, ${group}`}. Tap to enlarge.
+          {label && `, ${label}`}. Tap to enlarge.
         </p>
         {items.length > 1 && arrows("floor plan")}
       </div>

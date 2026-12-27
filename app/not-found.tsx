@@ -14,7 +14,7 @@ export default function NotFound() {
         {projectCards.map((p) => (
           <li key={p.slug} className="border-t border-line">
             <Link href={`/projects/${p.slug}`} className="group flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-3">
-              <span className="text-xl font-semibold text-banyan group-hover:underline">{p.name}</span>
+              <span className="font-display text-[1.375rem] text-banyan group-hover:underline">{p.name}</span>
               <span className="num text-soft">
                 {p.locality}. {p.priceText}
               </span>

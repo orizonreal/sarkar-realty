@@ -9,8 +9,9 @@ export const dynamicParams = false;
 
 /** Share images, made once at build time: supplied background, logo and page title. */
 const titles: Record<string, { title: string; line: string }> = {
-  home: { title: "Find the right home at your budget", line: "Kolkata and Pune" },
-  projects: { title: "Projects in Kolkata and Pune", line: "Compare area, size and price" },
+  home: { title: "Find a home that feels right", line: "Property advice in Kolkata and Pune" },
+  projects: { title: "Projects in Kolkata and Pune", line: "Area, size and starting price" },
+  compare: { title: "Compare homes side by side", line: "Kolkata and Pune" },
   about: { title: "About Monotosh Sarkar", line: "In real estate since 2012" },
   services: { title: "Help at every step of buying a home", line: "Kolkata and Pune" },
   "buyers-guide": { title: "Before you book, tick these off", line: "Home buyer's checklist" },
@@ -30,8 +31,8 @@ export async function GET(_: Request, { params }: RouteContext<"/og/[image]">) {
   const page = titles[key];
   if (!page) return new Response("Not found", { status: 404 });
   const isProject = projects.some((p) => p.slug === key);
-  const [bold, regular, logo, background] = await Promise.all([
-    file("node_modules/@fontsource/anek-latin/files/anek-latin-latin-600-normal.woff"),
+  const [display, regular, logo, background] = await Promise.all([
+    file("node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff"),
     file("node_modules/@fontsource/anek-latin/files/anek-latin-latin-400-normal.woff"),
     file("assets-source/brand/logo.svg"),
     file("assets-source/art/share-background.jpg"),
@@ -48,7 +49,7 @@ export async function GET(_: Request, { params }: RouteContext<"/og/[image]">) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={uri("image/svg+xml", logo)} alt="" width={isProject ? 280 : 250} height={isProject ? 69 : 62} />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: isProject ? 116 : 68, fontWeight: 600, lineHeight: 0.98, letterSpacing: -1.5, color: "#0F5A3C" }}>{page.title}</div>
+            <div style={{ fontFamily: "Marcellus", fontSize: isProject ? 104 : 62, lineHeight: 1.06, letterSpacing: -0.5, color: "#0F5A3C" }}>{page.title}</div>
             {page.line && <div style={{ fontSize: isProject ? 40 : 32, marginTop: 20 }}>{page.line}</div>}
           </div>
         </div>
@@ -58,7 +59,7 @@ export async function GET(_: Request, { params }: RouteContext<"/og/[image]">) {
       width: 1200,
       height: 630,
       fonts: [
-        { name: "Anek", data: bold, weight: 600 },
+        { name: "Marcellus", data: display, weight: 400 },
         { name: "Anek", data: regular, weight: 400 },
       ],
     },

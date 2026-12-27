@@ -1,4 +1,4 @@
-import { budgets, countries, visitTimes } from "@/lib/lead-options";
+import { budgets, countries, meetOptions, visitTimes } from "@/lib/lead-options";
 
 /** Shared by the form and the API, so both apply the same rules. */
 export interface LeadInput {
@@ -7,6 +7,8 @@ export interface LeadInput {
   mobile: string;
   interest: string;
   budget: string;
+  /** How they want to meet: a site visit, a video call or a call back. */
+  meet: string;
   visitDate: string;
   visitTime: string;
   consent: boolean;
@@ -52,7 +54,8 @@ export function validateLead(input: LeadInput, interests: string[], now = new Da
     errors.mobile =
       input.country === "91" ? "Enter a 10-digit Indian mobile number, or change the country code" : "Check this number and the country code";
   if (!interests.includes(input.interest)) errors.interest = "Choose a project or area";
-  if (!(budgets as readonly string[]).includes(input.budget)) errors.budget = "Choose a budget";
+  if (!budgets.includes(input.budget)) errors.budget = "Choose a budget";
+  if (input.meet && !meetOptions.some((m) => m.value === input.meet)) errors.meet = "Choose how you want to meet";
   if (input.visitDate) {
     if (!isRealDate(input.visitDate)) errors.visitDate = "Enter a valid date";
     else if (input.visitDate < todayInIndia(now)) errors.visitDate = "Choose today or a later date";

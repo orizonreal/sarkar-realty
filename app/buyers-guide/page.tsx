@@ -15,10 +15,10 @@ export default function BuyersGuide() {
   return (
     <div className="wrap pt-3 pb-20">
       <Breadcrumbs trail={[{ name: "Buyer's guide", path: "/buyers-guide" }]} />
-      <div className="mt-5 mb-10 grid items-center gap-x-12 gap-y-4 md:grid-cols-12 lg:mt-8 lg:mb-14">
+      <div className="mt-5 mb-12 grid items-center gap-x-12 gap-y-6 md:grid-cols-12 lg:mt-8 lg:mb-20">
         <div className="md:col-span-7">
           <h1 className="h1">Before you book, tick these off</h1>
-          <p className="mt-5 max-w-xl lg:text-xl">
+          <p className="lead mt-5 max-w-xl">
             Buying a home is one of the biggest financial decisions you will make. This checklist has seven parts. Work through it
             with your family and keep it open on your phone during site visits.
           </p>
