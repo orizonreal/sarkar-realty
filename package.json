@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "test": "playwright test",
+    "screens": "node scripts/screens.mjs",
     "check:launch": "tsx scripts/check-launch.ts"
   },
   "dependencies": {

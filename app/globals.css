@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tablets and small laptops, where the five doorways do not fit in one row */
+@custom-variant tablet (@media (width >= 48rem) and (width < 1320px));
+
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -30,7 +33,7 @@
 }
 @media (max-width: 767px) {
   :root {
-    --bar: calc(64px + env(safe-area-inset-bottom));
+    --bar: calc(65px + env(safe-area-inset-bottom));
   }
 }
 
@@ -323,9 +326,16 @@
 }
 
 .hero-shade {
+  --clear: 58%;
   background:
-    linear-gradient(90deg, rgb(8 48 33 / 0.8) 0%, rgb(8 48 33 / 0.66) 28%, rgb(8 48 33 / 0) 58%),
+    linear-gradient(90deg, rgb(8 48 33 / 0.8) 0%, rgb(8 48 33 / 0.66) calc(var(--clear) / 2), rgb(8 48 33 / 0) var(--clear)),
     linear-gradient(0deg, rgb(8 48 33 / 0.6) 0%, rgb(8 48 33 / 0) 30%);
+}
+/* The words take more of the picture on a tablet */
+@media (max-width: 1100px) {
+  .hero-shade {
+    --clear: 96%;
+  }
 }
 @media (max-width: 767px) {
   .hero-shade {
@@ -410,8 +420,8 @@ html:has([data-pricebar]) {
   line-height: 1;
 }
 
-/* Fixed bottom bar: step aside while someone is typing */
-body:has(form :is(input, select, textarea):focus) .bottom-bar {
+/* Fixed buttons step aside while someone is typing, so they never sit on a form above the keyboard */
+body:has(form :is(input, select, textarea):focus) :is(.bottom-bar, .ask-button) {
   visibility: hidden;
 }
 

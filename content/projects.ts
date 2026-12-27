@@ -160,7 +160,7 @@ export const projects: Project[] = [
     facts: [
       { label: "Land", value: "8.3 acres" },
       { label: "Towers", value: "6" },
-      { label: "Homes", value: "702" },
+      { label: "Number of homes", value: "702" },
     ],
     amenities: [
       "33,000 sq ft clubhouse",
@@ -235,7 +235,7 @@ export const projects: Project[] = [
     ],
     facts: [
       { label: "Towers", value: "5" },
-      { label: "Homes", value: "528" },
+      { label: "Number of homes", value: "528" },
     ],
     amenities: ["Sky club with infinity pool", "Viewing deck", "Landscaped gardens"],
     amenitiesNote: "Some amenities are shared with Ideal Aquaview.",

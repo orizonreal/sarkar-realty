@@ -1,11 +1,10 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 import type { ProjectCard } from "@/lib/cards";
 import { calculateCost, emptyCost, type CostInput, type Extra, type Unit } from "@/lib/cost";
 import { formatPrice, formatRupees } from "@/lib/format";
 import { track } from "@/lib/track";
-import { useEarlyInput } from "@/lib/useEarlyInput";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 const digits = (s: string) => s.replace(/\D/g, "").slice(0, 10);
@@ -46,8 +45,34 @@ export function CostPlanner({ homes, start }: { homes: Pick<ProjectCard, "slug" 
     const o = options.find((x) => x.id === value);
     if (o) set({ price: String(o.price) });
   };
-  const homeRef = useRef<HTMLSelectElement>(null);
-  useEarlyInput(homeRef, (v) => v !== home && choose(v));
+
+  // On a slow connection people can fill this in before the scripts load. Their figures stay on screen, so the
+  // total must use them too.
+  const form = useRef<HTMLFormElement>(null);
+  const readEarly = useEffectEvent(() => {
+    const typed = (key: string) => form.current!.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-cost="${key}"]`)!.value;
+    const share = (key: string): Extra => {
+      const unit = typed(`${key}-unit`) as Unit;
+      return { unit, value: unit === "%" ? decimal(typed(key)) : digits(typed(key)) };
+    };
+    const picked = options.find((o) => o.id === typed("home"));
+    const typedPrice = digits(typed("price"));
+    // Another home was chosen, or a price was typed over it
+    const price = picked && picked.id !== first?.id && typedPrice === String(first?.price) ? String(picked.price) : typedPrice;
+    setHome(picked && price === String(picked.price) ? picked.id : "");
+    setC({
+      price,
+      gst: share("gst"),
+      stamp: share("stamp"),
+      registration: share("registration"),
+      parking: digits(typed("parking")),
+      other: digits(typed("other")),
+      own: digits(typed("own")),
+      rate: decimal(typed("rate")),
+      years: digits(typed("years")).slice(0, 2),
+    });
+  });
+  useEffect(() => readEarly(), []);
 
   const money = (key: "price" | "parking" | "other" | "own", label: string, note?: ReactNode) => (
     <Row id={id(key)} label={label} note={note}>
@@ -57,6 +82,7 @@ export function CostPlanner({ homes, start }: { homes: Pick<ProjectCard, "slug" 
         </span>
         <input
           id={id(key)}
+          data-cost={key}
           className="field num pl-8"
           inputMode="numeric"
           autoComplete="off"
@@ -79,6 +105,7 @@ export function CostPlanner({ homes, start }: { homes: Pick<ProjectCard, "slug" 
         <div className="flex">
           <input
             id={id(key)}
+            data-cost={key}
             className="field num rounded-r-none"
             inputMode="decimal"
             autoComplete="off"
@@ -88,6 +115,7 @@ export function CostPlanner({ homes, start }: { homes: Pick<ProjectCard, "slug" 
           />
           <select
             aria-label={`${label}: percent or rupees`}
+            data-cost={`${key}-unit`}
             className="field num w-[4.25rem] flex-none rounded-l-none border-l-0"
             value={e.unit}
             onChange={(ev) => set({ [key]: { unit: ev.target.value as Unit, value: "" } })}
@@ -113,12 +141,12 @@ export function CostPlanner({ homes, start }: { homes: Pick<ProjectCard, "slug" 
     .join("\n");
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} aria-label="Full cost and EMI" className="needs-js grid gap-x-14 gap-y-12 lg:grid-cols-[7fr_5fr] xl:gap-x-20">
+    <form ref={form} onSubmit={(e) => e.preventDefault()} aria-label="Full cost and EMI" className="needs-js grid gap-x-14 gap-y-12 lg:grid-cols-[7fr_5fr] xl:gap-x-20">
       <div className="grid content-start gap-9">
         <fieldset className="grid min-w-0 gap-5 sm:grid-cols-2">
           <legend className="sr-only">Price</legend>
           <Row id={id("home")} label="Home">
-            <select id={id("home")} ref={homeRef} className="field" value={home} onChange={(e) => choose(e.target.value)}>
+            <select id={id("home")} data-cost="home" className="field" value={home} onChange={(e) => choose(e.target.value)}>
               <option value="">My own price</option>
               {options.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -150,10 +178,10 @@ export function CostPlanner({ homes, start }: { homes: Pick<ProjectCard, "slug" 
           <div className="clear-both grid gap-5 sm:grid-cols-[1.3fr_1fr_0.7fr]">
             {money("own", "Your own money")}
             <Row id={id("rate")} label="Interest, % a year">
-              <input id={id("rate")} className="field num" inputMode="decimal" autoComplete="off" placeholder="Bank's rate" value={c.rate} onChange={(e) => set({ rate: decimal(e.target.value) })} />
+              <input id={id("rate")} data-cost="rate" className="field num" inputMode="decimal" autoComplete="off" placeholder="Bank's rate" value={c.rate} onChange={(e) => set({ rate: decimal(e.target.value) })} />
             </Row>
             <Row id={id("years")} label="Years">
-              <input id={id("years")} className="field num" inputMode="numeric" autoComplete="off" value={c.years} onChange={(e) => set({ years: digits(e.target.value).slice(0, 2) })} />
+              <input id={id("years")} data-cost="years" className="field num" inputMode="numeric" autoComplete="off" value={c.years} onChange={(e) => set({ years: digits(e.target.value).slice(0, 2) })} />
             </Row>
           </div>
         </fieldset>

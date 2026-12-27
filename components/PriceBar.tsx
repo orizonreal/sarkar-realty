@@ -9,7 +9,8 @@ export function PriceBar({ name, price, note }: { name: string; price: string; n
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => setShown(!e.isIntersecting && e.boundingClientRect.top < 200), { rootMargin: "-80px 0px 0px 0px" });
+    // Everything below the screen counts as "in view", so a jump straight past the mark is noticed too.
+    const watch = new IntersectionObserver(([e]) => setShown(!e.isIntersecting), { rootMargin: "-80px 0px 100000px 0px" });
     watch.observe(mark.current!);
     return () => watch.disconnect();
   }, []);

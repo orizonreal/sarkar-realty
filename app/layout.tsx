@@ -34,8 +34,6 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: "#ffffff",
-  // The page shrinks when the keyboard opens, so the assistant's text box stays in view.
-  interactiveWidget: "resizes-content",
 };
 
 // Without JavaScript the tools step aside and every project is listed.

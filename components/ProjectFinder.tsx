@@ -110,7 +110,8 @@ export function ProjectFinder({ projects, areas }: { projects: ProjectCard[]; ar
       </div>
       <div className="mb-6 hidden gap-x-10 gap-y-3 md:flex md:flex-wrap" data-filters ref={bar}>
         {fields("bar")}
-        <div className="flex min-h-11 items-center gap-5">
+        {/* On its own line, so the list below stays where it is when "Clear filters" appears */}
+        <div className="flex min-h-11 w-full items-center gap-5">
           <p role="status">
             {active ? `${plural(shown.length, "project matches", "projects match")} your filters` : `${plural(projects.length, "project")}, lowest price first`}
           </p>

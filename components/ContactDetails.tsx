@@ -2,20 +2,20 @@ import { company } from "@/content/company";
 import { CallLink } from "@/components/CallLink";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
-export function ContactDetails({ place, gst = false }: { place: string; gst?: boolean }) {
+export function ContactDetails({ place, project, gst = false }: { place: string; project?: string; gst?: boolean }) {
   const row = "border-b border-line py-3";
   return (
     <dl className="border-t border-line">
       <div className={row}>
         <dt className="text-soft">Phone</dt>
         <dd>
-          <CallLink place={place} className="link link-row num text-xl font-semibold" />
+          <CallLink place={place} project={project} className="link link-row num text-xl font-semibold" />
         </dd>
       </div>
       <div className={row}>
         <dt className="text-soft">WhatsApp</dt>
         <dd>
-          <WhatsAppLink place={place} className="link link-row num text-xl font-semibold">
+          <WhatsAppLink place={place} project={project} className="link link-row num text-xl font-semibold">
             {company.phoneDisplay}
           </WhatsAppLink>
         </dd>

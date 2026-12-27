@@ -44,7 +44,7 @@ export default function Home() {
       <Hero />
 
       <section aria-label="Sarkar Realty in short" className="border-b border-line">
-        <ul className="wrap flex flex-col items-start gap-y-1 py-5 text-lg leading-snug sm:flex-row sm:items-center sm:gap-x-7 sm:py-6 sm:[&>li+li]:border-l sm:[&>li+li]:border-line sm:[&>li+li]:pl-7">
+        <ul className="wrap flex flex-wrap items-center gap-x-5 gap-y-0.5 py-4 leading-snug sm:gap-x-7 sm:text-lg sm:py-6 sm:[&>li+li]:border-l sm:[&>li+li]:border-line sm:[&>li+li]:pl-7">
           <li>{company.since}</li>
           <li>Kolkata and Pune</li>
           <li>{projectCards.length === 6 ? "Six" : projectCards.length} current projects</li>
@@ -64,7 +64,7 @@ export default function Home() {
         <ul className="wrap grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
           {areaSummaries.map((a) => (
             <li key={a.id} className="group relative flex flex-col bg-white">
-              <ProjectPhoto name={a.from?.name ?? a.name} photo={a.photo} position={a.picture.position} sizes="(min-width: 1024px) 40vw, 80vw" className="aspect-[3/4] lg:aspect-[5/8]" />
+              <ProjectPhoto name={a.from?.name ?? a.name} photo={a.photo} position={a.picture.position} sizes="(min-width: 1344px) 302px, (min-width: 1024px) 23vw, 46vw" frame={2 / 3} className="aspect-[3/4] lg:aspect-[5/8]" />
               <div className="pt-4 lg:pt-6">
                 <h3 className="h3">
                   <Link href={`/projects?area=${a.id}`} className="underline-offset-[6px] group-hover:underline group-hover:decoration-1 after:absolute after:inset-0">
@@ -119,7 +119,7 @@ export default function Home() {
               <WhatsAppLink place="founder" className="btn btn-ghost">
                 WhatsApp
               </WhatsAppLink>
-              <Link href="/about" className="ml-1 inline-flex min-h-11 items-center font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2">
+              <Link href="/about" className="inline-flex min-h-11 items-center font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2">
                 His career and our story
               </Link>
             </div>

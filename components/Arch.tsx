@@ -22,7 +22,9 @@ export function Arch({ art, sizes, className = "", door = "", artClass = "w-full
   return (
     <div aria-hidden="true" className={`relative flex items-end justify-center ${className}`}>
       <div className={`absolute inset-x-0 top-0 bottom-0 rounded-t-full ${door}`} />
-      <Art name={art} sizes={sizes} eager={eager} className={`relative h-auto ${artClass}`} style={{ marginBottom: `-${ground[art] ?? 0}%` }} />
+      <div className={`relative ${artClass}`}>
+        <Art name={art} sizes={sizes} eager={eager} className="block h-auto w-full" style={{ marginBottom: `-${ground[art] ?? 0}%` }} />
+      </div>
     </div>
   );
 }

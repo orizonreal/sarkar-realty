@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { flushSync } from "react-dom";
 import { EVENT, type Opening } from "@/lib/overlay";
 import { track } from "@/lib/track";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
@@ -84,17 +85,16 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
     };
   }, []);
 
-  const giveFocusBack = () => {
-    if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+  const close = (what: "find" | "ask") => {
+    // Drawn at once, because a button that is still hidden cannot take the focus back
+    flushSync(() => setOpen((o) => ({ ...o, [what]: null })));
+    if (!opener.current?.isConnected) return;
+    // The fixed buttons also stay hidden while a text box has the focus, even one in the window just closed
+    (document.activeElement as HTMLElement | null)?.blur();
+    opener.current.focus({ preventScroll: true });
   };
-  const closeFind = () => {
-    setOpen((o) => ({ ...o, find: null }));
-    giveFocusBack();
-  };
-  const closeAsk = () => {
-    setOpen((o) => ({ ...o, ask: null }));
-    giveFocusBack();
-  };
+  const closeFind = () => close("find");
+  const closeAsk = () => close("ask");
   const Find = loaded.find;
   const Ask = loaded.ask;
 

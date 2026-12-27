@@ -112,7 +112,7 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
               ? "Three homes chosen. Take one out to add another."
               : `${chosen.length === 1 ? "One home chosen. Add one or two more" : "Two homes chosen. You can add one more"}.`}
         </p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-2 gap-2 max-[359px]:grid-cols-1 sm:gap-3 lg:grid-cols-3">
           {homes.map(({ card: p }) => {
             const on = chosen.includes(p.slug);
             return (
@@ -122,12 +122,12 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
                   aria-pressed={on}
                   disabled={!on && chosen.length === MAX}
                   onClick={() => choose(p.slug)}
-                  className={`flex min-h-[76px] w-full items-center gap-4 border p-2 pr-4 text-left leading-tight enabled:hover:border-banyan disabled:opacity-55 ${on ? "border-banyan bg-mist" : "border-field"}`}
+                  className={`flex h-full min-h-[60px] w-full items-center gap-2 border p-3 sm:min-h-[76px] text-left leading-tight sm:gap-4 sm:p-2 sm:pr-4 enabled:hover:border-banyan disabled:opacity-55 ${on ? "border-banyan bg-mist" : "border-field"}`}
                 >
-                  <ProjectPhoto name={p.name} photo={p.photo && { ...p.photo, impression: false, alt: "" }} sizes="80px" className="size-[60px] flex-none" />
+                  <ProjectPhoto name={p.name} photo={p.photo && { ...p.photo, impression: false, alt: "" }} sizes="80px" className="size-[60px] flex-none max-sm:hidden" />
                   <span className="flex-1">
                     <span className="block font-semibold">{p.name}</span>
-                    <span className="num mt-0.5 block text-base text-soft">{p.priceText}</span>
+                    <span className="num mt-0.5 block text-base text-soft">{p.priceText.replace(/ (lakh|crore)/g, "\u00a0$1")}</span>
                   </span>
                   <span className="flex-none text-banyan">{on ? <CheckIcon /> : <PlusIcon />}</span>
                 </button>
@@ -147,7 +147,7 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
                 <tr role="row" className="border-b border-banyan max-md:grid max-md:gap-x-4" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
                   <td role="cell" className="w-[17%] max-md:hidden" />
                   {shown.map(({ card: p }) => (
-                    <th key={p.slug} role="columnheader" scope="col" className="pr-6 pb-4 align-bottom font-normal max-md:pr-0 last:pr-0">
+                    <th key={p.slug} role="columnheader" scope="col" className="pb-4 align-bottom font-normal md:pl-6">
                       <div className="relative mb-4">
                         <ProjectPhoto name={p.name} photo={p.photo} sizes="(min-width: 768px) 39vw, 50vw" className="aspect-[4/3]" />
                         <SaveButton slug={p.slug} name={p.name} />
@@ -166,7 +166,7 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
                       {r.label}
                     </th>
                     {shown.map((h) => (
-                      <td key={h.card.slug} role="cell" className="min-w-0 py-5 pr-6 align-top max-md:py-0 max-md:pr-0">
+                      <td key={h.card.slug} role="cell" className="min-w-0 py-5 align-top max-md:py-0 md:pl-6">
                         {r.cell(h)}
                       </td>
                     ))}

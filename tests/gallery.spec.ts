@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import media from "../content/media.generated.json" with { type: "json" };
+import { plansByHome } from "../lib/plans";
 
 const slugs = Object.keys(media.projects) as (keyof typeof media.projects)[];
 
@@ -15,37 +16,53 @@ test("every project shows only its own pictures, described and labelled", async 
     }
     await page.goto(`/projects/${slug}`);
     const shown = await page.locator("main img").evaluateAll((imgs) =>
-      imgs.filter((i) => !i.closest("[aria-labelledby=similar]")).map((i) => ({ src: decodeURIComponent((i as HTMLImageElement).src), label: i.parentElement!.textContent })),
+      imgs.filter((i) => !i.closest("[aria-labelledby=similar]")).map((i) => ({ src: decodeURIComponent((i as HTMLImageElement).src), label: i.closest("button, figure, div")!.textContent })),
     );
-    expect(shown.length, slug).toBeGreaterThan(photos.length);
+    expect(shown.length, slug).toBeGreaterThan(6);
     for (const s of shown) {
-      expect(s.src).toContain(`/projects-media/${slug}/`);
+      expect(s.src).toContain(`/media/${slug}-`);
       if (!/plan/.test(s.src)) expect(s.label!.includes("Artist's impression"), s.src).toBe(!/photo/.test(s.src));
     }
   }
 });
 
-test("tower buttons choose the floor plans", async ({ page }) => {
+test("floor plans are chosen by home type", async ({ page }) => {
   await page.goto("/projects/crown-at-aquaview");
   const plans = page.getByRole("list", { name: "Floor plans of Crown at Aquaview" });
-  await expect(plans.getByRole("img").first()).toHaveAttribute("alt", /tower T2/);
-  await page.getByRole("button", { name: "Tower T4" }).click();
-  for (const alt of await plans.getByRole("img").evaluateAll((els) => els.map((e) => (e as HTMLImageElement).alt))) expect(alt).toMatch(/tower T4/);
+  const choices = page.getByRole("group", { name: "Choose a home type" });
+  await expect(choices.getByRole("button")).toHaveText(["3 BHK + 2T", "3 BHK + 3T", "4 BHK + 3T", "4 BHK + 4T", "5 BHK + 4T", "Whole floors", "Site plan"]);
+  await choices.getByRole("button", { name: "4 BHK + 3T" }).click();
+  for (const text of await plans.getByRole("listitem").allTextContents()) expect(text).toMatch(/^Tower T\d\. Unit \w, 4 BHK \+ 3T$/);
   await plans.getByRole("button").first().click();
   await expect(page.getByRole("dialog", { name: "Floor plans of Crown at Aquaview" }).getByText(/^1 of \d+\. /)).toBeVisible();
+});
+
+test("no floor plan is lost when they are grouped", ({}, info) => {
+  test.skip(info.project.name !== "chromium-1440");
+  for (const slug of slugs) {
+    const plans = media.projects[slug].plans as Parameters<typeof plansByHome>[0];
+    const shown = new Set(plansByHome(plans).flatMap((g) => g.plans.map((p) => p.src)));
+    expect(shown.size, slug).toBe(plans.length);
+  }
 });
 
 test("photo gallery and floor plan zoom", async ({ page, browserName }) => {
   await page.goto("/projects/srijan-spacia");
   const photos = page.getByRole("list", { name: "Pictures of Srijan Spacia" });
 
-  // Swipe strip
-  await photos.scrollIntoViewIfNeeded();
-  await photos.evaluate((el) => el.scrollTo({ left: el.clientWidth }));
-  await expect.poll(() => photos.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+  // Swipe strip on phones and tablets
+  if (page.viewportSize()!.width < 1024) {
+    await photos.scrollIntoViewIfNeeded();
+    await photos.evaluate((el) => el.scrollTo({ left: el.clientWidth }));
+    await expect.poll(() => photos.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+  }
+  // The large opening picture opens the full-screen viewer at the first picture
+  await page.locator("[data-opening]").click();
+  await expect(page.getByRole("dialog", { name: "Pictures of Srijan Spacia" }).getByText(/^1 of 9/)).toBeVisible();
+  await page.keyboard.press("Escape");
 
   // Full screen, next, close with Escape
-  await page.getByRole("button", { name: "See all 9 pictures" }).click();
+  await page.locator("section").getByRole("button", { name: "See all 9 pictures" }).click();
   const dialog = page.getByRole("dialog", { name: "Pictures of Srijan Spacia" });
   await expect(dialog.getByText(/^1 of 9/)).toBeVisible();
   await dialog.getByRole("button", { name: "Next" }).click();

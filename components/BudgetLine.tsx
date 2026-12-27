@@ -6,12 +6,12 @@ import { inBand, isTop, positionOf, QUICK_BANDS, STEPS, type Band } from "@/lib/
 import { plural } from "@/lib/format";
 import { useEarlyInput } from "@/lib/useEarlyInput";
 
-/** Raise a marker above the ones to its right when they would collide. */
-function levels(xs: number[], reach: (i: number) => number) {
+/** Raise a marker above the ones to its right when they would collide. A name takes `reach` to the right, or `back` to the left. */
+function levels(xs: number[], reach: (i: number) => number, back: (i: number) => number = () => 0) {
   const out = xs.map(() => 0);
   for (let i = xs.length - 2; i >= 0; i--) {
     for (let j = i + 1; j < xs.length; j++) {
-      if (xs[j] < xs[i] + reach(i)) out[i] = Math.max(out[i], out[j] + 1);
+      if (xs[j] - back(j) < xs[i] + reach(i)) out[i] = Math.max(out[i], out[j] + 1);
     }
   }
   return out;
@@ -39,9 +39,10 @@ export function BudgetLine({ projects, step, budget, band, count, chosen, onStep
   const markers = useMemo(() => {
     const sorted = [...projects].sort((a, b) => a.price - b.price);
     const t = sorted.map((p) => positionOf(p.price));
-    // Worked out at the narrowest widths where each version appears: 224px and 495px of track.
+    // Worked out at the narrowest widths where each version appears: 224px and 470px of track.
+    const name = (i: number) => sorted[i].shortName.length * 7.7 + 12;
     const small = levels(t.map((v) => v * 224), () => 12);
-    const large = levels(t.map((v) => v * 495), (i) => (t[i] > 0.75 ? 0 : sorted[i].shortName.length * 7.7 + 12));
+    const large = levels(t.map((v) => v * 470), (i) => (t[i] > 0.75 ? 0 : name(i)), (i) => (t[i] > 0.75 ? name(i) : 0));
     return sorted.map((p, i) => ({ ...p, t: t[i], small: small[i], large: large[i] }));
   }, [projects]);
 
@@ -116,7 +117,7 @@ export function BudgetLine({ projects, step, budget, band, count, chosen, onStep
             value={step}
             onChange={(e) => onStep(Number(e.target.value))}
             onKeyDown={onKeyDown}
-            aria-valuetext={`${chosen}, ${plural(count, "home")}`}
+            aria-valuetext={`${chosen}, ${plural(count, "project")}`}
             className="budget-range"
           />
         </div>

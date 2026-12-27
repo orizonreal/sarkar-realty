@@ -6,6 +6,7 @@ export function ProjectPhoto({
   name,
   photo,
   sizes,
+  frame = 4 / 3,
   className = "",
   position,
   eager,
@@ -13,6 +14,8 @@ export function ProjectPhoto({
   name: string;
   photo: Photo | null;
   sizes: string;
+  /** Shape of the frame, width / height. */
+  frame?: number;
   className?: string;
   /** CSS object-position, for tight crops. */
   position?: string;
@@ -27,7 +30,7 @@ export function ProjectPhoto({
   }
   return (
     <div className={`zoom relative overflow-hidden bg-mist ${className}`}>
-      <Picture photo={photo} alt={`${name}: ${photo.alt}`} sizes={sizes} eager={eager} className="absolute inset-0 size-full object-cover" style={position ? { objectPosition: position } : undefined} />
+      <Picture photo={photo} alt={`${name}: ${photo.alt}`} sizes={sizes} frame={frame} eager={eager} className="absolute inset-0 size-full object-cover" style={position ? { objectPosition: position } : undefined} />
       {photo.impression && <Impression />}
     </div>
   );

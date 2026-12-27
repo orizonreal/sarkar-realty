@@ -103,7 +103,7 @@ export function ServicePanels() {
             <Arch
               art={p.art}
               sizes="(min-width: 640px) 380px, 250px"
-              className="mx-auto mt-auto h-[306px] w-[250px] border-b border-leaf max-sm:mt-8 sm:h-[460px] sm:w-[380px]"
+              className="mx-auto mt-auto aspect-[250/306] w-[min(250px,100%)] border-b border-leaf max-sm:mt-8 sm:aspect-auto sm:h-[460px] sm:w-[380px]"
               door={i % 2 ? "bg-mist" : "bg-white"}
               artClass="w-full"
             />

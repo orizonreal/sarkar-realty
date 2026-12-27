@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Photo } from "@/lib/cards";
 import { keepUnits } from "@/lib/format";
 import type { PlanGroup } from "@/lib/plans";
@@ -62,18 +62,34 @@ function useViewer(items: Photo[], label: string) {
   return { show, viewer };
 }
 
-function useStrip() {
+/** A row that can be swiped, with arrows on larger screens. They are gone when everything fits. `shown` names what is in the row. */
+function useStrip(shown: string) {
   const strip = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState({ fits: false, start: true, end: false });
+  useEffect(() => {
+    const el = strip.current!;
+    const read = () => {
+      const room = el.scrollWidth - el.clientWidth;
+      setAt({ fits: room < 4, start: el.scrollLeft < 4, end: el.scrollLeft > room - 4 });
+    };
+    const size = new ResizeObserver(read);
+    size.observe(el);
+    el.addEventListener("scroll", read, { passive: true });
+    return () => {
+      size.disconnect();
+      el.removeEventListener("scroll", read);
+    };
+  }, [shown]);
   const slide = (by: 1 | -1) => {
     const el = strip.current;
     if (el) el.scrollBy({ left: by * el.clientWidth * 0.7, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const arrows = (kind: string) => (
-    <div className="hidden flex-none md:flex">
-      <button type="button" aria-label={`Previous ${kind}`} onClick={() => slide(-1)} className="flex size-12 items-center justify-center text-banyan">
+    <div className={`hidden flex-none ${at.fits ? "" : "md:flex"}`}>
+      <button type="button" aria-label={`Previous ${kind}`} disabled={at.start} onClick={() => slide(-1)} className="flex size-12 items-center justify-center text-banyan disabled:text-field">
         <ArrowIcon back />
       </button>
-      <button type="button" aria-label={`Next ${kind}`} onClick={() => slide(1)} className="flex size-12 items-center justify-center text-banyan">
+      <button type="button" aria-label={`Next ${kind}`} disabled={at.end} onClick={() => slide(1)} className="flex size-12 items-center justify-center text-banyan disabled:text-field">
         <ArrowIcon />
       </button>
     </div>
@@ -101,7 +117,7 @@ export function OpeningPicture({ name, photos }: { name: string; photos: Photo[]
   return (
     <div className={full ? "" : "wrap max-sm:px-0"}>
       <button type="button" onClick={() => show(0)} className={`relative block w-full overflow-hidden bg-mist aspect-[4/3] ${full ? "sm:aspect-auto sm:h-[clamp(420px,76svh,820px)]" : "sm:aspect-[16/9]"}`} data-opening>
-        <Picture photo={lead} alt={lead.alt} eager sizes={full ? "100vw" : "(min-width: 1344px) 1280px, 100vw"} className="absolute inset-0 size-full object-cover" />
+        <Picture photo={lead} alt={lead.alt} eager sizes={full ? "100vw" : "(min-width: 1344px) 1280px, 100vw"} frame={4 / 3} className="absolute inset-0 size-full object-cover" />
         {lead.impression && <Impression />}
         <span className="absolute right-0 bottom-0 bg-white px-5 py-3 text-base leading-tight font-medium text-banyan">See all {photos.length} pictures</span>
       </button>
@@ -114,7 +130,7 @@ export function OpeningPicture({ name, photos }: { name: string; photos: Photo[]
 export function PhotoGallery({ name, photos, skip }: { name: string; photos: Photo[]; skip?: string }) {
   const label = `Pictures of ${name}`;
   const { show, viewer } = useViewer(photos, label);
-  const { strip, arrows } = useStrip();
+  const { strip, arrows } = useStrip(name);
   // The opening picture and the one beside the amenities are already on the page. All are in the viewer.
   const rest = photos.slice(1).filter((p) => p.src !== skip);
   const mosaic = mosaics[Math.min(rest.length, 5)] ?? [];
@@ -125,7 +141,7 @@ export function PhotoGallery({ name, photos, skip }: { name: string; photos: Pho
         {rest.map((p, i) => (
           <li key={p.src} className={`w-[86%] md:w-[62%] lg:w-auto ${mosaic[i] ?? "lg:hidden"}`}>
             <button type="button" onClick={() => show(photos.indexOf(p))} className={`relative block aspect-[4/3] w-full overflow-hidden bg-mist ${tall(i) ? "lg:aspect-auto lg:h-[clamp(300px,31vw,440px)]" : ""}`}>
-              <Picture photo={p} alt={p.alt} sizes={`(min-width: 1024px) ${i === 0 ? "60vw" : "45vw"}, (min-width: 768px) 62vw, 86vw`} className="absolute inset-0 size-full object-cover" />
+              <Picture photo={p} alt={p.alt} sizes={`(min-width: 1024px) ${i === 0 ? "60vw" : "45vw"}, (min-width: 768px) 62vw, 86vw`} frame={4 / 3} className="absolute inset-0 size-full object-cover" />
               {p.impression && <Impression />}
             </button>
             <p className="mt-2.5 text-base leading-snug">{keepUnits(p.caption)}</p>
@@ -148,7 +164,7 @@ export function PlanGallery({ name, groups }: { name: string; groups: PlanGroup[
   const [label, setLabel] = useState(groups[0].label);
   const items = groups.find((g) => g.label === label)!.plans;
   const { show, viewer } = useViewer(items, `Floor plans of ${name}`);
-  const { strip, arrows } = useStrip();
+  const { strip, arrows } = useStrip(label);
 
   return (
     <div>

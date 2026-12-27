@@ -32,7 +32,7 @@ function ProjectCardMini({ card, onAsk }: { card: Card; onAsk: (slug: string, la
   return (
     <li className="border border-line bg-white" data-card={p.slug}>
       <div className="relative">
-        <ProjectPhoto name={p.name} photo={p.photo} sizes="380px" className="aspect-[16/9]" />
+        <ProjectPhoto name={p.name} photo={p.photo} sizes="380px" frame={16 / 9} className="aspect-[16/9]" />
         <SaveButton slug={p.slug} name={p.name} />
       </div>
       <div className="p-4">

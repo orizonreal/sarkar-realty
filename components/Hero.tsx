@@ -37,7 +37,7 @@ export function Hero() {
       </div>
       <Link
         href={`/projects/${project.slug}`}
-        className="absolute bottom-0 left-0 flex min-h-12 bg-white px-5 py-1.5 text-base leading-tight text-ink hover:text-banyan max-md:flex-col max-md:text-[0.9375rem] md:items-center md:gap-x-4 md:pr-6 md:pl-8 min-[1344px]:pl-[calc((100vw-1344px)/2+2rem)]"
+        className="absolute bottom-0 left-0 flex min-h-12 bg-white px-5 py-1.5 text-base leading-tight text-ink hover:text-banyan max-md:flex-col max-md:text-[0.9375rem] md:items-center md:gap-x-4 md:pr-6 md:pl-[max(2rem,calc((100%-1344px)/2+2rem))]"
       >
         <span>
           <span className="font-semibold underline decoration-1 underline-offset-4">{project.name}</span>, {project.locality.replace("Mahisbathan, ", "")}

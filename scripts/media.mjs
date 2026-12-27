@@ -9,7 +9,7 @@ const OUT = "public";
 const IMAGE = /\.(jpe?g|png|webp|avif)$/i;
 const MAX_PHOTO = 2400;
 const MAX_PLAN = 3200; // plans are zoomed, so they keep more detail
-const WIDTHS = { photo: [480, 800, 1200, 1800], plan: [480, 900, 1500] };
+const WIDTHS = { photo: [480, 800, 1200, 1600, 2000], plan: [480, 900, 1500] };
 
 // The home page picture: one file for wide screens and its own upright crop for phones (in source pixels).
 // The Spacia pool picture was the first choice, but it is 1440px wide and goes soft on a 1920px screen.

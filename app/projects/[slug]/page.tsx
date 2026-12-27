@@ -55,7 +55,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const facts = [{ label: "Homes", value: p.homesSummary }, { label: "Developer", value: p.developer }, { label: "Area", value: area.name }, ...p.facts];
   // Rather one that is not already in the picture wall
   const amenityPhotos = photos.slice(1).filter((x) => showsAmenity.test(x.caption));
-  const amenityPhoto = amenityPhotos.find((x) => photos.indexOf(x) > 5) ?? amenityPhotos[0] ?? null;
+  // Shown large, so it must be a large file. One from the end of the gallery first, because those are seen least.
+  const amenityPhoto = amenityPhotos.find((x) => photos.indexOf(x) > 5 && x.width >= 1000) ?? amenityPhotos.toSorted((a, b) => b.width - a.width)[0] ?? null;
 
   return (
     <>
@@ -104,7 +105,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <dl className="lg:col-span-5 lg:pt-2">
               {facts.map((f) => (
                 <div key={f.label} className="flex justify-between gap-6 border-t border-line py-3.5 last:border-b">
-                  <dt className="text-soft">{f.label}</dt>
+                  <dt className="flex-none text-soft">{f.label}</dt>
                   <dd className="num text-right leading-snug font-medium">{f.value}</dd>
                 </div>
               ))}
@@ -130,13 +131,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 {p.priceNote}. Ask for the complete cost sheet before you decide.
               </p>
             </div>
-            <table className="num w-full table-fixed text-left align-top leading-snug lg:col-span-8">
+            <table className="num w-full table-fixed self-start text-left align-top leading-snug lg:col-span-8">
               <thead>
                 <tr className="border-b border-banyan text-base text-soft">
-                  <th scope="col" className="w-[30%] py-3 pr-3 font-normal">
+                  <th scope="col" className="w-[28%] py-3 pr-3 font-normal sm:w-[30%]">
                     Home
                   </th>
-                  <th scope="col" className="w-[30%] py-3 pr-3 font-normal">
+                  <th scope="col" className="w-[39%] py-3 pr-3 font-normal sm:w-[30%]">
                     Carpet area
                   </th>
                   <th scope="col" className="py-3 font-normal">
@@ -272,7 +273,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
               </h2>
               <p className="lead mt-4 max-w-md text-soft">See it in person or on a video call. You can ask for the cost sheet and the brochure too.</p>
               <div className="mt-9 max-lg:hidden">
-                <ContactDetails place="project_visit" />
+                <ContactDetails place="project_visit" project={p.name} />
               </div>
               <a href={p.website} target="_blank" rel="noopener" className="link link-row mt-4 max-lg:hidden">
                 See the project&apos;s own website
