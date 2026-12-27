@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { mapUrl } from "@/lib/format";
 import { MapIcon } from "@/components/icons";
 
 /** Google's map loads only after a tap, so Google receives nothing from visitors who do not ask for it. */
@@ -21,7 +22,7 @@ export function MapBox({ query, name }: { query: string; name: string }) {
           </div>
         )}
       </div>
-      <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" className="link link-row mt-2">
+      <a href={mapUrl(query)} target="_blank" rel="noopener noreferrer" className="link link-row mt-2">
         Open in Google Maps
       </a>
     </div>

@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation";
 import { CallLink } from "@/components/CallLink";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { AskIcon, CalendarIcon, ChatIcon, PhoneIcon } from "@/components/icons";
+import { SaraAvatar } from "@/components/SaraAvatar";
+import { CalendarIcon, ChatIcon, PhoneIcon } from "@/components/icons";
 
 const item = "flex min-h-16 flex-col items-center justify-center gap-1 text-sm leading-none font-semibold";
 
@@ -23,7 +24,8 @@ export function BottomBar({ names }: { names: Record<string, string> }) {
         <ChatIcon /> WhatsApp
       </WhatsAppLink>
       <button type="button" data-open="ask" className={item}>
-        <AskIcon /> Ask
+        {/* As tall as the icons beside it, so all four labels stand on one line */}
+        <SaraAvatar size={28} className="-my-[3px]" /> Ask Sara
       </button>
       {/* A plain anchor, so it also works before scripts load. */}
       <a href={visit} className={item}>

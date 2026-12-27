@@ -38,7 +38,11 @@ Set all of these **before the build**, and build again after changing one. The p
 
 ## Hidden from Google until it is complete
 
-`lib/launch.ts` lists what must be in place: agent RERA numbers, email, office address and the enquiry settings. While anything on it is missing, every page carries `noindex`, both in the page and as an `X-Robots-Tag` header, and `npm run check:launch` fails. Fill in `content/company.ts` and the settings, then build again. Nothing else needs to be switched.
+`lib/launch.ts` lists what must be in place: agent RERA numbers, email, office address and the enquiry settings. Both agent RERA numbers and the address are in `content/company.ts`. While anything on it is missing, every page carries `noindex`, both in the page and as an `X-Robots-Tag` header, and `npm run check:launch` fails. Fill in `content/company.ts` and the settings, then build again. Nothing else needs to be switched.
+
+### Agent RERA dates
+
+Both agent registrations are in `content/company.ts` with their last day: West Bengal until 9 March 2030, Maharashtra until 17 December 2031. `npm run check:launch` warns from 60 days before each one. After a renewal, change the number and date there. Never add the certificates to this project: the repository is public.
 
 ### Send enquiries to a Google Sheet
 
@@ -52,11 +56,12 @@ The **Form** column shows where the enquiry came from: `home-visit`, `contact`, 
 
 The spam limit (8 enquiries per visitor in 10 minutes) is held in memory, so each server instance counts separately. If you get heavy spam, add a rate limit rule for `/api/lead` at your host or CDN too. The site reads the visitor address from `x-real-ip` or `x-forwarded-for`, which your host must set.
 
-## Sarkar Realty Assistant
+## Sara, the automated assistant
 
-- It opens only when someone presses a button, and its code loads only then.
+- She opens only when someone presses a button. Her code and her clips load only then.
+- `lib/assistant/sara.ts` decides what her face does: idle, and four expressions that each play once, at least 8 seconds apart. Her still picture is shown while a clip loads, when one fails, and with reduced motion or data saver.
 - `lib/assistant/understand.ts` reads a message: spelling mistakes, budgets such as "under 1 cr", and common Hindi and Bengali words in English letters. Add a new word to the lists at the top.
-- `lib/assistant/reply.ts` holds every sentence it can say. Facts come from `content/projects.ts`, so a changed price is right in the chat too. It refuses to promise discounts, returns, loan approval or availability, and gives no legal, tax or investment advice.
+- `lib/assistant/reply.ts` holds every sentence she can say. Facts come from `content/projects.ts`, so a changed price is right in the chat too. She refuses to promise discounts, returns, loan approval or availability, and gives no legal, tax or investment advice.
 - Answers such as area and budget are kept in the browser tab only. Conversations are not stored anywhere.
 
 **Optional AI.** With `ANTHROPIC_API_KEY` set, a message the rules cannot read goes to `/api/assistant`. Claude only says which subject, area, size or budget the message is about, from fixed lists. It never writes the answer. Limits: 200 characters a message, 6 messages a minute and 40 a day for each visitor, and the daily spend above. These are counted in memory on each server, so also set a monthly spend limit in the Claude Console. If the AI is slow, refuses or fails, the visitor sees buttons instead. The default model needs 30-day data retention to be on in your Claude Console organisation.
@@ -84,7 +89,8 @@ Set `published: false` to hide a project. If you add a project in a new part of 
 
 - Company details, RERA agent numbers, email, address and social links: `content/company.ts`. Values set to `null` are hidden on the site and listed by `check:launch`
 - Services: `content/services.ts`. Buyer's guide: `content/guide.ts`
-- Founder photo: save it as `assets-source/brand/founder.jpg`
+- Founder photo: `assets-source/brand/monotosh-sarkar.png`. The build only makes it smaller
+- Sara's avatars, still pictures and clips: `assets-source/brand/sara/`, with the same file names
 - Hero picture: `HERO` at the top of `scripts/media.mjs`. Use a file at least 1,920px wide
 - Luxury service art: add `service-luxury-400.webp` and `service-luxury-800.webp` to `assets-source/art/`
 

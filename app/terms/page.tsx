@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { company, disclaimers, reraSites } from "@/content/company";
 import { pageMeta } from "@/lib/seo";
+import { AgentRera } from "@/components/AgentRera";
 import { CallLink } from "@/components/CallLink";
 import { LegalPage } from "@/components/LegalPage";
+import { Office } from "@/components/Office";
 
 export const metadata = pageMeta({
   title: "Terms of use | Sarkar Realty",
@@ -13,7 +15,7 @@ export const metadata = pageMeta({
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of use" path="/terms" updated="27 December 2026">
+    <LegalPage title="Terms of use" path="/terms" updated="28 December 2026">
       <h2>Who we are</h2>
       <p>
         {company.name} is an independent real estate advisory. {disclaimers.channelPartner}
@@ -23,6 +25,10 @@ export default function Terms() {
         <br />
         Registered name: {company.registeredName}
       </p>
+      <Office className="mt-3" />
+      <h2>Our registration as an agent</h2>
+      <p>These are our own numbers. Each project has a separate RERA number, shown on its page.</p>
+      <AgentRera className="mt-4" />
       <h2>Project information</h2>
       <p>
         Prices, sizes, amenities and dates come from developers and public records and can change without notice. Prices on different projects
@@ -47,8 +53,8 @@ export default function Terms() {
       </p>
       <h2>Cost planner, assistant and guide</h2>
       <p>
-        The cost planner gives an estimate only. The Sarkar Realty Assistant is automated and answers from the project details on this
-        website. It and the buyer&apos;s guide give general information, not legal, tax or financial advice. {disclaimers.returns}
+        The cost planner gives an estimate only. Sara, the assistant on this website, is automated and answers from the project details
+        here. She and the buyer&apos;s guide give general information, not legal, tax or financial advice. {disclaimers.returns}
       </p>
       <h2>Names and trademarks</h2>
       <p>Project and developer names belong to their owners. We use them to describe the projects.</p>

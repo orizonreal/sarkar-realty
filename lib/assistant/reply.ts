@@ -1,21 +1,23 @@
 import { projects } from "@/content/projects";
 import { areas } from "@/content/areas";
-import { company, disclaimers, reraSites } from "@/content/company";
+import { agentStates, company, disclaimers, reraSites } from "@/content/company";
 import type { Project } from "@/content/types";
 import { BANDS } from "@/lib/budget";
 import { projectCards } from "@/lib/cards";
 import { calculateEmi } from "@/lib/emi";
-import { formatCarpet, formatPrice, formatRupees, fromPrice } from "@/lib/format";
+import { formatCarpet, formatDay, formatPrice, formatRupees, fromPrice, mapUrl, officeMapUrl } from "@/lib/format";
 import type { Meet } from "@/lib/lead-options";
 import { areaName, areaOptions, describeNeeds, homeChoices, recommend, type Needs } from "@/lib/needs";
 import { whatsappUrl } from "@/lib/whatsapp";
-import { isEmpty, readBareBudget, understand, type Guard, type Reading } from "./understand";
+import type { Mood } from "./sara";
+import { isEmpty, normalise, readBareBudget, understand, type Guard, type Reading } from "./understand";
 
 /**
- * The assistant's answers. Every sentence is written here or comes from content/projects.ts. It never makes up a
+ * Sara's answers. Every sentence is written here or comes from content/projects.ts. It never makes up a
  * price, a date or a promise, and it works without any AI service.
  */
-export type Button = { label: string; act: string } | { label: string; href: string };
+/** The first choices carry an icon and stand in two columns. */
+export type Button = { label: string; act: string; icon?: "home" | "price" | "loan" | "visit" } | { label: string; href: string };
 export interface Card {
   slug: string;
   why?: string;
@@ -23,7 +25,8 @@ export interface Card {
 export type Widget = { kind: "lead"; meet: Meet; project?: string; brochure?: boolean } | { kind: "emi"; amount?: number; rate?: number; years?: number };
 export interface Reply {
   text: string[];
-  rows?: { label: string; value: string; detail?: string }[];
+  /** Facts in a list. A row with `act` can be pressed to hear more about it. */
+  rows?: { label: string; value: string; detail?: string; act?: string }[];
   cards?: Card[];
   widget?: Widget;
   buttons: Button[];
@@ -43,6 +46,8 @@ export interface Turn {
   reply: Reply;
   /** The rules did not understand. Optional AI may try to read the message. */
   unsure?: boolean;
+  /** The expression that suits this answer. */
+  mood?: Exclude<Mood, "idle">;
 }
 
 const live = projects.filter((p) => p.published);
@@ -56,32 +61,30 @@ export const talkUrl = (chat: Chat) => {
   const wish = describeNeeds(chat.needs);
   return whatsappUrl(["Hello Monotosh.", wish && `I am looking for: ${wish}.`, p && `I am interested in ${p.name}.`, "Please help me."].filter(Boolean).join(" "));
 };
-const talk = (chat: Chat): Button => ({ label: "Talk to Monotosh", href: talkUrl(chat) });
+const talk = (chat: Chat): Button => ({ label: "Talk to Monotosh on WhatsApp", href: talkUrl(chat) });
 const b = (label: string, act: string): Button => ({ label, act });
 
 export const startButtons = (chat: Chat): Button[] => [
-  b("Find a home", "find"),
-  b("Prices", "prices"),
-  b("Locations", "locations"),
-  b("Compare homes", "compare"),
-  b("Loan and EMI", "emi"),
-  b("Book a visit", "visit"),
+  { label: "Find a home", act: "find", icon: "home" },
+  { label: "Prices", act: "prices", icon: "price" },
+  { label: "Loan and EMI", act: "emi", icon: "loan" },
+  { label: "Book a visit", act: "visit", icon: "visit" },
   talk(chat),
 ];
-const projectButtons = (p: Project, except = ""): Button[] =>
-  [b("Prices", `price:${p.slug}`), b("Sizes", `size:${p.slug}`), b("Possession", `possession:${p.slug}`), b("Location", `location:${p.slug}`), b("RERA", `rera:${p.slug}`), b("Book a visit", `visit:${p.slug}`)].filter(
-    (x) => !("act" in x) || !x.act.startsWith(`${except}:`) || !except,
-  );
+/** Three more things to ask about a project, in turn, and a visit. All six come round. */
+const projectButtons = (p: Project, now = ""): Button[] => {
+  const all: [string, string][] = [["Prices", "price"], ["Sizes", "size"], ["Possession", "possession"], ["Location", "location"], ["RERA", "rera"]];
+  const at = all.findIndex(([, subject]) => subject === now) + 1;
+  return [...Array.from({ length: 3 }, (_, i) => all[(at + i) % all.length]).map(([label, subject]) => b(label, `${subject}:${p.slug}`)), b("Book a visit", `visit:${p.slug}`)];
+};
 
 export function greeting(project?: string, needs: Needs = {}): Turn {
   const p = get(project);
   const chat: Chat = { needs, project: p?.slug, shown: [] };
-  const hello = "Hello, I'm Sarkar Realty's automated assistant.";
-  return p
-    ? { chat, reply: { text: [`${hello} You are looking at ${p.name}. What would you like help with?`], buttons: [...projectButtons(p), b("Something else", "menu")] } }
-    : describeNeeds(needs)
-      ? { chat, reply: { text: [`${hello} You told us earlier: ${describeNeeds(needs)}.`], buttons: [b("Show matching homes", "results"), b("Change my answers", "change"), ...startButtons(chat)] } }
-      : { chat, reply: { text: [`${hello} What would you like help with?`], buttons: startButtons(chat) } };
+  const hello = "Hello, I am Sara, Sarkar Realty's automated assistant.";
+  if (p) return { chat, reply: { text: [`${hello} You are looking at ${p.name}. What would you like to know?`], buttons: [...projectButtons(p), b("Something else", "menu"), talk(chat)] } };
+  if (describeNeeds(needs)) return { chat, reply: { text: [`${hello} You told us earlier: ${describeNeeds(needs)}.`], buttons: [b("Show matching homes", "results"), b("Change my answers", "change"), b("Something else", "menu"), talk(chat)] } };
+  return { chat, reply: { text: [`${hello} Shall we find you a home?`], buttons: startButtons(chat) } };
 }
 
 /* ---------- finding a home ---------- */
@@ -95,27 +98,31 @@ const nextQuestion = (n: Needs) => (["area", "homes", "budget"] as const).find((
 
 const ask = (chat: Chat, key: "area" | "homes" | "budget", before: string[] = []): Turn => {
   const q = questions[key]();
-  return { chat: { ...chat, asking: key }, reply: { text: [...before, ...q.text], buttons: q.buttons } };
+  return { chat: { ...chat, asking: key }, mood: "curious", reply: { text: [...before, ...q.text], buttons: q.buttons } };
 };
 
-function results(chat: Chat, before: string[] = []): Turn {
-  const { exact, picks, total } = recommend(projectCards, chat.needs);
+function results(chat: Chat, before: string[] = [], from = 0): Turn {
+  const { exact, picks, total } = recommend(projectCards, chat.needs, from);
   const slugs = picks.map((x) => x.project.slug);
   const wish = describeNeeds(chat.needs);
   const next: Chat = { ...chat, asking: undefined, shown: slugs };
-  const lead = exact
-    ? `${picks.length === 1 ? "This home fits" : `These ${picks.length} homes fit best`}${wish ? `: ${wish}` : ""}.${total > picks.length ? ` ${total} match in all.` : ""}`
-    : `No home here matches all of that${wish ? ` (${wish})` : ""}. These are the closest.`;
+  const lead = from
+    ? picks.length === 1 ? "Here is one more." : `Here are ${picks.length} more.`
+    : exact
+      ? `${picks.length === 1 ? "This home fits" : `These ${picks.length} homes fit best`}${wish ? `: ${wish}` : ""}.${total > picks.length ? ` ${total} match in all.` : ""}`
+      : `No home here matches all of that${wish ? `: ${wish}` : ""}. These are the closest.`;
   const missing = nextQuestion(chat.needs);
   return {
     chat: next,
+    mood: from ? undefined : exact ? "happy" : "caring",
     reply: {
       text: [...before, lead, ...(chat.needs.purpose === "invest" ? ["Returns are not guaranteed."] : [])],
-      cards: picks.map((x) => ({ slug: x.project.slug, why: [...x.misses, ...x.reasons].slice(0, x.exact ? 3 : 2).join(" ") })),
+      // One reason each: why it fits, or what is different
+      cards: picks.map((x) => ({ slug: x.project.slug, why: [...x.misses, ...x.reasons.slice(-1)][0] })),
       buttons: [
-        ...(missing ? [b({ area: "Choose an area", homes: "Choose a size", budget: "Set a budget" }[missing], `ask:${missing}`)] : []),
+        ...(total > from + picks.length ? [b("See more", `results:${from + picks.length}`)] : []),
         ...(slugs.length > 1 ? [b("Compare these", `compare:${slugs.join(",")}`)] : []),
-        b("Change my answers", "change"),
+        missing ? b({ area: "Choose an area", homes: "Choose a size", budget: "Set a budget" }[missing], `ask:${missing}`) : b("Change my answers", "change"),
         b("Book a visit", slugs.length === 1 ? `visit:${slugs[0]}` : "visit"),
         talk(next),
       ],
@@ -130,7 +137,7 @@ const proceed = (chat: Chat, before: string[] = []): Turn => {
 
 /* ---------- one project ---------- */
 
-const subjects: Record<string, string> = { price: "prices", size: "sizes", possession: "possession", location: "location", rera: "RERA", amenities: "amenities", plans: "floor plans", developer: "developer", about: "details", visit: "visit", brochure: "brochure" };
+const subjects: Record<string, string> = { price: "prices", size: "sizes", possession: "possession", location: "location", rera: "RERA", amenities: "amenities", plans: "floor plans", developer: "developer", about: "details", visit: "visit", brochure: "brochure", know: "details" };
 
 const choose = (chat: Chat, subject: string, text: string): Turn => ({
   chat: { ...chat, subject },
@@ -144,7 +151,7 @@ function aboutProject(chat: Chat, subject: string, p: Project): Turn {
   switch (subject) {
     case "price":
       return say(
-        [`${p.name}: starting prices.`, `${p.priceNote}. Please ask for the complete cost sheet before you decide.`],
+        [`These are the starting prices at ${p.name}: ${p.priceNote.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}. Please ask for the complete cost sheet.`],
         {
           rows: p.homes.map((h) => ({
             label: h.name,
@@ -152,18 +159,19 @@ function aboutProject(chat: Chat, subject: string, p: Project): Turn {
             detail: h.priceDetail,
           })),
         },
-        [{ label: "Add taxes and charges", href: `/projects/${p.slug}#cost` }, ...more],
+        [...more, { label: "Add taxes and charges", href: `/projects/${p.slug}#cost` }],
       );
     case "size":
-      return say([`${p.name}: carpet areas.`], { rows: p.homes.map((h) => ({ label: h.name, value: formatCarpet(h.carpet, h.about) })) });
+      return say([`These are the carpet areas at ${p.name}.`], { rows: p.homes.map((h) => ({ label: h.name, value: formatCarpet(h.carpet, h.about) })) });
     case "possession":
       return p.possession.length
-        ? say([`${p.name}: possession dates we have.`, `Please check the current date on the ${reraSites[p.state].name} website.`], { rows: p.possession.map((d) => ({ label: d.label, value: d.value })) })
-        : say([`I do not have a confirmed possession date for ${p.name}, so I will not guess. Monotosh can tell you the latest date, and the RERA website shows the registered one.`]);
+        ? say([`These are the possession dates we have for ${p.name}. Please check the current date on the ${reraSites[p.state].name} website.`], { rows: p.possession.map((d) => ({ label: d.label, value: d.value })) })
+        : say([`I do not have a confirmed possession date for ${p.name}, so I will not guess. Monotosh can tell you the latest date.`]);
     case "location":
-      return say([`${p.name} is at ${p.address}.`, "I do not have checked distances or travel times, so please look at the map."], {}, [{ label: "Open in Google Maps", href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapQuery)}` }, ...more]);
+      return say([`${p.name} is at ${p.address}. I do not have checked distances or travel times, so please look at the map.`], {}, [{ label: "Open in Google Maps", href: mapUrl(p.mapQuery) }, ...more]);
     case "rera":
-      return say([`${p.name}: project RERA registration.`], { rows: p.rera.map((r) => ({ label: r.phase ?? "Number", value: r.number })) }, [
+      return say([`This is the project registration of ${p.name}. Our own number as an agent is a different one.`], { rows: p.rera.map((r) => ({ label: r.phase ? `Project RERA, ${r.phase}` : "Project RERA", value: r.number })) }, [
+        b("Our agent RERA", `agent:${p.state}`),
         { label: `${reraSites[p.state].name} website`, href: reraSites[p.state].url },
         ...more,
       ]);
@@ -173,6 +181,8 @@ function aboutProject(chat: Chat, subject: string, p: Project): Turn {
       return say([`The floor plans of ${p.name} are on its page.`], {}, [{ label: "See floor plans", href: `/projects/${p.slug}#plans` }, ...more]);
     case "developer":
       return say([`${p.name} is by ${p.developer}. ${disclaimers.channelPartner.split(".")[0]}.`]);
+    case "know":
+      return say([`What would you like to know about ${p.name}?`]);
     default:
       return say([`${p.name}, ${p.locality}. ${p.homesSummary} by ${p.developer}.`], { cards: [{ slug: p.slug }] });
   }
@@ -206,7 +216,7 @@ function compare(chat: Chat, slugs: string[]): Turn {
         buttons: [
           b("The two in Madhyamgram", "compare:dtc-good-earth,srijan-spacia"),
           b("The two in South Kolkata", "compare:srijan-orizon,srijan-nirvana"),
-          ...live.map((p) => b(`${p.name} with...`, `compare:${p.slug}`)),
+          b("Another pair", "pick"),
         ],
       },
     };
@@ -214,9 +224,9 @@ function compare(chat: Chat, slugs: string[]): Turn {
   return {
     chat: { ...chat, shown: list.map((p) => p.slug) },
     reply: {
-      text: ["Starting prices, side by side. They do not all include the same things, so read the notes."],
-      rows: list.map((p) => ({ label: p.name, value: fromPrice(p.startingPrice, p.approximatePrice), detail: `${p.homesSummary}, ${p.locality}. ${p.priceNote}.` })),
-      buttons: [{ label: "Open the full comparison", href: `/compare?homes=${list.map((p) => p.slug).join(",")}` }, ...list.map((p) => b(`About ${p.name}`, `about:${p.slug}`)), talk(chat)],
+      text: ["Here are the starting prices. They do not all include the same things, so please read the notes."],
+      rows: list.map((p) => ({ label: p.name, value: fromPrice(p.startingPrice, p.approximatePrice), detail: `${p.homesSummary}, ${p.locality}. ${p.priceNote}.`, act: `about:${p.slug}` })),
+      buttons: [{ label: "Open the full comparison", href: `/compare?homes=${list.map((p) => p.slug).join(",")}` }, b("Book a visit", "visit"), talk(chat)],
     },
   };
 }
@@ -224,10 +234,10 @@ function compare(chat: Chat, slugs: string[]): Turn {
 /* ---------- limits ---------- */
 
 const limits: Record<Guard, string> = {
-  discount: "I cannot give or promise a discount. The developer sets the price. Monotosh can help with negotiation, so please ask directly.",
-  returns: "I cannot promise a profit, and neither can anyone else. Property appreciation and rental returns are not guaranteed, and I do not give investment advice.",
+  discount: "I cannot give or promise a discount. Monotosh can help with negotiation, so please ask directly.",
+  returns: "I cannot promise a profit. Property appreciation and rental returns are not guaranteed, and I do not give investment advice.",
   loan: "Only the bank can approve a loan, so I cannot say if yours will be. I can estimate the EMI once you have a rate.",
-  legal: "I cannot give legal or tax advice. Please ask a lawyer or a tax adviser. For the charges on a project, ask for its cost sheet.",
+  legal: "I cannot give legal or tax advice, so please ask a lawyer or a tax adviser. For the charges on a project, ask for its cost sheet.",
   availability: "I do not know which homes are still open today. Please ask Monotosh for the current position.",
   elsewhere: "I can only help with the new homes on this website. For anything else, please ask Monotosh.",
 };
@@ -238,7 +248,7 @@ function limited(chat: Chat, found: Guard[]): Turn {
   return { chat, reply: { text: found.map((g) => limits[g]), buttons: [talk(chat), ...next, ...(p ? [b(`Prices at ${p.name}`, `price:${p.slug}`)] : [b("Prices", "prices")]), b("Find a home", "find")] } };
 }
 
-const unsure = (chat: Chat): Turn => ({ chat, unsure: true, reply: { text: ["I am not sure I understood that. Pick one of these, or ask Monotosh."], buttons: startButtons(chat) } });
+const unsure = (chat: Chat): Turn => ({ chat, unsure: true, reply: { text: ["I am not sure I understood that. Pick one of these, or ask Monotosh."], buttons: [b("Find a home", "find"), b("Prices", "prices"), b("Locations", "locations"), b("Compare homes", "compare"), b("Loan and EMI", "emi"), b("Book a visit", "visit"), talk(chat)] } });
 
 function emi(chat: Chat, loan: Reading["loan"] = {}): Turn {
   const { amount, rate, years } = loan;
@@ -255,6 +265,33 @@ function emi(chat: Chat, loan: Reading["loan"] = {}): Turn {
   return { chat, reply: { text: ["Enter the loan, the interest rate your bank offers, and the years. I do not guess a rate."], widget: { kind: "emi", amount, rate, years }, buttons: more } };
 }
 
+/* ---------- about us ---------- */
+
+function agentRera(chat: Chat, only?: (typeof agentStates)[number]): Turn {
+  const states = agentStates.filter((s) => !only || s === only);
+  return {
+    chat,
+    reply: {
+      text: [`${states.length > 1 ? "These are our own RERA registrations" : "This is our own RERA registration"} as a real estate agent. Each project has a separate number.`],
+      rows: states.map((s) => {
+        const r = company.agentRera[s];
+        return { label: `Agent RERA, ${r.state}`, value: r.number, detail: `Registered to ${r.registeredTo}. Valid until ${formatDay(r.validUntil)}.` };
+      }),
+      buttons: [b("RERA of a project", "rera"), ...states.map((s) => ({ label: `${reraSites[s].name} website`, href: reraSites[s].url })), talk(chat)],
+    },
+  };
+}
+
+function office(chat: Chat, text = ""): Turn {
+  const t = normalise(text);
+  const first = /\b(pune|mumbai|delhi|bangalore|maharashtra)\b/.test(t) ? "We do not list an office there. " : "";
+  const hours = /\b(hours?|timings?|time|open|close|closed|sunday|khola|khula|kab|kokhon)\b/.test(t) ? " I do not have office hours to share, so please message Monotosh before you come." : "";
+  return {
+    chat,
+    reply: { text: [`${first}Our office is at ${company.address}.${hours}`], buttons: [{ label: "Open in Google Maps", href: officeMapUrl }, b("Book a visit", "visit"), talk(chat)] },
+  };
+}
+
 /* ---------- button presses ---------- */
 
 export function act(chat: Chat, action: string): Turn {
@@ -264,7 +301,13 @@ export function act(chat: Chat, action: string): Turn {
     case "menu":
       return { chat: { ...chat, asking: undefined }, reply: { text: ["What would you like to do?"], buttons: startButtons(chat) } };
     case "results":
-      return results(chat);
+      return results(chat, [], Number(a) || 0);
+    case "agent":
+      return agentRera(chat, a as (typeof agentStates)[number] | undefined);
+    case "office":
+      return office(chat);
+    case "pick":
+      return { chat, reply: { text: ["Which home would you like to start with?"], buttons: live.map((x) => b(x.name, `compare:${x.slug}`)) } };
     case "help": {
       // "Help me choose": carry on from what the buyer has already told us
       const wish = describeNeeds(chat.needs);
@@ -281,29 +324,31 @@ export function act(chat: Chat, action: string): Turn {
     case "set": {
       const band = BANDS.find((x) => x.id === c);
       const value = c === "any" ? "any" : a === "budget" ? band && { from: band.from, to: band.to, label: band.label } : c;
-      return proceed({ ...chat, asking: undefined, needs: { ...chat.needs, [a]: value } });
+      const next = proceed({ ...chat, asking: undefined, needs: { ...chat.needs, [a]: value } });
+      // "Not sure yet" about the budget
+      return a === "budget" && c === "any" && next.mood !== "happy" ? { ...next, mood: "thinking" } : next;
     }
     case "prices":
       return {
         chat: { ...chat, subject: "price" },
         reply: {
-          text: ["Starting prices, lowest first. Pick a project for the price of each size."],
-          rows: [...live].sort((x, y) => x.startingPrice - y.startingPrice).map((x) => ({ label: x.name, value: fromPrice(x.startingPrice, x.approximatePrice), detail: x.priceNote })),
-          buttons: live.map((x) => b(x.name, `price:${x.slug}`)),
+          text: ["Here are our starting prices, lowest first. Tap a project for the price of each size."],
+          rows: [...live].sort((x, y) => x.startingPrice - y.startingPrice).map((x) => ({ label: x.name, value: fromPrice(x.startingPrice, x.approximatePrice), detail: x.priceNote, act: `price:${x.slug}` })),
+          buttons: [b("Find a home", "find"), b("Locations", "locations"), b("Compare homes", "compare"), talk(chat)],
         },
       };
     case "locations":
       return {
         chat,
         reply: {
-          text: ["Our six current projects are in these areas."].map((t) => (live.length === 6 ? t : "Our current projects are in these areas.")),
-          rows: areas.map((x) => ({ label: x.name, value: live.filter((q) => q.area === x.id).map((q) => q.name).join(", "), detail: x.places })),
-          buttons: areas.map((x) => b(x.name, `area:${x.id}`)),
+          text: [`Our ${live.length === 6 ? "six " : ""}current projects are in these areas. Tap one to see its homes.`],
+          rows: areas.map((x) => ({ label: x.name, value: live.filter((q) => q.area === x.id).map((q) => q.name).join(", "), detail: x.places, act: `area:${x.id}` })),
+          buttons: [b("Find a home", "find"), b("Compare homes", "compare"), talk(chat)],
         },
       };
     case "area": {
       const inArea = live.filter((x) => x.area === a);
-      return { chat: { ...chat, shown: inArea.map((x) => x.slug) }, reply: { text: [`In ${areaName(a as (typeof areas)[number]["id"])}:`], cards: inArea.map((x) => ({ slug: x.slug })), buttons: [b("Other areas", "locations"), b("Find a home", "find"), talk(chat)] } };
+      return { chat: { ...chat, shown: inArea.map((x) => x.slug) }, reply: { text: [`${inArea.length === 1 ? "This is our home" : "These are our homes"} in ${areaName(a as (typeof areas)[number]["id"])}.`], cards: inArea.map((x) => ({ slug: x.slug })), buttons: [b("Other areas", "locations"), b("Find a home", "find"), talk(chat)] } };
     }
     case "compare":
       return compare(chat, a ? a.split(",") : chat.shown.length > 1 ? chat.shown : []);
@@ -318,8 +363,20 @@ export function act(chat: Chat, action: string): Turn {
     case "brochure":
       return p ? lead(chat, "call", p.slug, true) : choose(chat, "brochure", "Which project's brochure would you like?");
     default:
-      return p && subjects[name] ? aboutProject(chat, name, p) : unsure(chat);
+      return !subjects[name] ? unsure(chat) : p ? aboutProject(chat, name, p) : choose(chat, name, `Which project's ${subjects[name]} would you like?`);
   }
+}
+
+/** Always plain about not being a person. */
+function who(chat: Chat, text: string): Turn {
+  const t = normalise(text);
+  const connect = "I can connect you with Monotosh on WhatsApp.";
+  const answer = /\b(human|person|real|live|actual|employee|agent|woman|girl|man|insaan|insan|manush)\b/.test(t)
+    ? `No, I am an automated assistant. ${connect}`
+    : /\b(robot|bot|chatbot|ai|machine|computer|automated)\b/.test(t)
+      ? `Yes, I am an automated assistant, not a person. ${connect}`
+      : `I am Sara, Sarkar Realty's automated assistant. ${connect}`;
+  return { chat, reply: { text: [answer], buttons: [b("Find a home", "find"), b("Call me back", "callback"), talk(chat)] } };
 }
 
 /* ---------- typed messages ---------- */
@@ -344,7 +401,14 @@ export function answer(chat: Chat, r: Reading, text = ""): Turn {
     if (budget) return proceed({ ...chat, asking: undefined, needs: { ...chat.needs, budget } });
   }
   if (isEmpty(r) && chat.asking && /\b(any|anything|no|koi bhi|jekono|kuch bhi|not sure|pata nahi|jani na)\b/i.test(text)) return act(chat, `set:${chat.asking}:any`);
+  if (isEmpty(r) && /\b(not sure|unsure|confus\w*|don ?t know|do not know|help me|pata nahi|samajh nahi|jani na|bujhte parchi na)\b/.test(normalise(text))) return { ...act(chat, "help"), mood: "thinking" };
   if (isEmpty(r)) return unsure(chat);
+
+  // About Sarkar Realty itself, unless a project is named
+  if (r.intent === "agent" && (!named.length || /\b(agent|broker|sarkar|monotosh)\b/i.test(text)))
+    return agentRera(chat, /\b(pune|maharashtra|maharera)\b/i.test(text) ? "MH" : /\b(kolkata|calcutta|bengal|wb)\b/i.test(text) ? "WB" : undefined);
+  if (r.intent === "office" && !named.length) return office(chat, text);
+  if (r.intent === "who") return who(chat, text);
 
   if (named.length > 1) return compare(here, named.map((p) => p.slug));
 
@@ -359,13 +423,14 @@ export function answer(chat: Chat, r: Reading, text = ""): Turn {
     if (subject === "brochure") return lead(here, "call", project!.slug, true);
     if (subject === "compare") return compare(here, [project!.slug]);
     if (subject === "emi") return emi(here, r.loan);
+    if (subject === "agent") return aboutProject(here, "rera", project!);
     return aboutProject(here, subject && subjects[subject] ? subject : r.needs.homes ? "price" : "about", project!);
   }
 
   if (subject === "emi") return emi(here, r.loan);
   if (r.otherPlace && !r.needs.area) {
     const place = r.otherPlace.replace(/\b\w/g, (x) => x.toUpperCase());
-    return { chat, reply: { text: [`We do not have a project in ${place} on this website now. Our current areas are Madhyamgram, EM Bypass, Rajpur, Mahisbathan near Sector V, and Hadapsar in Pune.`], buttons: [b("See the areas", "locations"), b("Find a home", "find"), talk(chat)] } };
+    return { chat, mood: "caring", reply: { text: [`We do not have a project in ${place} on this website now. Our current areas are Madhyamgram, EM Bypass, Rajpur, Mahisbathan near Sector V, and Hadapsar in Pune.`], buttons: [b("See the areas", "locations"), b("Find a home", "find"), talk(chat)] } };
   }
 
   if (said.length) {
@@ -380,8 +445,8 @@ export function answer(chat: Chat, r: Reading, text = ""): Turn {
         chat: next,
         reply: {
           text: [`Starting prices in ${areaName(inArea[0].area)}.`],
-          rows: inArea.map((p) => ({ label: p.name, value: fromPrice(p.startingPrice, p.approximatePrice), detail: p.priceNote })),
-          buttons: [...inArea.map((p) => b(p.name, `price:${p.slug}`)), b("Set a budget", "ask:budget"), talk(next)],
+          rows: inArea.map((p) => ({ label: p.name, value: fromPrice(p.startingPrice, p.approximatePrice), detail: p.priceNote, act: `price:${p.slug}` })),
+          buttons: [b("Set a budget", "ask:budget"), b("Book a visit", "visit"), talk(next)],
         },
       };
     if (subject === "visit" || subject === "video") return lead(next, subject);
@@ -406,11 +471,9 @@ export function answer(chat: Chat, r: Reading, text = ""): Turn {
     case "talk":
       return { chat, reply: { text: [`Monotosh is on WhatsApp and on ${company.phoneDisplay}. Your needs are already written in the message, and you can change it before you send it.`], buttons: [talk(chat), b("Call me back", "callback")] } };
     case "hello":
-      return { chat, reply: { text: ["Hello. I am an automated assistant. How can I help?"], buttons: startButtons(chat) } };
+      return { chat, reply: { text: ["Hello, I am Sara, an automated assistant. How can I help?"], buttons: startButtons(chat) } };
     case "thanks":
       return { chat, reply: { text: ["You are welcome. Is there anything else?"], buttons: startButtons(chat) } };
-    case "who":
-      return { chat, reply: { text: ["I am an automated assistant, not a person. I answer from the project facts on this website. For anything else, talk to Monotosh."], buttons: [talk(chat), b("Find a home", "find"), b("Call me back", "callback")] } };
     case "saved":
       return { chat, reply: { text: ["Your saved homes are on the Compare page."], buttons: [{ label: "Open saved homes", href: "/compare" }, b("Find a home", "find")] } };
     case "find":

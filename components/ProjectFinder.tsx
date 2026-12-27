@@ -155,13 +155,13 @@ export function ProjectFinder({ projects, areas }: { projects: ProjectCard[]; ar
       ) : (
         <div className="border-t border-line py-10">
           <h2 className="h3">No project matches all of these</h2>
-          <p className="mt-3 max-w-xl">Try another budget or area, or ask us.</p>
+          <p className="mt-3 max-w-xl">Try another budget or area, or ask Sara, our automated assistant.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" className="btn btn-solid" onClick={() => set(EMPTY)}>
               Clear filters
             </button>
             <button type="button" className="btn btn-line" data-open="ask" data-topic="find">
-              Not sure? Ask us
+              Not sure? Ask Sara
             </button>
             <WhatsAppLink place="filters_empty">WhatsApp</WhatsAppLink>
           </div>

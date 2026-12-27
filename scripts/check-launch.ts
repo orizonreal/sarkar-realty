@@ -1,10 +1,10 @@
 // Lists everything still missing. Exits with an error, and the site stays hidden from Google, while anything on the
 // "must fix" list is open.
 import { existsSync, readFileSync } from "node:fs";
-import { company, namesToCheck, reraSites, statementsToConfirm } from "../content/company";
+import { agentStates, company, namesToCheck, statementsToConfirm } from "../content/company";
 import { projects } from "../content/projects";
 import { services } from "../content/services";
-import { launchGaps } from "../lib/launch";
+import { launchGaps, RERA_WARNING_DAYS, reraWarnings } from "../lib/launch";
 
 for (const file of [".env.local", ".env.production.local", ".env.production", ".env"]) if (existsSync(file)) process.loadEnvFile(file);
 
@@ -15,9 +15,8 @@ const media: Media = JSON.parse(readFileSync("content/media.generated.json", "ut
 const mustFix = launchGaps();
 const missing: string[] = [];
 
-if (!company.agentRera.MH && !projects.some((p) => p.published && p.state === "MH")) missing.push(`${reraSites.MH.name} agent registration number`);
 if (!company.social.length) missing.push("Social media links");
-if (!media.founder) missing.push("Founder photo (assets-source/brand/founder.jpg)");
+if (!media.founder) missing.push("Founder photo (assets-source/brand/monotosh-sarkar.png)");
 for (const s of services) if (!media.art[s.art]) missing.push(`Art file ${s.art} (another picture or a text layout is used instead)`);
 for (const p of projects) {
   const m = media.projects[p.slug] ?? { photos: [], plans: [] };
@@ -34,6 +33,11 @@ if (!process.env.NEXT_PUBLIC_META_PIXEL_ID) missing.push("NEXT_PUBLIC_META_PIXEL
 if (!process.env.ANTHROPIC_API_KEY) missing.push("ANTHROPIC_API_KEY (optional). The assistant works without it");
 
 const print = (title: string, items: string[]) => console.log(`\n${title}\n${items.map((i) => `  - ${i}`).join("\n") || "  none"}`);
+const warnings = reraWarnings();
+print(`Agent RERA: warnings start ${RERA_WARNING_DAYS} days before the last day`, [
+  ...agentStates.map((k) => `${company.agentRera[k].state}: ${company.agentRera[k].number}, valid until ${company.agentRera[k].validUntil}`),
+  ...warnings.map((w) => `WARNING: ${w}`),
+]);
 print(`Must fix before launch (${mustFix.length})`, mustFix);
 print(`Missing or to confirm (${missing.length})`, missing);
 print(`Client to confirm: statements that are on the site now (${statementsToConfirm.length})`, statementsToConfirm);

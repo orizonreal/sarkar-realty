@@ -13,17 +13,29 @@ test("loads only when asked for, says it is automated, and closes", async ({ pag
   const before = scripts.length;
   const chat = await openAssistant(page);
   expect(scripts.length, "its code came only now").toBeGreaterThan(before);
-  await expect(chat.getByText("Automated assistant", { exact: true })).toBeVisible();
-  await expect(chat.getByText("Hello, I'm Sarkar Realty's automated assistant. What would you like help with?", { exact: true })).toBeVisible();
-  for (const name of ["Find a home", "Prices", "Locations", "Compare homes", "Loan and EMI", "Book a visit"]) await expect(chat.getByRole("button", { name, exact: true })).toBeVisible();
-  await expect(chat.getByRole("link", { name: "Talk to Monotosh" })).toHaveAttribute("href", /wa\.me\/918444911007/);
+  await expect(chat.getByRole("heading", { name: "Sara", exact: true })).toBeVisible();
+  await expect(chat.getByText("Sarkar Realty automated assistant", { exact: true })).toBeVisible();
+  await expect(chat.getByText("Hello, I am Sara, Sarkar Realty's automated assistant. Shall we find you a home?", { exact: true })).toBeVisible();
+  // Four choices in two columns, and nothing that is of no use yet
+  const boxes = [];
+  for (const name of ["Find a home", "Prices", "Loan and EMI", "Book a visit"]) boxes.push((await chat.getByRole("button", { name, exact: true }).boundingBox())!);
+  expect(boxes[0].y).toBe(boxes[1].y);
+  expect(boxes[2].y).toBe(boxes[3].y);
+  expect(boxes[0].x).toBe(boxes[2].x);
+  expect(await chat.locator("[data-buttons] button").count()).toBe(4);
+  for (const name of ["Back", "Start again"]) await expect(chat.getByRole("button", { name })).toHaveCount(0);
+  await expect(chat.getByRole("link", { name: "Talk to Monotosh on WhatsApp" })).toHaveAttribute("href", /wa\.me\/918444911007/);
 
   const box = (await chat.boundingBox())!;
   const view = page.viewportSize()!;
   if (isPhone(page)) expect(box).toMatchObject({ x: 0, y: 0, width: view.width, height: view.height });
   else {
-    expect(box.width).toBe(400);
-    expect(Math.round(box.x + box.width)).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+    // A floating window that never touches the edges
+    expect(box.width).toBe(420);
+    expect(box.height).toBeLessThanOrEqual(680);
+    expect(box.y).toBeGreaterThanOrEqual(24);
+    expect(Math.round(box.x + box.width)).toBe((await page.evaluate(() => document.documentElement.clientWidth)) - 24);
+    expect(Math.round(box.y + box.height)).toBe(view.height - 24);
     // The page behind stays usable
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe("hidden");
   }
@@ -150,7 +162,7 @@ test("the chat is accessible and fits", async ({ page }, info) => {
   const chat = await openAssistant(page);
   await say(page, "3bhk under 1 cr");
   await say(page, "good earth price");
-  expect(await chat.evaluate((el) => [el, ...el.querySelectorAll("*")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== "visible" && x.clientWidth > 1 && !x.matches("select, input")).map((x) => x.className))).toEqual([]);
+  expect(await chat.evaluate((el) => [el, ...el.querySelectorAll("*")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== "visible" && x.clientWidth > 1 && !x.matches("select, input, .swipe")).map((x) => x.className))).toEqual([]);
   if (["chromium-390", "chromium-1440"].includes(info.project.name)) {
     const axe = await new AxeBuilder({ page }).include("[data-assistant]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`)).toEqual([]);
@@ -166,7 +178,10 @@ test("the text box stays above an open keyboard", async ({ page }) => {
     Object.defineProperty(window.visualViewport!, "height", { configurable: true, get: () => 420 });
     window.visualViewport!.dispatchEvent(new Event("resize"));
   });
-  const input = (await chat.getByLabel("Type your question").boundingBox())!;
-  expect(input.y + input.height).toBeLessThanOrEqual(420);
+  const bottom = async () => {
+    const input = (await chat.getByLabel("Type your question").boundingBox())!;
+    return input.y + input.height;
+  };
+  await expect.poll(bottom).toBeLessThanOrEqual(420);
   expect((await chat.getByRole("button", { name: "Close" }).boundingBox())!.y).toBeGreaterThanOrEqual(0);
 });

@@ -211,7 +211,7 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 bg-mist px-5 py-4">
                   <p className="font-medium">Not sure?</p>
                   <button type="button" className="btn btn-solid" onClick={() => openOverlay({ what: "ask", topic: "find" })}>
-                    Ask us
+                    Ask Sara
                   </button>
                   <WhatsAppLink place="finder_no_match" message={messages.needs(wish)} className="link link-row">
                     WhatsApp Monotosh

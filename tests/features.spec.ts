@@ -29,7 +29,7 @@ test.describe("budget line", () => {
     await page.keyboard.press("Home");
     await expect(page.getByTestId("budget-value")).toHaveText("Up to ₹40 lakh");
     await expect(page.getByText("No project starts at or below ₹40 lakh.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Not sure? Ask us" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Not sure? Ask Sara" })).toBeVisible();
     await expect(page.locator("#homes").getByRole("link", { name: "WhatsApp Monotosh" })).toHaveAttribute("href", /wa\.me\/918444911007\?text=.*%E2%82%B940%20lakh/);
     for (let i = 0; i < 5; i++) await page.keyboard.press("PageUp");
     await expect(slider).toHaveAttribute("aria-valuetext", "Up to ₹1 crore, 4 projects");
@@ -134,7 +134,7 @@ test("filters live in the URL and can be shared", async ({ page }) => {
   await expect(cards).toHaveCount(2);
   await page.goto("/projects?homes=bungalow&budget=0-60");
   await expect(page.getByRole("heading", { name: "No project matches all of these" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Not sure? Ask us" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Not sure? Ask Sara" })).toBeVisible();
   await page.locator("main").getByRole("button", { name: "Clear filters" }).last().click();
   await expect(cards).toHaveCount(6);
 });
@@ -267,12 +267,12 @@ test("the home finder says so when nothing matches, and offers help", async ({ p
   for (const name of ["To live in", "Near Sector V", "2 BHK", "Up to ₹60 lakh", "Just looking for now"]) await finder.getByRole("button", { name }).click();
   await expect(finder.getByRole("heading", { name: "No home here matches all of that" })).toBeVisible();
   await expect(finder.locator("[data-result]")).toHaveCount(2);
-  await expect(finder.getByText(/not in Near Sector V|above your budget|not 2 BHK/).first()).toBeVisible();
+  await expect(finder.getByText(/not near Sector V|above your budget|not 2 BHK/).first()).toBeVisible();
   if (/chromium-(390|1440)/.test(test.info().project.name)) {
     const axe = await new AxeBuilder({ page }).include("[data-finder]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`)).toEqual([]);
   }
-  await finder.getByRole("button", { name: "Ask us" }).click();
+  await finder.getByRole("button", { name: "Ask Sara" }).click();
   await expect(page.locator("[data-assistant]")).toBeVisible();
   await expect(page.locator("[data-assistant]").getByText(/You asked for: 2 BHK, Near Sector V/)).toBeVisible();
 });

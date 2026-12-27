@@ -2,6 +2,7 @@ import Link from "next/link";
 import { areasKnown, company, disclaimers, experience, timeline } from "@/content/company";
 import { founderPhoto } from "@/lib/projects";
 import { JsonLd, pageMeta, personLd } from "@/lib/seo";
+import { AgentRera } from "@/components/AgentRera";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CallLink } from "@/components/CallLink";
 import { FounderPhoto } from "@/components/FounderPhoto";
@@ -46,20 +47,20 @@ export default function About() {
       </div>
 
       <section className="section bg-mist" aria-labelledby="founder">
-        <div className="wrap grid gap-8 md:grid-cols-12 md:gap-12">
+        <div className="wrap grid gap-x-12 gap-y-8 md:grid-cols-12 md:items-center lg:gap-x-16">
           {founderPhoto && (
             <div className="md:col-span-5">
-              <FounderPhoto photo={founderPhoto} sizes="(min-width: 768px) 42vw, 100vw" />
+              <FounderPhoto photo={founderPhoto} sizes="(min-width: 1024px) 480px, (min-width: 768px) 38vw, 270px" className="w-[288px] max-w-full md:w-full md:max-w-[504px]" />
             </div>
           )}
-          <div className={founderPhoto ? "md:col-span-7" : "md:col-span-5"}>
+          <div className={`grid content-start gap-4 ${founderPhoto ? "md:col-span-7" : "md:col-span-12"}`}>
             <h2 id="founder" className="h1 text-banyan">
               {company.founder}
             </h2>
-            <p className="mt-5 text-xl font-medium">{company.founderRole}</p>
-            <p>{company.since}</p>
-          </div>
-          <div className={`grid content-start gap-4 ${founderPhoto ? "md:col-span-7 md:col-start-6" : "md:col-span-7"}`}>
+            <p className="mb-2 text-xl">
+              <span className="block font-medium">{company.founderRole}</span>
+              {company.since}
+            </p>
             <p>
               Monotosh started in real estate in 2012. He has worked with 3B, Square Yards and 360, set up his own venture, VLJ, in 2018 and
               handled Pune market operations at PropMart Realty before founding Sarkar Realty.
@@ -76,6 +77,14 @@ export default function About() {
               <WhatsAppLink place="about">WhatsApp</WhatsAppLink>
             </div>
           </div>
+        </div>
+
+        <div className="wrap mt-16 grid gap-x-16 gap-y-6 md:grid-cols-12 lg:mt-24">
+          <div className="md:col-span-5">
+            <h2 className="h2">Our agent registration</h2>
+            <p className="mt-4 max-w-sm text-soft">Our own RERA numbers as a real estate agent. Each project has a separate number on its page.</p>
+          </div>
+          <AgentRera className="md:col-span-7" />
         </div>
 
         <div className="wrap mt-16 lg:mt-24">

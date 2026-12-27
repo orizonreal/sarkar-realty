@@ -84,7 +84,7 @@ function judge(p: ProjectCard, n: Needs): Pick & { gap: number } {
   if (n.area && n.area !== "any") {
     if (p.area === n.area) reasons.push(`It is in the area you chose: ${p.locality}.`);
     else {
-      misses.push(`It is in ${p.locality}, not in ${areaName(n.area)}.`);
+      misses.push(`It is in ${p.locality}, not ${areaName(n.area).replace(/^(?!Near )/, "in ").replace(/^Near /, "near ")}.`);
       gap += 2.2;
     }
   }
@@ -115,8 +115,8 @@ function judge(p: ProjectCard, n: Needs): Pick & { gap: number } {
   return { project: p, exact: misses.length === 0, reasons, misses, gap };
 }
 
-/** The best one to three homes. Exact matches only, or the closest ones when nothing matches. */
-export function recommend(projects: ProjectCard[], n: Needs): { exact: boolean; picks: Pick[]; total: number } {
+/** The best one to three homes. Exact matches only, or the closest ones when nothing matches. `from` gives the next ones. */
+export function recommend(projects: ProjectCard[], n: Needs, from = 0): { exact: boolean; picks: Pick[]; total: number } {
   const all = projects.map((p) => judge(p, n));
   const cost = (x: Pick) => priceFor(x.project, n.homes).amount ?? x.project.price;
   const exact = all.filter((x) => x.exact);
@@ -124,7 +124,7 @@ export function recommend(projects: ProjectCard[], n: Needs): { exact: boolean; 
     // Closest to the budget first. Without a budget, lowest price first.
     const down = n.budget && n.budget !== "any" && !isTop(n.budget.to);
     exact.sort((a, b) => (down ? cost(b) - cost(a) : cost(a) - cost(b)));
-    return { exact: true, picks: exact.slice(0, 3), total: exact.length };
+    return { exact: true, picks: exact.slice(from, from + 3), total: exact.length };
   }
   const near = all.sort((a, b) => a.gap - b.gap);
   return { exact: false, picks: near.slice(0, 2), total: 0 };

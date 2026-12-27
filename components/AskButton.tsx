@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AskIcon } from "@/components/icons";
+import { SaraAvatar } from "@/components/SaraAvatar";
 
 // Not "label": its words and its field are found by themselves, and the rest of its row is empty
 const CONTROLS = "a, button, input, select, textarea, summary, [role=button]";
@@ -37,8 +37,8 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
 }
 
 /**
- * "Ask us" on large screens. A small icon while the page scrolls, the full label when it stops. It never lies on
- * text, prices or buttons: the label only opens over free space, and where even the icon has no room in the corner,
+ * "Ask Sara" on large screens. Only her round picture while the page scrolls, the full label when it stops. It never lies on
+ * text, prices or buttons: the label only opens over free space, and where even the picture has no room in the corner,
  * it stops higher up, at the first free place.
  */
 export function AskButton({ away }: { away: boolean }) {
@@ -137,8 +137,8 @@ export function AskButton({ away }: { away: boolean }) {
   }, [away]);
 
   return (
-    <button ref={button} type="button" data-open="ask" data-size={size} data-hidden={hidden || undefined} data-away={away || undefined} className="ask-button btn btn-line max-md:hidden">
-      <AskIcon className="flex-none" /> <span>Ask us</span>
+    <button ref={button} type="button" data-open="ask" data-size={size} data-hidden={hidden || undefined} data-away={away || undefined} className="ask-button max-md:hidden">
+      <SaraAvatar size={56} /> <span>Ask Sara</span>
     </button>
   );
 }

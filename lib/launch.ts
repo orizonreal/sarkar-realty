@@ -1,5 +1,5 @@
 // Relative paths here: next.config.ts loads this file, and it does not know the "@/" shortcut.
-import { company, reraSites } from "../content/company";
+import { agentStates, company, reraSites } from "../content/company";
 import { projects } from "../content/projects";
 
 export const WEBHOOK = /^https:\/\/script\.google\.com\/.+\/exec$/;
@@ -10,8 +10,8 @@ export const WEBHOOK = /^https:\/\/script\.google\.com\/.+\/exec$/;
  */
 export function launchGaps(env: Record<string, string | undefined> = process.env): string[] {
   const gaps: string[] = [];
-  for (const state of ["WB", "MH"] as const) {
-    if (company.agentRera[state]) continue;
+  for (const state of agentStates) {
+    if (company.agentRera[state].number) continue;
     const live = projects.filter((p) => p.published && p.state === state);
     if (live.length) gaps.push(`${reraSites[state].name} agent registration number. Published without it: ${live.map((p) => p.name).join(", ")}`);
   }
@@ -22,4 +22,19 @@ export function launchGaps(env: Record<string, string | undefined> = process.env
   else if (!WEBHOOK.test(webhook)) gaps.push("LEAD_WEBHOOK_URL must be the Google web app address: https://script.google.com/ ... /exec");
   if ((env.LEAD_WEBHOOK_SECRET ?? "").length < 20) gaps.push("LEAD_WEBHOOK_SECRET is not set, or is shorter than 20 characters");
   return gaps;
+}
+
+const DAY = 86_400_000;
+/** Days of warning before one of our agent registrations runs out. */
+export const RERA_WARNING_DAYS = 60;
+
+/** Agent registrations that have run out, or will within 60 days. The number is valid up to and including its last day. */
+export function reraWarnings(now = new Date()): string[] {
+  const today = Date.parse(now.toISOString().slice(0, 10));
+  return agentStates.flatMap((key) => {
+    const { state, number, validUntil } = company.agentRera[key];
+    const left = Math.round((Date.parse(validUntil) - today) / DAY);
+    if (left > RERA_WARNING_DAYS) return [];
+    return [left < 0 ? `${state} agent RERA ${number} EXPIRED on ${validUntil}. Renew it and update content/company.ts` : `${state} agent RERA ${number} expires on ${validUntil}, in ${left} ${left === 1 ? "day" : "days"}. Renew it and update content/company.ts`];
+  });
 }

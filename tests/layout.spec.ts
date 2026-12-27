@@ -189,8 +189,14 @@ test("the phone home page stays short", async ({ page }, info) => {
   test.skip(!info.project.name.endsWith("390"));
   await page.goto("/");
   await page.waitForLoadState("load");
-  // It was 15,271px. The client asked for at least 30% less.
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(10_689);
+  // It was 15,271px. The client asked for at least 30% less, and later for a founder photo first and for the office
+  // address and both agent numbers in the footer. Exactly those parts are not counted.
+  const { total, added } = await page.evaluate(() => {
+    const parts = [...document.querySelectorAll<HTMLElement>("[data-founder], footer [data-office], footer [data-agent]")];
+    return { total: document.documentElement.scrollHeight, added: parts.reduce((sum, el) => sum + el.offsetHeight, 0) };
+  });
+  expect(added).toBeLessThan(520);
+  expect(total - added).toBeLessThanOrEqual(10_689);
 });
 
 for (const [width, height] of [[767, 1180], [1023, 1366], [1920, 1080], [2560, 1440], [3840, 2160]]) {
@@ -214,13 +220,13 @@ for (const [width, height] of [[767, 1180], [1023, 1366], [1920, 1080], [2560, 1
   });
 }
 
-test("Ask us is an icon while scrolling, then a full label that covers nothing", async ({ page }) => {
+test("Ask Sara is her round picture while scrolling, then a full label that covers nothing", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 768);
   test.slow();
   await page.goto("/");
   await page.waitForFunction(() => (window as unknown as { srReady?: boolean }).srReady);
   const button = page.locator(".ask-button");
-  await expect(button).toHaveAccessibleName("Ask us");
+  await expect(button).toHaveAccessibleName("Ask Sara");
   /** Words and controls of the page that lie under the button. */
   const covered = () =>
     button.evaluate((b) => {
