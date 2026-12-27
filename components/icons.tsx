@@ -7,7 +7,7 @@ const Icon = (props: SVGProps<SVGSVGElement>) => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.9"
+    strokeWidth="1.6"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -63,5 +63,52 @@ export const FilterIcon = (p: P) => (
     <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
     <circle cx="15" cy="7" r="2" />
     <circle cx="9" cy="17" r="2" />
+  </Icon>
+);
+export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Icon {...p} fill={filled ? "currentColor" : "none"}>
+    <path d="M12 20.2 4.700 13a4.700 4.700 0 0 1 0-6.700 4.600 4.600 0 0 1 6.600 0l.7.8.7-.8a4.600 4.600 0 0 1 6.600 0 4.700 4.700 0 0 1 0 6.700Z" />
+  </Icon>
+);
+export const AskIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 4.500h16v12H11l-4.500 3.700v-3.700H4Z" />
+    <path d="M9.700 8.900a2.300 2.300 0 1 1 3.400 2c-.8.4-1.100.8-1.100 1.500M12 14.300v.1" />
+  </Icon>
+);
+export const CompareIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 4.500h6.500v15H4zM13.500 4.500H20v15h-6.500zM4 9.500h6.500M13.500 9.500H20" />
+  </Icon>
+);
+export const VideoIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3.500 6.500h11.500v11H3.500zM15 10.700l5.500-3v8.600l-5.500-3" />
+  </Icon>
+);
+export const CheckIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="m5 12.500 4.500 4.500L19 7.500" />
+  </Icon>
+);
+export const RestartIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M5 12a7 7 0 1 0 2.200-5.100L4.500 9.500M4.500 4.800v4.700h4.700" />
+  </Icon>
+);
+export const SendIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
+export const ShareIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 15V4M8 7.500 12 3.500l4 4M5 12.500V20h14v-7.500" />
+  </Icon>
+);
+export const MapIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z" />
+    <circle cx="12" cy="9.500" r="2.400" />
   </Icon>
 );

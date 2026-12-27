@@ -13,7 +13,7 @@ export const metadata = pageMeta({
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of use" path="/terms" updated="24 December 2026">
+    <LegalPage title="Terms of use" path="/terms" updated="27 December 2026">
       <h2>Who we are</h2>
       <p>
         {company.name} is an independent real estate advisory. {disclaimers.channelPartner}
@@ -45,10 +45,10 @@ export default function Terms() {
         Pictures marked &ldquo;Artist&apos;s impression&rdquo; are not photographs. The finished building may look different. The 3D
         illustrations on this site are decoration and do not show any real project.
       </p>
-      <h2>Calculator and guide</h2>
+      <h2>Cost planner, assistant and guide</h2>
       <p>
-        The EMI calculator gives an estimate only. The buyer&apos;s guide is general information, not legal, tax or financial advice.{" "}
-        {disclaimers.returns}
+        The cost planner gives an estimate only. The Sarkar Realty Assistant is automated and answers from the project details on this
+        website. It and the buyer&apos;s guide give general information, not legal, tax or financial advice. {disclaimers.returns}
       </p>
       <h2>Names and trademarks</h2>
       <p>Project and developer names belong to their owners. We use them to describe the projects.</p>

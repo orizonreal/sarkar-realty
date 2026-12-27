@@ -20,6 +20,9 @@
 # production
 /build
 
+# picture sizes, made by scripts/media.mjs before every build
+/public/media/
+
 # misc
 .DS_Store
 *.pem

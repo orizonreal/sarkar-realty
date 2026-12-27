@@ -62,6 +62,26 @@
     ]
   },
   "founder": null,
+  "hero": {
+    "slug": "crown-at-aquaview",
+    "wide": {
+      "name": "hero-wide",
+      "widths": [
+        1024,
+        1440,
+        1836
+      ]
+    },
+    "phone": {
+      "name": "hero-phone",
+      "widths": [
+        480,
+        686
+      ],
+      "width": 686,
+      "height": 1223
+    }
+  },
   "projects": {
     "crown-at-aquaview": {
       "photos": [
@@ -69,66 +89,128 @@
           "src": "/projects-media/crown-at-aquaview/01-towers-at-twilight.webp",
           "width": 1836,
           "height": 1223,
+          "name": "crown-at-aquaview-01-towers-at-twilight",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Towers at twilight",
           "alt": "Curved towers with lit rooftops against an evening sky",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASoUAA0APu1iqU2ppaQiMAgBMB2JYgCdMoGv/gKK4fYY+sQBSxoAAP6eyw1IKG+1oYF8lQ4KljOgvBXwEn3LfNFJNrTesXK6VVX4kifv8dnaBxrYmiJXH72ADQDBtenKquAweCV9MYAAAA=="
         },
         {
           "src": "/projects-media/crown-at-aquaview/02-infinity-pool.webp",
           "width": 1836,
           "height": 1223,
+          "name": "crown-at-aquaview-02-infinity-pool",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Infinity pool",
           "alt": "Infinity pool lit at dusk, with greenery and a pavilion behind it",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoUAA0APu1iqU2ppaQiMAgBMB2JZACdMoLT9A4vGq7ntmegAADgHNIAB55zJVrUoZ/av1ZloAQXZdNzmFKKhsRwPcykZejvRd2xLzpzdL8qq4t6j9NvBz2DSHxzOmAntVsfm1N+HSkQRpSILZKqU4AA"
         },
         {
           "src": "/projects-media/crown-at-aquaview/03-living-and-dining-room.webp",
           "width": 1836,
           "height": 1223,
+          "name": "crown-at-aquaview-03-living-and-dining-room",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Living and dining room",
           "alt": "Living and dining room in pale tones with a full-height window",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZQCo9BsgusW3jaBMmQAA/qNXof8Ccvn/xe1Ywn9mZMqQc3or5sVuDXChH/8DsneMq6sQ0M340+1D6+2ef5pN5Z1agEWdNd6C7sHI5nAAAA=="
         },
         {
           "src": "/projects-media/crown-at-aquaview/04-crown-across-the-water.webp",
           "width": 1836,
           "height": 1223,
+          "name": "crown-at-aquaview-04-crown-across-the-water",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Crown across the water",
           "alt": "The towers at dawn, seen across open water",
           "impression": true,
-          "showcase": true
+          "preview": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoUAA0APu1iqk4ppaQiMAgBMB2JYwCw7B48mppYtrnAAMszU1xrmqW4kx6nvPE/dE5fKeAYdQRtX3ePM/aaWEi8IdUV4+5HYmPIxunS2Sdm92maLAAAAA=="
         },
         {
           "src": "/projects-media/crown-at-aquaview/05-treetop-walk.webp",
           "width": 1836,
           "height": 1223,
+          "name": "crown-at-aquaview-05-treetop-walk",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Treetop walk",
           "alt": "Raised walkway winding between flowering trees, seen from above",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JQBYdhAsITRExGTibrQAA+5p0gUmOLXTHJVNG5zvUJW3giM3VU0WxgxWYJCXC6wWm1P9d2cCF+b41Sg2Kn/vyr6R7FExTZ/wAAA=="
         },
         {
           "src": "/projects-media/crown-at-aquaview/06-entrance-court.webp",
           "width": 1299,
           "height": 762,
+          "name": "crown-at-aquaview-06-entrance-court",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Entrance court",
           "alt": "Entrance court with a sculpture and fountain, and a car passing at dusk",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAwCdASoUAAwAPu1kqU2ppaOiMAgBMB2JQBOgAvUBB3fn1C/9w9wAAP7jQGMZ2PZqTFA0efW30/N2suxsYZi4D2mjAPUsvi+8+8hxjcbUzK4x5m8YiWZvMVwnGZelCaiEgAAA"
         },
         {
           "src": "/projects-media/crown-at-aquaview/07-path-to-the-sky-club.webp",
           "width": 1829,
           "height": 1129,
+          "name": "crown-at-aquaview-07-path-to-the-sky-club",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Path to the Sky Club",
           "alt": "Garden path with palms leading to a glass-walled club",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoUAAwAPu1iqU2ppaQiMAgBMB2JYwAATvDvInPo1ZoHsUGAAN5lCvXWMK8q3YCWPTsP0HMnfyrxUngeWR9XkxWCjNNL6G9/ZIeGc/1IYF3Xt23xorHxF80NOKtWu8wcBYAId/90oBympaAA"
         },
         {
           "src": "/projects-media/crown-at-aquaview/08-social-lawn.webp",
           "width": 1829,
           "height": 846,
+          "name": "crown-at-aquaview-08-social-lawn",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Social lawn",
           "alt": "Lawn at sunset with pink trees and a sculpture",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACwAwCdASoUAAkAPu1iqU2ppaOiMAgBMB2JZACw7B6xU+8T7uGqAAD+PGbr1TqUlxM0Gn/jkHa3ANcHs0qbVynut0O7T0Zo1GOhcCetc6NdjygKA1lmnaXS3cZu6FzVBA09fl1zwAA="
         }
       ],
       "plans": [
@@ -136,6 +218,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-unit-a.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-unit-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit A, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T2 unit A, 3 BHK + 2T",
           "group": "Tower T2"
@@ -144,6 +232,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-unit-b.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-unit-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit B, 3 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T2 unit B, 3 BHK + 3T",
           "group": "Tower T2"
@@ -152,6 +246,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-unit-c.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-unit-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit C, 3 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T2 unit C, 3 BHK + 3T",
           "group": "Tower T2"
@@ -160,6 +260,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-unit-d.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-unit-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit D, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T2 unit D, 3 BHK + 2T",
           "group": "Tower T2"
@@ -168,6 +274,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-x1-5th-floor.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-x1-5th-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "5th floor",
           "alt": "Floor layout of tower T2, 5th floor",
           "group": "Tower T2"
@@ -176,6 +288,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-x2-floor-6.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-x2-floor-6",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27",
           "alt": "Floor layout of tower T2, floors 6, 9, 12, 15, 18, 21, 24, 27",
           "group": "Tower T2"
@@ -184,6 +302,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-x3-floor-7.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-x3-floor-7",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
           "alt": "Floor layout of tower T2, floors 7, 10, 13, 16, 19, 22, 25, 28",
           "group": "Tower T2"
@@ -192,6 +316,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t2-x4-floor-8.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t2-x4-floor-8",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 8, 11, 14, 17, 20, 23, 26",
           "alt": "Floor layout of tower T2, floors 8, 11, 14, 17, 20, 23, 26",
           "group": "Tower T2"
@@ -200,6 +330,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-unit-a.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-unit-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit A, 4 BHK + 4T",
           "alt": "Floor plan and 3D view of tower T4 unit A, 4 BHK + 4T",
           "group": "Tower T4"
@@ -208,6 +344,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-unit-b.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-unit-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit B, 4 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T4 unit B, 4 BHK + 3T",
           "group": "Tower T4"
@@ -216,6 +358,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-unit-c.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-unit-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit C, 4 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T4 unit C, 4 BHK + 3T",
           "group": "Tower T4"
@@ -224,6 +372,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-x1-1st-floor.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-x1-1st-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "1st floor",
           "alt": "Floor layout of tower T4, 1st floor",
           "group": "Tower T4"
@@ -232,6 +386,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-x2-floor-2.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-x2-floor-2",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 2, 5, 8, 11, 14, 17, 20, 23, 26",
           "alt": "Floor layout of tower T4, floors 2, 5, 8, 11, 14, 17, 20, 23, 26",
           "group": "Tower T4"
@@ -240,6 +400,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-x3-floor-3.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-x3-floor-3",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 3, 6, 9, 12, 15, 18, 21, 24, 27",
           "alt": "Floor layout of tower T4, floors 3, 6, 9, 12, 15, 18, 21, 24, 27",
           "group": "Tower T4"
@@ -248,6 +414,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t4-x4-floor-4.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t4-x4-floor-4",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 4, 7, 10, 13, 16, 19, 22, 25, 28",
           "alt": "Floor layout of tower T4, floors 4, 7, 10, 13, 16, 19, 22, 25, 28",
           "group": "Tower T4"
@@ -256,6 +428,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-site.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-site",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Site plan",
           "alt": "Site plan of Crown at Aquaview showing five towers, gardens and driveways",
           "group": "Site plan"
@@ -264,6 +442,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-unit-a.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-unit-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit A, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T1 unit A, 3 BHK + 2T",
           "group": "Tower T1"
@@ -272,6 +456,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-unit-b.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-unit-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit B, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T1 unit B, 3 BHK + 2T",
           "group": "Tower T1"
@@ -280,6 +470,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-unit-c.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-unit-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit C, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T1 unit C, 3 BHK + 2T",
           "group": "Tower T1"
@@ -288,6 +484,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-unit-d.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-unit-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit D, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T1 unit D, 3 BHK + 2T",
           "group": "Tower T1"
@@ -296,6 +498,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-x1-5th-floor.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-x1-5th-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "5th floor",
           "alt": "Floor layout of tower T1, 5th floor",
           "group": "Tower T1"
@@ -304,6 +512,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-x2-floor-6.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-x2-floor-6",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27",
           "alt": "Floor layout of tower T1, floors 6, 9, 12, 15, 18, 21, 24, 27",
           "group": "Tower T1"
@@ -312,6 +526,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-x3-floor-7.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-x3-floor-7",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
           "alt": "Floor layout of tower T1, floors 7, 10, 13, 16, 19, 22, 25, 28",
           "group": "Tower T1"
@@ -320,6 +540,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t1-x4-floor-8.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t1-x4-floor-8",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 8, 11, 14, 17, 20, 23, 26",
           "alt": "Floor layout of tower T1, floors 8, 11, 14, 17, 20, 23, 26",
           "group": "Tower T1"
@@ -328,6 +554,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-unit-a.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-unit-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit A, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T3 unit A, 3 BHK + 2T",
           "group": "Tower T3"
@@ -336,6 +568,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-unit-b.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-unit-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit B, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T3 unit B, 3 BHK + 2T",
           "group": "Tower T3"
@@ -344,6 +582,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-unit-c.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-unit-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit C, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T3 unit C, 3 BHK + 2T",
           "group": "Tower T3"
@@ -352,6 +596,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-unit-d.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-unit-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit D, 3 BHK + 2T",
           "alt": "Floor plan and 3D view of tower T3 unit D, 3 BHK + 2T",
           "group": "Tower T3"
@@ -360,6 +610,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-x1-5th-floor.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-x1-5th-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "5th floor",
           "alt": "Floor layout of tower T3, 5th floor",
           "group": "Tower T3"
@@ -368,6 +624,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-x2-floor-6.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-x2-floor-6",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27",
           "alt": "Floor layout of tower T3, floors 6, 9, 12, 15, 18, 21, 24, 27",
           "group": "Tower T3"
@@ -376,6 +638,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-x3-floor-7.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-x3-floor-7",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
           "alt": "Floor layout of tower T3, floors 7, 10, 13, 16, 19, 22, 25, 28",
           "group": "Tower T3"
@@ -384,6 +652,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t3-x4-floor-8.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t3-x4-floor-8",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 8, 11, 14, 17, 20, 23, 26",
           "alt": "Floor layout of tower T3, floors 8, 11, 14, 17, 20, 23, 26",
           "group": "Tower T3"
@@ -392,6 +666,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-unit-a.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-unit-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit A, 3 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T5 unit A, 3 BHK + 3T",
           "group": "Tower T5"
@@ -400,6 +680,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-unit-b.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-unit-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit B, 4 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T5 unit B, 4 BHK + 3T",
           "group": "Tower T5"
@@ -408,6 +694,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-unit-c.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-unit-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit C, 5 BHK + 4T",
           "alt": "Floor plan and 3D view of tower T5 unit C, 5 BHK + 4T",
           "group": "Tower T5"
@@ -416,6 +708,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-unit-d.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-unit-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit D, 4 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T5 unit D, 4 BHK + 3T",
           "group": "Tower T5"
@@ -424,6 +722,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-unit-e.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-unit-e",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit E, 3 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T5 unit E, 3 BHK + 3T",
           "group": "Tower T5"
@@ -432,6 +736,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-unit-f.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-unit-f",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Unit F, 3 BHK + 3T",
           "alt": "Floor plan and 3D view of tower T5 unit F, 3 BHK + 3T",
           "group": "Tower T5"
@@ -440,6 +750,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-x1-5th-floor.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-x1-5th-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "5th floor",
           "alt": "Floor layout of tower T5, 5th floor",
           "group": "Tower T5"
@@ -448,6 +764,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-x2-floor-6.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-x2-floor-6",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 6, 9, 12, 15, 18, 21, 24, 27, 30",
           "alt": "Floor layout of tower T5, floors 6, 9, 12, 15, 18, 21, 24, 27, 30",
           "group": "Tower T5"
@@ -456,6 +778,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-x3-floor-7.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-x3-floor-7",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 7, 10, 13, 16, 19, 22, 25, 28",
           "alt": "Floor layout of tower T5, floors 7, 10, 13, 16, 19, 22, 25, 28",
           "group": "Tower T5"
@@ -464,6 +792,12 @@
           "src": "/projects-media/crown-at-aquaview/plan-t5-x4-floor-8.webp",
           "width": 2620,
           "height": 1612,
+          "name": "crown-at-aquaview-plan-t5-x4-floor-8",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Floors 8, 11, 14, 17, 20, 23, 26, 29",
           "alt": "Floor layout of tower T5, floors 8, 11, 14, 17, 20, 23, 26, 29",
           "group": "Tower T5"
@@ -476,66 +810,121 @@
           "src": "/projects-media/dtc-good-earth/01-towers-at-dusk.webp",
           "width": 1200,
           "height": 675,
+          "name": "dtc-good-earth-01-towers-at-dusk",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Towers at dusk",
           "alt": "Blue and yellow towers lit up at dusk, with shops and palm trees along the road in front",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JYgCdL1ABoSdHk3DTx4yAAP54wNvCxh95EoRrGfMCpfqSiP19S86lUjVbaMH2wpO26EKW4uCgg1vHwlrFoO8o6S4wAA=="
         },
         {
           "src": "/projects-media/dtc-good-earth/02-swimming-pool.webp",
           "width": 1024,
           "height": 718,
+          "name": "dtc-good-earth-02-swimming-pool",
+          "widths": [
+            480,
+            800,
+            1024
+          ],
           "caption": "Swimming pool",
           "alt": "Swimming pool with palms and loungers, and a striped tower behind it",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADQAwCdASoUAA4APu1iqU2ppaOiMAgBMB2JQBadBEGw6Ue4diwR/owA/n5F6XXV6vA4YSMnhtNHPscR6aOQq5L+tamhDrDL79PmtilyA2whiAtRcWL3L4ywSjHp0b56gyGtJoDEN0MUCA8SKwTtUzEuSVkqNAbpFwAAAA=="
         },
         {
           "src": "/projects-media/dtc-good-earth/03-natural-pond.webp",
           "width": 1024,
           "height": 718,
+          "name": "dtc-good-earth-03-natural-pond",
+          "widths": [
+            480,
+            800,
+            1024
+          ],
           "caption": "Natural pond",
           "alt": "Pond with a small fountain, ringed by trees beside the towers",
           "impression": true,
-          "showcase": true
+          "preview": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASoUAA4APu1iqU2ppaQiMAgBMB2JYwC06Bue/4+XObymCggA/oZF6O7i2aolc1vdyTynAgqV9Ckt3YqXzxeTpWdfts/EtfXNdUYV4K97KHuQwcxPPmCE9xh4/lg8mEYg2tmRCyqoYh4AAA=="
         },
         {
           "src": "/projects-media/dtc-good-earth/04-cascading-pool-at-night.webp",
           "width": 1076,
           "height": 611,
+          "name": "dtc-good-earth-04-cascading-pool-at-night",
+          "widths": [
+            480,
+            800,
+            1076
+          ],
           "caption": "Cascading pool at night",
           "alt": "Stepped pool glowing at night, seen from above, with loungers along one side",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoUAAsAPu1iqU2ppaQiMAgBMB2JQBYdgfGVOWLCVzjiVvwAAP0oOu1DfZkKjCn/NdFas7uilSwUrH/QDaNkYkUfcI3d/Lc9nEgw03Dtbafi0jdKG1HsdDcDEwdlTpbY/MQlDwAA"
         },
         {
           "src": "/projects-media/dtc-good-earth/05-stepped-garden.webp",
           "width": 1024,
           "height": 718,
+          "name": "dtc-good-earth-05-stepped-garden",
+          "widths": [
+            480,
+            800,
+            1024
+          ],
           "caption": "Stepped garden",
           "alt": "Wide stone steps and planted ledges leading up to a lawn",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAQBACdASoUAA4APu1iqU2ppaOiMAgBMB2JYwC7ACKml1j7RV8iC0HV8ADgGNsqfJfhS2+lO2qCYsGvWA0vilzYfQBvCwoGkf4zpY8tlMe9lNjBl6/7BczITM2vypNMUTY9/SPMVISqriwCD/XXJovXAUsTRUvvWJcm/uq47G5AAA=="
         },
         {
           "src": "/projects-media/dtc-good-earth/06-childrens-play-area.webp",
           "width": 1024,
           "height": 718,
+          "name": "dtc-good-earth-06-childrens-play-area",
+          "widths": [
+            480,
+            800,
+            1024
+          ],
           "caption": "Children's play area",
           "alt": "Play area with a pink slide and coloured flooring, seen from above",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAwBACdASoUAA4APu1iqU2ppaOiMAgBMB2JZgCdMoACa2ucLpCHELbENRwA/tz36VpiY4iotwiWyrF2NjolNid2sEPkhc+LBgKNHwVEtWm8zV7hvX10V8X2MD80aWyQvIEda8DbkMuzZrqkpC1NFyBrj4fKJ4JPGl9hPUb02fTxYqEeb7UA7FwEAAA="
         },
         {
           "src": "/projects-media/dtc-good-earth/07-outdoor-gym.webp",
           "width": 1075,
           "height": 606,
+          "name": "dtc-good-earth-07-outdoor-gym",
+          "widths": [
+            480,
+            800,
+            1075
+          ],
           "caption": "Outdoor gym",
           "alt": "Three people using outdoor exercise bars at the foot of a tower",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQAwCdASoUAAsAPu1iqU2ppaQiMAgBMB2JQAAIyrfO+Lauq6AAAP5MHPkHHhjV62k13trIErdYN1LX8HiyMUOifHcQSyhubEAbyAAN6TQTAI0OKT5TY6sG3qUbfthpXigtXD0GUGXHD/cPFvl4rT4D8E4IxGDSRXsG+gAA"
         },
         {
           "src": "/projects-media/dtc-good-earth/08-bedroom.webp",
           "width": 1024,
           "height": 718,
+          "name": "dtc-good-earth-08-bedroom",
+          "widths": [
+            480,
+            800,
+            1024
+          ],
           "caption": "Bedroom",
           "alt": "Bedroom with a green panelled headboard and a tall window",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADQAwCdASoUAA4APu1iqU2ppaOiMAgBMB2JYwCo9BDhU7phQ7+TGgAA/BB4dc+co0/dVUXFED+KtOY2RD7aSYpbXprsdYSQoa5GoooFIPUrx3tE4mc56LkBRdZebECAwq0eoz+jfPJoy/LjAs4oCOEUQc9xFvsHvYAAAA=="
         }
       ],
       "plans": [
@@ -543,6 +932,12 @@
           "src": "/projects-media/dtc-good-earth/plan-2bhk-flat-b.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-2bhk-flat-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat B, 2 BHK, 551 sq ft carpet",
           "alt": "Floor plan of flat B, a 2 BHK of 551 sq ft carpet",
           "group": "2 BHK"
@@ -551,6 +946,12 @@
           "src": "/projects-media/dtc-good-earth/plan-2bhk-flat-c.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-2bhk-flat-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat C, 2 BHK, 541 sq ft carpet",
           "alt": "Floor plan of flat C, a 2 BHK of 541 sq ft carpet",
           "group": "2 BHK"
@@ -559,6 +960,12 @@
           "src": "/projects-media/dtc-good-earth/plan-2bhk-flat-f.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-2bhk-flat-f",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat F, 2 BHK, 538 sq ft carpet",
           "alt": "Floor plan of flat F, a 2 BHK of 538 sq ft carpet",
           "group": "2 BHK"
@@ -567,6 +974,12 @@
           "src": "/projects-media/dtc-good-earth/plan-3bhk-flat-a.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-3bhk-flat-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat A, 3 BHK, 662 sq ft carpet",
           "alt": "Floor plan of flat A, a 3 BHK of 662 sq ft carpet",
           "group": "3 BHK"
@@ -575,6 +988,12 @@
           "src": "/projects-media/dtc-good-earth/plan-3bhk-flat-d.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-3bhk-flat-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat D, 3 BHK, 662 sq ft carpet",
           "alt": "Floor plan of flat D, a 3 BHK of 662 sq ft carpet",
           "group": "3 BHK"
@@ -583,6 +1002,12 @@
           "src": "/projects-media/dtc-good-earth/plan-3bhk-flat-e.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-3bhk-flat-e",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat E, 3 BHK, 752 sq ft carpet",
           "alt": "Floor plan of flat E, a 3 BHK of 752 sq ft carpet",
           "group": "3 BHK"
@@ -591,6 +1016,11 @@
           "src": "/projects-media/dtc-good-earth/plan-3bhk-flat-f3.webp",
           "width": 840,
           "height": 1069,
+          "name": "dtc-good-earth-plan-3bhk-flat-f3",
+          "widths": [
+            480,
+            840
+          ],
           "caption": "Flat F3, 3 BHK, 658 sq ft carpet",
           "alt": "Floor plan of flat F3, a 3 BHK of 658 sq ft carpet",
           "group": "3 BHK"
@@ -599,6 +1029,12 @@
           "src": "/projects-media/dtc-good-earth/plan-3bhk-flat-g.webp",
           "width": 1600,
           "height": 3037,
+          "name": "dtc-good-earth-plan-3bhk-flat-g",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Flat G, 3 BHK, 752 sq ft carpet",
           "alt": "Floor plan of flat G, a 3 BHK of 752 sq ft carpet",
           "group": "3 BHK"
@@ -611,74 +1047,135 @@
           "src": "/projects-media/majestique-rhythm-county/01-towers-from-the-street.webp",
           "width": 1600,
           "height": 746,
+          "name": "majestique-rhythm-county-01-towers-from-the-street",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
           "caption": "Towers from the street",
           "alt": "White and orange towers side by side at sunset, seen from the street",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAwCdASoUAAkAPu1iqU2ppaQiMAgBMB2JYwCdAB6vpRrtKeDNMAAA+FdKQHmP44yhH7lcouJ7Vz3ONvvWwJgv4M8HcAB+wt1ep519+E3YIV/5ZEddk2/hmPhwHQLIn1uysiAA"
         },
         {
           "src": "/projects-media/majestique-rhythm-county/02-swimming-pool-photo.webp",
           "width": 1600,
           "height": 1066,
+          "name": "majestique-rhythm-county-02-swimming-pool-photo",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
           "caption": "Swimming pool",
           "alt": "Blue tiled swimming pool with a paved deck and towers behind it, one still under construction",
           "impression": false,
-          "showcase": true
+          "preview": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JQBfnAmH64TFy65sAAP7sAsD7D4ypWXFQn7NYMxlRRBZQ92ii+RfFTZQuvsbHzojnwUJ9IvDch4IgD0+FXDsCXBRM36w0Zx8jbEbFpUrAAA=="
         },
         {
           "src": "/projects-media/majestique-rhythm-county/03-courtyard-from-above.webp",
           "width": 1600,
           "height": 640,
+          "name": "majestique-rhythm-county-03-courtyard-from-above",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
           "caption": "Courtyard from above",
           "alt": "Towers around a courtyard with a pool, gardens and courts, seen from above at dusk",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASoUAAgAPu1iqU2ppaOiMAgBMB2JQBOgA3MccX09y4cAAP7RjrAOC+c3yugZJ1gnfzlOLOgTm9CWARpFZBp7yJ3BnQZIpLRNUcBrojnawAA="
         },
         {
           "src": "/projects-media/majestique-rhythm-county/04-gym-photo.webp",
           "width": 800,
           "height": 400,
+          "name": "majestique-rhythm-county-04-gym-photo",
+          "widths": [
+            480,
+            800
+          ],
           "caption": "Gym",
           "alt": "Indoor gym with benches, weights and treadmills by the window",
-          "impression": false
+          "impression": false,
+          "preview": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JZwAAV/qkgdwzcfVjmAAA/tOn2DYUjOi4iSdXP4glLZphJoSel09rrU6McroUOCyF5Q2wwT6mZb0lNe27FZjbiDPlZQJJl0Yoe6ZyU5/F7vHAAAA="
         },
         {
           "src": "/projects-media/majestique-rhythm-county/05-gardens-and-courts.webp",
           "width": 768,
           "height": 432,
+          "name": "majestique-rhythm-county-05-gardens-and-courts",
+          "widths": [
+            480,
+            768
+          ],
           "caption": "Gardens and courts",
           "alt": "Two towers above a circular lawn, a pool and a tennis court, seen from above",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAwBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JZACdMoAC+7/2ta4D9PoSCMgA/t35VH54MVmIAA4t1IhlL05+5QpuBKYEU02Y/lCBg95j7fES5alCdaLsfK/OPz/H5qK32fNA876CkHYGWxrQmsWVqcwIAAA="
         },
         {
           "src": "/projects-media/majestique-rhythm-county/06-childrens-play-area-photo.webp",
           "width": 768,
           "height": 512,
+          "name": "majestique-rhythm-county-06-childrens-play-area-photo",
+          "widths": [
+            480,
+            768
+          ],
           "caption": "Children's play area",
           "alt": "Colourful slides and seesaws on soft flooring beside a tower",
-          "impression": false
+          "impression": false,
+          "preview": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADQAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JQBbdERg0qF7MzHTZmvAA/r9h6ciKXZOeLJtD5Lou2FYodL+KXkImFN4H2D2rGATpjUzeu/79uX0OFFrY6fXDEL3fwhl1TbofInhaIUrYdm0WQxw4WwxSoLJcAOYCtJe0s97SiHpd4AAA"
         },
         {
           "src": "/projects-media/majestique-rhythm-county/07-mini-theatre-photo.webp",
           "width": 768,
           "height": 432,
+          "name": "majestique-rhythm-county-07-mini-theatre-photo",
+          "widths": [
+            480,
+            768
+          ],
           "caption": "Mini theatre",
           "alt": "Rows of seats facing a screen in a small theatre",
-          "impression": false
+          "impression": false,
+          "preview": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JYwCsACIG2wWQ/BmangLEoAAA/uownvNoFeK4dlnQxS0wzbke41ZaK3YXlE447wdw5jWrdc7F/df2qCUX/evTn5Gajce8HJ5vC+w3fIgGnpfxCb11Rf4n5Wiep3nCAAA="
         },
         {
           "src": "/projects-media/majestique-rhythm-county/08-games-room-photo.webp",
           "width": 768,
           "height": 432,
+          "name": "majestique-rhythm-county-08-games-room-photo",
+          "widths": [
+            480,
+            768
+          ],
           "caption": "Games room",
           "alt": "Games room with pool, table football and card tables",
-          "impression": false
+          "impression": false,
+          "preview": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JZwCo9B2Mm/uuOIQYQADEbCNDwdjUB/rBvLnB9XofRw9X8eig/IAw5h2mK9O9dHHNMrEVYsrRvwGnzhWARJTgAAA="
         },
         {
           "src": "/projects-media/majestique-rhythm-county/09-podium-pool-and-play-court.webp",
           "width": 1600,
           "height": 640,
+          "name": "majestique-rhythm-county-09-podium-pool-and-play-court",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
           "caption": "Podium pool and play court",
           "alt": "Pool, play court and small gardens on the podium, seen from above",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABwAwCdASoUAAgAPu1kqU2ppaQiMAgBMB2JZQC7AA0KNBjOzcAA+g6YFFmBUB2iBRmAsNNF85ZONBdva0DbS9bga4ZlMaM8awRc4RGGV+DjAnx82c/IfdjVIfj8kXqVCJr0oAAA"
         }
       ],
       "plans": [
@@ -686,6 +1183,11 @@
           "src": "/projects-media/majestique-rhythm-county/plan-1-b7-typical-floor.webp",
           "width": 707,
           "height": 1000,
+          "name": "majestique-rhythm-county-plan-1-b7-typical-floor",
+          "widths": [
+            480,
+            707
+          ],
           "caption": "B7 building, typical floor",
           "alt": "Typical floor plan of the B7 building, with room sizes and an area table",
           "group": ""
@@ -694,6 +1196,11 @@
           "src": "/projects-media/majestique-rhythm-county/plan-2-b7-first-floor.webp",
           "width": 707,
           "height": 1000,
+          "name": "majestique-rhythm-county-plan-2-b7-first-floor",
+          "widths": [
+            480,
+            707
+          ],
           "caption": "B7 building, first floor",
           "alt": "First floor plan of the B7 building, with podium gardens and an area table",
           "group": ""
@@ -702,6 +1209,11 @@
           "src": "/projects-media/majestique-rhythm-county/plan-3-b8-first-floor.webp",
           "width": 707,
           "height": 1000,
+          "name": "majestique-rhythm-county-plan-3-b8-first-floor",
+          "widths": [
+            480,
+            707
+          ],
           "caption": "B8 building, first floor",
           "alt": "First floor plan of the B8 building, with podium gardens and an area table",
           "group": ""
@@ -714,74 +1226,137 @@
           "src": "/projects-media/srijan-nirvana/01-bungalows-from-above.webp",
           "width": 1920,
           "height": 816,
+          "name": "srijan-nirvana-01-bungalows-from-above",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Bungalows from above",
           "alt": "Row of duplex bungalows with lit windows along a paved road, seen from above at dusk",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoUAAgAPu1iqk2ppaQiMAgBMB2JYwCo9BjZugyPACly+AAA/tBo01x0XR3FOq3t9V2G2bwzW7m781eHlWi2BwpbfpDf1+0jKvVWz7xPZ7p3xKA9uTkrgBPAz8CNKbhscoQAAA=="
         },
         {
           "src": "/projects-media/srijan-nirvana/02-front-of-the-bungalows.webp",
           "width": 1200,
           "height": 648,
+          "name": "srijan-nirvana-02-front-of-the-bungalows",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Front of the bungalows",
           "alt": "Front of the bungalows at dusk, with parked cars, balconies and trees",
           "impression": true,
-          "showcase": true
+          "preview": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JYwCdH8GJ/gNAXMsrBboQUqTQAP6sCZRc6DIYZ18txfEiptayhsL57dhaBffFyuGd4bNE6bo4HSbL+ZRGhLPhArDcTbz03/ZFSH31UTm7Pvgku+AsUxo1GlnwZzjr/dlyBAm1VObJRspJQ508qvKn/AAAAA=="
         },
         {
           "src": "/projects-media/srijan-nirvana/03-swimming-pool.webp",
           "width": 1200,
           "height": 660,
+          "name": "srijan-nirvana-03-swimming-pool",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Swimming pool",
           "alt": "Long pool at sunset with a water wall along one side",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAwBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JbACdMoRwABM+4o+3mPtoTQAA13DKVId93U122rXfbAAZPB0SFdn3aWw3pE8NOMWGVsHs54K8cnkL/aSWf+3qC4UCeFHPzDEtDC8xkBkw79CoRF6MIvdUuIXJ4jRY94eBQAAA"
         },
         {
           "src": "/projects-media/srijan-nirvana/04-bungalows-at-sunset.webp",
           "width": 1080,
           "height": 585,
+          "name": "srijan-nirvana-04-bungalows-at-sunset",
+          "widths": [
+            480,
+            800,
+            1080
+          ],
           "caption": "Bungalows at sunset",
           "alt": "Row of terraced bungalows curving away under a golden sky",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADQAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JYgCdAB09Xres1YPZA0AA4n22imAD4t0vPvyT35OIwAP48ajawfZ/UtDMyIRLZiP3oxjv7jEHkczH2tJNiNVv3rGjXPQse/zEI70zW/DEtDe8hFSNCaHVcODfyJNYTEyDjxlAYIFzIAAA"
         },
         {
           "src": "/projects-media/srijan-nirvana/05-clubhouse.webp",
           "width": 1200,
           "height": 648,
+          "name": "srijan-nirvana-05-clubhouse",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Clubhouse",
           "alt": "Clubhouse with a glass front, lit up at night",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoUAAsAPu1iqU2ppaQiMAgBMB2JYwCdH8ADM4FSdUm2sVuhAAD+2lY6rfI6ljsNaA9jOak+EGVH1pTfeshdQLLnOyXOfJbxahhmG+5aT50wTvcAN6HIMt65IkizPHyKBg+hU8i56gIs4DEkO9XwAA=="
         },
         {
           "src": "/projects-media/srijan-nirvana/06-clubhouse-lounge.webp",
           "width": 1200,
           "height": 649,
+          "name": "srijan-nirvana-06-clubhouse-lounge",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Clubhouse lounge",
           "alt": "Double-height lounge with grey sofas and a wooden staircase",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JYwDCgCPRn8diGmM+h+CAAM3ypbHKoMZiz00MVtAqoYvQpsVm8IclXL03QZU9TqNoZvYyyIRUrj/A7ZzehJIFbkJUv6n/w2Qs8GZEdvtvi1+GyewJJu0CiYZ+GAAA"
         },
         {
           "src": "/projects-media/srijan-nirvana/07-gym.webp",
           "width": 1200,
           "height": 649,
+          "name": "srijan-nirvana-07-gym",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Gym",
           "alt": "Gym with treadmills facing tall glass walls and trees",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQAwCdASoUAAsAPu1iqU2ppaQiMAgBMB2JQBOmUABVk2y1bYyRoAAAziYsGJ3Q95I58bA8LhPyMj0P/qUnPu2LIS79JRo8diQ1m1YW8wzrTE4geVMqVhiWbZIg7+hhm2McQaq//Hq2ZFUJFbVUZnAA"
         },
         {
           "src": "/projects-media/srijan-nirvana/08-lawn-and-pavilion.webp",
           "width": 874,
           "height": 470,
+          "name": "srijan-nirvana-08-lawn-and-pavilion",
+          "widths": [
+            480,
+            800,
+            874
+          ],
           "caption": "Lawn and pavilion",
           "alt": "Lawn with green walls, a tree and people at a covered counter",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JQBbZA6TEKm0sNO+qLOTEAP7SZJeRrRHPTYhRlXr3r5CLUpatkytgs/Eb8qRQJRbob6FZcEN964i8E46pDDq7teXpFjg6AcQCxy+m76wkVy061y8+7l3cnjnp0DXjAfEEWmFqYAA="
         },
         {
           "src": "/projects-media/srijan-nirvana/09-entrance-gate.webp",
           "width": 874,
           "height": 476,
+          "name": "srijan-nirvana-09-entrance-gate",
+          "widths": [
+            480,
+            800,
+            874
+          ],
           "caption": "Entrance gate",
           "alt": "Entrance gate with the clubhouse behind it",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JQBWABCi2nMYXO6/mgAD+x4C+GpOTmYw2DiqdXSjDLR1AZ23Z/rqKmOiAHLTL3lsPRESFRG3Bw1xy6ZM3/VG329w5xPmIIOt+iPbCQhXOAAAA"
         }
       ],
       "plans": [
@@ -789,6 +1364,12 @@
           "src": "/projects-media/srijan-nirvana/plan-1-ground-floor.webp",
           "width": 1200,
           "height": 848,
+          "name": "srijan-nirvana-plan-1-ground-floor",
+          "widths": [
+            480,
+            900,
+            1200
+          ],
           "caption": "Ground floor",
           "alt": "Ground floor plan and 3D view, with front lawn, parking, living room, kitchen and one bedroom",
           "group": ""
@@ -797,6 +1378,12 @@
           "src": "/projects-media/srijan-nirvana/plan-2-first-floor.webp",
           "width": 1200,
           "height": 848,
+          "name": "srijan-nirvana-plan-2-first-floor",
+          "widths": [
+            480,
+            900,
+            1200
+          ],
           "caption": "First floor",
           "alt": "First floor plan and 3D view, with two bedrooms, two toilets and a lounge",
           "group": ""
@@ -805,6 +1392,12 @@
           "src": "/projects-media/srijan-nirvana/plan-3-terrace.webp",
           "width": 1200,
           "height": 848,
+          "name": "srijan-nirvana-plan-3-terrace",
+          "widths": [
+            480,
+            900,
+            1200
+          ],
           "caption": "Terrace",
           "alt": "Terrace plan and 3D view, with an open terrace, a skylight and a toilet",
           "group": ""
@@ -813,6 +1406,12 @@
           "src": "/projects-media/srijan-nirvana/plan-4-site.webp",
           "width": 1200,
           "height": 718,
+          "name": "srijan-nirvana-plan-4-site",
+          "widths": [
+            480,
+            900,
+            1200
+          ],
           "caption": "Site plan",
           "alt": "Site plan of Srijan Nirvana showing the rows of bungalows, parks and the four phases",
           "group": ""
@@ -825,74 +1424,145 @@
           "src": "/projects-media/srijan-orizon/01-the-towers.webp",
           "width": 2400,
           "height": 1274,
+          "name": "srijan-orizon-01-the-towers",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "The towers",
           "alt": "Tall sand-coloured towers rising above trees in evening light",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADQAwCdASoUAAsAPu1iqk2ppaQiMAgBMB2JQBOgBCkNTR1ZUG1RKoQA/urYU12kVXXqFx/GyZ/Ke1jsZy+lhIlSU9JuQ24to1U8Vor+gHUN2RpqH5gPd0M9/DGtG0PtuDdIYBB8bZKlQjEIZiNeDtHd9fc/MMriOgAAAA=="
         },
         {
           "src": "/projects-media/srijan-orizon/02-infinity-pool.webp",
           "width": 2400,
           "height": 1351,
+          "name": "srijan-orizon-02-infinity-pool",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Infinity pool",
           "alt": "Infinity pool at sunset with towers on both sides",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JbACdMoRwN5WAR7N3XgioZtWoigAA+XpCOU4iTjT8khauZZaXMonCNcaswQpL673PNHkR7XFWD84OJuyHJ+1ioOXih8VIbEKfgFNlA80NR6C6ir/aeG9UG02piz2fnUs1kyxm29MFRzl7w8OZAAAA"
         },
         {
           "src": "/projects-media/srijan-orizon/03-orizon-from-above.webp",
           "width": 2400,
           "height": 1534,
+          "name": "srijan-orizon-03-orizon-from-above",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Orizon from above",
           "alt": "Six towers around a clubhouse and podium garden, seen from above",
           "impression": true,
-          "showcase": true
+          "preview": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JZACdACHcQJCwhPxSoEXAAP5b8FxjBNzy+/FUkAH5/SMR5URIghxsXSBuuzuFKp0f5gSiSLEa6Id7tsn+zPr4+ClHj0Inlko9TnAR0BUE0JAA"
         },
         {
           "src": "/projects-media/srijan-orizon/04-water-garden.webp",
           "width": 1800,
           "height": 1014,
+          "name": "srijan-orizon-04-water-garden",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Water garden",
           "alt": "Pond at dusk with palms and a curtained pavilion",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADwAwCdASoUAAsAPu1iqU2ppaQiMAgBMB2JQBOgA3a7WLdNBHDh+QsAAP5E+yLECqwEyrZZMhgMc7Sisk4nE499L07lZBa7BJFSdMxuy8t6ILUVnCXWn4j5FAGAMjDSzIsKe6zveBHEK6wXTwJTzjT7hn3CW5uOAAA="
         },
         {
           "src": "/projects-media/srijan-orizon/05-bedroom.webp",
           "width": 1800,
           "height": 1005,
+          "name": "srijan-orizon-05-bedroom",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Bedroom",
           "alt": "Wood-panelled bedroom that opens to a balcony",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JYwCdAB0l0ivnGdOOBQnggAD+v5cgV1n/uwFGCi/hP9YekIQrJedrMqtZNE0l0SjVqOQpS1pwzLMuUwd8hpjqC/wfLI60dUAxsXbBZRpUfKvT1bL/77pDtIU2AAAA"
         },
         {
           "src": "/projects-media/srijan-orizon/06-podium-garden.webp",
           "width": 1800,
           "height": 1013,
+          "name": "srijan-orizon-06-podium-garden",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Podium garden",
           "alt": "Podium with a basketball court, a tennis court and lawns between the towers",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoUAAsAPu1iqU2ppaQiMAgBMB2JQBWEEnhKRKFBr9XbsoaAAADJTYEW5OuFq9GqZ3KZ9u3KLAar5Mo8td4Lpan3fvrZNjzaTEgSTd6P7EVaMMpH+XD/UsQIyc7he3X2oPYQAtuI/QOUpCNYn77SES0P7JgAAA=="
         },
         {
           "src": "/projects-media/srijan-orizon/07-central-lawn.webp",
           "width": 1920,
           "height": 1010,
+          "name": "srijan-orizon-07-central-lawn",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Central lawn",
           "alt": "Large lawn bordered by trees, with towers behind it",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABwAwCdASoUAAsAPu1iqk2ppaQiMAgBMB2JQBdgAl4OodkADiAA/unqHWm2vHsf509xjgwHLxIDmF1KrkQBx8yrjU+g3/iuggz5gazSuwLzL+M9lK3GdQtORgAImUGj0L9ptva6wTxH7f/uPRTwhSmAAAA="
         },
         {
           "src": "/projects-media/srijan-orizon/08-gym.webp",
           "width": 1800,
           "height": 963,
+          "name": "srijan-orizon-08-gym",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Gym",
           "alt": "Long gym with treadmills and weights beside tall windows",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACwAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JYwCdAAqdVWh7OCsOAAD+S2lYD/fluyp+ID2TdfDbEUTPTwvlCFVm3HP7hjXmhWy7iJqeTIw1f5/q0+f9Vtvi8BsnVaAj7m+F/PL+Xknxa77QAAA="
         },
         {
           "src": "/projects-media/srijan-orizon/09-pet-park.webp",
           "width": 1800,
           "height": 984,
+          "name": "srijan-orizon-09-pet-park",
+          "widths": [
+            480,
+            800,
+            1200,
+            1800
+          ],
           "caption": "Pet park",
           "alt": "Pet park with a ramp and a tunnel, and two dogs",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JYgAAXu4KcfzJDiVW1bgA/nEL4nkyf8ziNOutbbbxV5zml6wiQiPdA+iD7JzOb+Qw0xt4H/eKRBSS/PD99x1JQDPzUKm56ohQrj8I92ylhstlQ/sV1v1JoAA="
         }
       ],
       "plans": [
@@ -900,6 +1570,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-type-a.webp",
           "width": 1920,
           "height": 806,
+          "name": "srijan-orizon-plan-tower-5-type-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type A, 3 BHK + 2T, 818 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 5 type A, 3 BHK + 2T, 818 sq ft carpet",
           "group": "Tower 5"
@@ -908,6 +1584,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-type-b.webp",
           "width": 1920,
           "height": 763,
+          "name": "srijan-orizon-plan-tower-5-type-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type B, 3 BHK + 2T, 766 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 5 type B, 3 BHK + 2T, 766 sq ft carpet",
           "group": "Tower 5"
@@ -916,6 +1598,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-type-c.webp",
           "width": 1920,
           "height": 781,
+          "name": "srijan-orizon-plan-tower-5-type-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type C, 3 BHK + 2T, 900 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 5 type C, 3 BHK + 2T, 900 sq ft carpet",
           "group": "Tower 5"
@@ -924,6 +1612,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-type-d.webp",
           "width": 1920,
           "height": 787,
+          "name": "srijan-orizon-plan-tower-5-type-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type D, 3 BHK + 2T, 900 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 5 type D, 3 BHK + 2T, 900 sq ft carpet",
           "group": "Tower 5"
@@ -932,6 +1626,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-type-e.webp",
           "width": 1920,
           "height": 777,
+          "name": "srijan-orizon-plan-tower-5-type-e",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type E, 3 BHK + 2T, 766 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 5 type E, 3 BHK + 2T, 766 sq ft carpet",
           "group": "Tower 5"
@@ -940,6 +1640,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-type-f.webp",
           "width": 1920,
           "height": 788,
+          "name": "srijan-orizon-plan-tower-5-type-f",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type F, 3 BHK + 2T, 903 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 5 type F, 3 BHK + 2T, 903 sq ft carpet",
           "group": "Tower 5"
@@ -948,6 +1654,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-5-typical-floor.webp",
           "width": 1656,
           "height": 1213,
+          "name": "srijan-orizon-plan-tower-5-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Typical floor, six flats",
           "alt": "Typical floor plan of tower 5, with six flats",
           "group": "Tower 5"
@@ -956,6 +1668,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-type-a.webp",
           "width": 1920,
           "height": 752,
+          "name": "srijan-orizon-plan-tower-4-type-a",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type A, 3 BHK + 3T, 1,002 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 4 type A, 3 BHK + 3T, 1,002 sq ft carpet",
           "group": "Tower 4"
@@ -964,6 +1682,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-type-b.webp",
           "width": 1920,
           "height": 846,
+          "name": "srijan-orizon-plan-tower-4-type-b",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type B, 3 BHK + 2T, 765 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 4 type B, 3 BHK + 2T, 765 sq ft carpet",
           "group": "Tower 4"
@@ -972,6 +1696,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-type-c.webp",
           "width": 1920,
           "height": 758,
+          "name": "srijan-orizon-plan-tower-4-type-c",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type C, 3 BHK + 3T + servant quarter, 1,063 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 4 type C, 3 BHK + 3T + servant quarter, 1,063 sq ft carpet",
           "group": "Tower 4"
@@ -980,6 +1710,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-type-d.webp",
           "width": 2000,
           "height": 782,
+          "name": "srijan-orizon-plan-tower-4-type-d",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type D, 3 BHK + 3T + servant quarter, 1,066 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 4 type D, 3 BHK + 3T + servant quarter, 1,066 sq ft carpet",
           "group": "Tower 4"
@@ -988,6 +1724,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-type-e.webp",
           "width": 1920,
           "height": 822,
+          "name": "srijan-orizon-plan-tower-4-type-e",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type E, 3 BHK + 2T, 766 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 4 type E, 3 BHK + 2T, 766 sq ft carpet",
           "group": "Tower 4"
@@ -996,6 +1738,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-type-f.webp",
           "width": 1920,
           "height": 718,
+          "name": "srijan-orizon-plan-tower-4-type-f",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Type F, 3 BHK + 3T + servant quarter, 1,004 sq ft carpet",
           "alt": "Floor plan and 3D view of tower 4 type F, 3 BHK + 3T + servant quarter, 1,004 sq ft carpet",
           "group": "Tower 4"
@@ -1004,6 +1752,12 @@
           "src": "/projects-media/srijan-orizon/plan-tower-4-typical-floor.webp",
           "width": 1616,
           "height": 1092,
+          "name": "srijan-orizon-plan-tower-4-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Typical floor, six flats",
           "alt": "Typical floor plan of tower 4, with six flats",
           "group": "Tower 4"
@@ -1012,6 +1766,12 @@
           "src": "/projects-media/srijan-orizon/plan-site.webp",
           "width": 2400,
           "height": 1962,
+          "name": "srijan-orizon-plan-site",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Site plan",
           "alt": "Site plan of Srijan Orizon showing the six towers, gardens and roads",
           "group": "Site plan"
@@ -1024,74 +1784,138 @@
           "src": "/projects-media/srijan-spacia/01-pool-between-the-towers.webp",
           "width": 1440,
           "height": 720,
+          "name": "srijan-spacia-01-pool-between-the-towers",
+          "widths": [
+            480,
+            800,
+            1200,
+            1440
+          ],
           "caption": "Pool between the towers",
           "alt": "Podium pool lit at twilight, with white towers on both sides",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JQBbZA+pWY+8T/8pAMAAA/tlqxnS8i4cFksiprPl49vWryqVd4caUWisqKm+Xq8MdKAih4GymQWEEQdm+1E9l79dDGsNc6miAAA=="
         },
         {
           "src": "/projects-media/srijan-spacia/02-spacia-from-above.webp",
           "width": 1200,
           "height": 600,
+          "name": "srijan-spacia-02-spacia-from-above",
+          "widths": [
+            480,
+            800,
+            1200
+          ],
           "caption": "Spacia from above",
           "alt": "The six towers among trees and lower buildings, seen from above at dusk",
           "impression": true,
-          "showcase": true
+          "preview": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoUAAoAPu1kqU2ppaOiMAgBMB2JZwCzgCKq11a+qqfIxNdAAMybdiDFFbsyibkXdlUJehpRr1ca5Vu13Q/lWtn8Hm3bmLLLU2WYmxn0YAA="
         },
         {
           "src": "/projects-media/srijan-spacia/03-party-lawn.webp",
           "width": 1440,
           "height": 720,
+          "name": "srijan-spacia-03-party-lawn",
+          "widths": [
+            480,
+            800,
+            1200,
+            1440
+          ],
           "caption": "Party lawn",
           "alt": "Terrace with a fire pit and a strip of lawn beside a lit hall at twilight",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoUAAoAPu1kqk4ppaQiMAgBMB2JQBOgBGBEPprPNEtxyTKgHAD+6fdZTK70elhE6V6miX4JnWf67l/KH0IBZPlma6ejVu0Wia1u/1UQ0Jk0ZHPbghU0bo8M8Lf2DGTKALI01FaqemAAAA=="
         },
         {
           "src": "/projects-media/srijan-spacia/04-living-and-dining-room.webp",
           "width": 900,
           "height": 450,
+          "name": "srijan-spacia-04-living-and-dining-room",
+          "widths": [
+            480,
+            800,
+            900
+          ],
           "caption": "Living and dining room",
           "alt": "White living and dining room with a green armchair and a balcony door",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JZQCdMvICSu/PvqWRv9wAAOJHBd35sSyBtBkAvsLu9GvS+SI48iakw5+KqTH4eiFNJ8YasahePcYLeEPD8d3mgn27d6M291Qf53uWiAA="
         },
         {
           "src": "/projects-media/srijan-spacia/05-view-from-the-road.webp",
           "width": 900,
           "height": 450,
+          "name": "srijan-spacia-05-view-from-the-road",
+          "widths": [
+            480,
+            800,
+            900
+          ],
           "caption": "View from the road",
           "alt": "The towers by day, seen from across the main road",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JYgCdAB9AweLoES6PugAA/uXsT8/4UZAIjQo8dp7GctegqhRVeyP9YwM7IizYHhy4KFtBvw7oJOvZ9a+PNpYJjPChd30yfT5RunLAAAA="
         },
         {
           "src": "/projects-media/srijan-spacia/06-gardens-and-pool-from-above.webp",
           "width": 900,
           "height": 450,
+          "name": "srijan-spacia-06-gardens-and-pool-from-above",
+          "widths": [
+            480,
+            800,
+            900
+          ],
           "caption": "Gardens and pool from above",
           "alt": "Row of towers with gardens and a pool in front, seen from above by day",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JYwDE2CPTS7jk9BOQ/YAAzJw1hzPQPsKmdeGMTabRmu7okYE1uM8DLcN16Zf0S1pIIUNbA/9T/f8c6M2FQC4vEHDqnGSv8w7fLH/nzvaupBYhNygAAA=="
         },
         {
           "src": "/projects-media/srijan-spacia/07-community-hall.webp",
           "width": 900,
           "height": 450,
+          "name": "srijan-spacia-07-community-hall",
+          "widths": [
+            480,
+            800,
+            900
+          ],
           "caption": "Community hall",
           "alt": "Tall hall with sofas, wood panelling and a chandelier",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoUAAoAPu1iqU2ppaOiMAgBMB2JZwC3uBIXwv3ibKBrqCOwAAD+MQRG5X84isWuy1bCC/bTLeNT9kw32cHa9YgI5bPVDzcCVkBcLb1te4NH0pfLDz/+Gd4Do5cn5cVTvquFfPI/PHQAAA=="
         },
         {
           "src": "/projects-media/srijan-spacia/08-forest-trail.webp",
           "width": 900,
           "height": 450,
+          "name": "srijan-spacia-08-forest-trail",
+          "widths": [
+            480,
+            800,
+            900
+          ],
           "caption": "Forest trail",
           "alt": "Stone path between flowering trees and shrubs",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoUAAoAPu1iqU2ppaOiMAgBMB2JYwC2yCLXtg5+D7hdGi67AAD+7NCmEmzIPoii61R7wBDmfm/pk5eK+efOTC+ip3zn50fYUfd/UX3rEIys+LB31lbgzAnjsgA="
         },
         {
           "src": "/projects-media/srijan-spacia/09-open-air-gym.webp",
           "width": 900,
           "height": 450,
+          "name": "srijan-spacia-09-open-air-gym",
+          "widths": [
+            480,
+            800,
+            900
+          ],
           "caption": "Open-air gym",
           "alt": "Orange exercise machines under trees beside a tower",
-          "impression": true
+          "impression": true,
+          "preview": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACwAwCdASoUAAoAPu1iqU2ppaOiMAgBMB2JYwAAMj6LNjfDBd3iAAD7IcAFlSVH+/20Ab2tTC8n+MY/A2ougtKPVW7KKN2gI6EiB7CJjgh4sqi0R3XHDVP9GkFKiDpTbFsH0Sv1SQBFYTtiAAA="
         }
       ],
       "plans": [
@@ -1099,6 +1923,12 @@
           "src": "/projects-media/srijan-spacia/plan-tower-1-typical-floor.webp",
           "width": 3096,
           "height": 2189,
+          "name": "srijan-spacia-plan-tower-1-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Tower 1, typical floor: 3 BHK + 2T",
           "alt": "Typical floor plan of tower 1, with 3 BHK + 2T flats",
           "group": ""
@@ -1107,6 +1937,12 @@
           "src": "/projects-media/srijan-spacia/plan-tower-2-typical-floor.webp",
           "width": 3096,
           "height": 2189,
+          "name": "srijan-spacia-plan-tower-2-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Tower 2, typical floor: 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T",
           "alt": "Typical floor plan of tower 2, with 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T flats",
           "group": ""
@@ -1115,6 +1951,12 @@
           "src": "/projects-media/srijan-spacia/plan-tower-3-typical-floor.webp",
           "width": 3096,
           "height": 2189,
+          "name": "srijan-spacia-plan-tower-3-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Tower 3, typical floor: 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T",
           "alt": "Typical floor plan of tower 3, with 3 BHK + 2T, 3 BHK + 3T and 4 BHK + 3T flats",
           "group": ""
@@ -1123,6 +1965,12 @@
           "src": "/projects-media/srijan-spacia/plan-tower-4-typical-floor.webp",
           "width": 3096,
           "height": 2189,
+          "name": "srijan-spacia-plan-tower-4-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Tower 4, typical floor: 3 BHK + 2T and 3 BHK + 3T",
           "alt": "Typical floor plan of tower 4, with 3 BHK + 2T and 3 BHK + 3T flats",
           "group": ""
@@ -1131,6 +1979,12 @@
           "src": "/projects-media/srijan-spacia/plan-tower-5-typical-floor.webp",
           "width": 3096,
           "height": 2189,
+          "name": "srijan-spacia-plan-tower-5-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Tower 5, typical floor: 3 BHK + 2T and 3 BHK + 3T",
           "alt": "Typical floor plan of tower 5, with 3 BHK + 2T and 3 BHK + 3T flats",
           "group": ""
@@ -1139,6 +1993,12 @@
           "src": "/projects-media/srijan-spacia/plan-tower-6-typical-floor.webp",
           "width": 3096,
           "height": 2189,
+          "name": "srijan-spacia-plan-tower-6-typical-floor",
+          "widths": [
+            480,
+            900,
+            1500
+          ],
           "caption": "Tower 6, typical floor: 3 BHK + 2T and 3 BHK + 3T",
           "alt": "Typical floor plan of tower 6, with 3 BHK + 2T and 3 BHK + 3T flats",
           "group": ""

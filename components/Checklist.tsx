@@ -87,7 +87,7 @@ export function Checklist() {
       </div>
       <aside aria-label="Your progress" className="border-t border-line pt-9 lg:pt-9">
         <div className="lg:sticky lg:top-28">
-          <p className="num text-3xl leading-tight font-semibold [font-stretch:84%]" role="status">
+          <p className="num text-3xl leading-tight font-semibold" role="status">
             {ticked.size} of {guideItemCount} checked
           </p>
           <progress className="progress mt-3" max={guideItemCount} value={ticked.size} aria-label="Checklist progress" />

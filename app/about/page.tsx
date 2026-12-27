@@ -27,11 +27,11 @@ const mission = [
 export default function About() {
   return (
     <>
-      <div className="bg-mist">
-        <div className="wrap pt-3 pb-14 lg:pb-20">
+      <div>
+        <div className="wrap pt-3 pb-14 lg:pb-24">
           <Breadcrumbs trail={[{ name: "About", path: "/about" }]} />
-          <h1 className="h1 mt-8 max-w-5xl lg:mt-16">Buying a home deserves honest advice, not a sales pitch</h1>
-          <div className="mt-8 grid gap-6 md:grid-cols-2 md:gap-12 lg:mt-12">
+          <h1 className="h1 mt-6 max-w-5xl lg:mt-14">Buying a home deserves honest advice, not a sales pitch</h1>
+          <div className="mt-8 grid gap-6 border-t border-line pt-8 md:grid-cols-2 md:gap-16 lg:mt-16 lg:pt-10">
             <p className="text-xl leading-[1.55]">
               Sarkar Realty is an independent real estate advisory and channel partner working in Kolkata and Pune. We are not a developer.
               We help you compare projects from different developers and choose the one that suits you.
@@ -45,7 +45,7 @@ export default function About() {
         </div>
       </div>
 
-      <section className="section" aria-labelledby="founder">
+      <section className="section bg-mist" aria-labelledby="founder">
         <div className="wrap grid gap-8 md:grid-cols-12 md:gap-12">
           {founderPhoto && (
             <div className="md:col-span-5">
@@ -53,10 +53,10 @@ export default function About() {
             </div>
           )}
           <div className={founderPhoto ? "md:col-span-7" : "md:col-span-5"}>
-            <h2 id="founder" className="text-[clamp(3rem,1.6rem+5vw,6rem)] leading-[0.9] text-banyan">
+            <h2 id="founder" className="h1 text-banyan">
               {company.founder}
             </h2>
-            <p className="mt-4 text-xl font-semibold">{company.founderRole}</p>
+            <p className="mt-5 text-xl font-medium">{company.founderRole}</p>
             <p>{company.since}</p>
           </div>
           <div className={`grid content-start gap-4 ${founderPhoto ? "md:col-span-7 md:col-start-6" : "md:col-span-7"}`}>
@@ -79,11 +79,11 @@ export default function About() {
         </div>
 
         <div className="wrap mt-16 lg:mt-24">
-          <h2 className="h3">Career so far</h2>
+          <h2 className="h2">Career so far</h2>
           <ol className="mt-6">
             {timeline.map((t) => (
-              <li key={t.what} className="grid grid-cols-[7.2rem_1fr] gap-4 border-t border-line py-4 md:grid-cols-12 md:gap-12">
-                <span className="num text-xl font-semibold text-banyan md:col-span-3">{t.when}</span>
+              <li key={t.what} className="grid grid-cols-[7.2rem_1fr] gap-4 border-t border-line py-5 md:grid-cols-12 md:gap-12">
+                <span className="num text-xl font-medium text-banyan md:col-span-3">{t.when}</span>
                 <span className="text-xl leading-snug md:col-span-9">{t.what}</span>
               </li>
             ))}
@@ -91,7 +91,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section bg-mist" aria-label="Vision and mission">
+      <section className="section" aria-label="Vision and mission">
         <div className="wrap grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <h2 className="h3">Our vision</h2>
@@ -100,7 +100,7 @@ export default function About() {
               relationships with the people we serve.
             </p>
             <h2 className="h3 mt-12">Our motto</h2>
-            <p className="mt-4 text-[2rem] leading-[1.08] font-semibold text-banyan [font-stretch:84%] lg:text-[2.5rem]">
+            <p className="mt-4 font-display text-[1.75rem] leading-[1.3] text-banyan lg:text-[2.125rem]">
               {company.motto.split(". ").map((line, i, all) => (
                 <span key={line} className="block">
                   {line}
@@ -122,7 +122,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="areas">
+      <section className="section border-t border-line" aria-labelledby="areas">
         <div className="wrap">
           <h2 id="areas" className="h2">
             Areas we know
@@ -130,14 +130,14 @@ export default function About() {
           <dl className="mt-8 grid gap-x-12 md:grid-cols-2">
             {Object.entries(areasKnown).map(([city, places]) => (
               <div key={city} className="border-t border-line py-5">
-                <dt className="text-2xl font-semibold [font-stretch:84%]">{city}</dt>
+                <dt className="font-display text-2xl">{city}</dt>
                 <dd className="mt-2">{places.join(", ")}</dd>
               </div>
             ))}
           </dl>
 
           <h2 className="h2 mt-20">Developer and project experience</h2>
-          <p className="mt-5 max-w-3xl border-l-4 border-leaf pl-4 font-medium">{disclaimers.experience}</p>
+          <p className="lead mt-5 max-w-3xl">{disclaimers.experience}</p>
           <div className="mt-9 grid gap-12 md:grid-cols-[3fr_2fr]">
             {experience.map((e) => (
               <div key={e.city}>
@@ -145,7 +145,7 @@ export default function About() {
                 <ul className="mt-4">
                   {e.groups.map((g) => (
                     <li key={g.name} className="border-t border-line py-2.5">
-                      <span className="font-semibold">{g.name}</span>
+                      <span className="font-medium">{g.name}</span>
                       {g.projects.length > 0 && <span className="block text-soft">{g.projects.join(", ")}</span>}
                     </li>
                   ))}

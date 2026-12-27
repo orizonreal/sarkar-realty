@@ -41,7 +41,7 @@ export const services: Service[] = [
     art: "service-nri",
     text: "Personal assistance for non-resident Indians and high-net-worth buyers. If you live abroad, you can reach us on WhatsApp to ask about a project or plan a visit for when you are in India.",
     points: ["Project details on WhatsApp", "Help with a shortlist", "Site visits when you are in India"],
-    link: { href: "/contact", label: "Send us your number" },
+    link: { href: "/contact#video-call", label: "Book a video call" },
   },
   {
     id: "investment",

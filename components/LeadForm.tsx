@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { todayInIndia, validateLead, type LeadErrors, type LeadInput } from "@/lib/lead";
-import { budgets, countries, NOT_SURE, visitTimes } from "@/lib/lead-options";
+import { budgets, countries, meetOptions, NOT_SURE, visitTimes, type Meet } from "@/lib/lead-options";
+import { leadBudget } from "@/lib/needs";
+import { needsStore } from "@/lib/needsStore";
 import { track } from "@/lib/track";
 import { readUtm } from "@/lib/utm";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -18,6 +20,8 @@ interface Props {
   /** On project pages the project is already known, so that field is not shown. */
   project?: string;
   submit?: string;
+  /** A shorter form for the assistant, which already knows what the visitor wants. */
+  quick?: { meet: Meet; brochure?: boolean };
 }
 type Status = "idle" | "sending" | "failed" | "sent";
 const MIN_FILL_MS = 2600;
@@ -30,6 +34,7 @@ const read = (data: FormData, project?: string): LeadInput => {
     mobile: get("mobile"),
     interest: project ?? get("interest"),
     budget: get("budget"),
+    meet: get("meet"),
     visitDate: get("visitDate"),
     visitTime: get("visitTime"),
     consent: data.get("consent") === "on",
@@ -43,11 +48,13 @@ const asMessage = (v: LeadInput & { brochure: boolean }) =>
     `Mobile: ${v.country === "91" || v.mobile.startsWith("+") ? "" : `+${v.country} `}${v.mobile}`,
     `Interested in: ${v.interest}`,
     `Budget: ${v.budget}`,
-    (v.visitDate || v.visitTime) && `Preferred visit: ${[v.visitDate, v.visitTime].filter(Boolean).join(", ")}`,
+    `I would like: ${[meetOptions.find((m) => m.value === v.meet)?.label, v.visitDate, v.visitTime].filter(Boolean).join(", ")}`,
     v.brochure && "Please send me the brochure.",
   ]
     .filter(Boolean)
     .join("\n");
+
+const niceDate = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 function Field({ label, id, error, children }: { label: ReactNode; id: string; error?: string; children: ReactNode }) {
   return (
@@ -65,7 +72,7 @@ function Field({ label, id, error, children }: { label: ReactNode; id: string; e
   );
 }
 
-export function LeadForm({ form, groups, project, submit = "Request a site visit" }: Props) {
+export function LeadForm({ form, groups, project, submit = "Send my request", quick }: Props) {
   const uid = useId();
   const path = usePathname();
   const ref = useRef<HTMLFormElement>(null);
@@ -78,19 +85,39 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
   const countryRef = useRef<HTMLSelectElement>(null);
   useEarlyInput(countryRef, setCountry);
   const [failure, setFailure] = useState<(LeadInput & { brochure: boolean }) | null>(null);
+  const [sent, setSent] = useState("");
+  const [meet, setMeet] = useState<Meet>(quick?.meet ?? "visit");
+  const [budget] = useState(() => (quick ? leadBudget(needsStore.read()) : undefined));
   const brochureRef = useRef<HTMLInputElement>(null);
+  const budgetRef = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
     started.current = Date.now();
+    // The budget given to the home finder or the assistant during this visit, unless one is already chosen here.
+    const known = leadBudget(needsStore.read());
+    if (budgetRef.current && !budgetRef.current.value && known !== NOT_SURE) budgetRef.current.value = known;
+    // Picked before the scripts had loaded
+    const early = ref.current?.querySelector<HTMLInputElement>('input[name="meet"]:checked')?.value as Meet | undefined;
+    if (early) setMeet(early);
   }, []);
-  // "Ask for the brochure" links to #brochure, which ticks the box in this form.
+  // "Ask for the brochure" links to #brochure, which ticks the box. "Book a video call" links to #video-call.
   useEffect(() => {
     const tick = () => {
       if (window.location.hash === "#brochure" && brochureRef.current) brochureRef.current.checked = true;
+      if (window.location.hash === "#video-call") setMeet("video");
     };
     tick();
     window.addEventListener("hashchange", tick);
-    return () => window.removeEventListener("hashchange", tick);
+    // A second click on the same link does not change the address, so it is caught here.
+    const again = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('a[href$="#video-call"], a[href$="#brochure"]');
+      if (link) setTimeout(tick);
+    };
+    document.addEventListener("click", again);
+    return () => {
+      window.removeEventListener("hashchange", tick);
+      document.removeEventListener("click", again);
+    };
   }, []);
   useEffect(() => {
     if (status === "sent") done.current?.focus();
@@ -107,7 +134,7 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
   });
   const showErrors = (found: LeadErrors) => {
     setErrors(found);
-    const order: (keyof LeadInput)[] = ["name", "mobile", "interest", "budget", "visitDate", "visitTime", "consent"];
+    const order: (keyof LeadInput)[] = ["meet", "interest", "visitDate", "visitTime", "name", "mobile", "budget", "consent"];
     const first = order.find((key) => found[key]);
     if (first) (ref.current?.elements.namedItem(first) as HTMLElement | null)?.focus();
   };
@@ -117,9 +144,9 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
     if (status === "sending") return;
     const data = new FormData(e.currentTarget);
     const values = read(data, project);
-    const brochure = data.get("brochure") === "on";
+    const brochure = quick ? Boolean(quick.brochure) : data.get("brochure") === "on";
     // The form name is how the enquiry sheet shows that a brochure was asked for.
-    const sentAs = brochure ? "project-brochure" : form;
+    const sentAs = brochure && !quick ? "project-brochure" : form;
     const found = validateLead(values, project ? [project] : [...groups.flatMap((g) => g.options), NOT_SURE]);
     if (Object.keys(found).length) {
       showErrors(found);
@@ -146,6 +173,7 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
       });
       const body = await res.json().catch(() => null);
       if (res.ok && body?.ok === true) {
+        setSent([brochure && quick ? "Brochure" : meetOptions.find((m) => m.value === values.meet)?.label, values.interest, values.visitDate && niceDate(values.visitDate), values.visitTime].filter(Boolean).join(", "));
         setStatus("sent");
         track("form_sent", { place: sentAs, project: values.interest });
         return;
@@ -162,9 +190,10 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
 
   if (status === "sent") {
     return (
-      <div ref={done} tabIndex={-1} role="status" className="border-l-4 border-leaf py-2 pl-5">
-        <p className="text-2xl leading-tight font-semibold">Thank you. Your request has reached us.</p>
-        <p className="mt-2">If it is urgent, call now.</p>
+      <div ref={done} tabIndex={-1} role="status" className="border-y border-leaf py-6">
+        <p className="font-display text-3xl leading-tight">Request sent</p>
+        <p className="num mt-3">{sent}.</p>
+        <p className="mt-2">This is a request, not a confirmed booking. If it is urgent, call now.</p>
         <CallLink place={form} className="link link-row num" />
       </div>
     );
@@ -172,6 +201,72 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
 
   return (
     <form ref={ref} onSubmit={onSubmit} noValidate className="grid gap-5" aria-label={submit}>
+      {quick && (
+        <>
+          <input type="hidden" name="meet" value={quick.meet} />
+          <input type="hidden" name="budget" value={budget} />
+        </>
+      )}
+      <div role="radiogroup" aria-labelledby={id("meet-label")} className={quick ? "hidden" : ""}>
+        <p id={id("meet-label")} className="mb-2 font-medium">
+          What would you like?
+        </p>
+        <div className="grid grid-cols-3">
+          {meetOptions.map((m) => (
+            <label key={m.value} className="chip relative -ml-px flex min-h-[52px] items-center justify-center px-2 text-center first:ml-0">
+              <input
+                type="radio"
+                name="meet"
+                disabled={Boolean(quick)}
+                value={m.value}
+                checked={meet === m.value}
+                onChange={() => setMeet(m.value)}
+                className="absolute inset-0 size-full cursor-pointer appearance-none focus-visible:outline-none"
+              />
+              {m.label}
+            </label>
+          ))}
+        </div>
+      </div>
+      {!project && (
+        <Field label="Project or area" id={id("interest")} error={errors.interest}>
+          <select {...props("interest")} className="field" defaultValue="" required>
+            <option value="" disabled>
+              Choose one
+            </option>
+            {groups.map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.options.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </optgroup>
+            ))}
+            <option>{NOT_SURE}</option>
+          </select>
+        </Field>
+      )}
+      <div className={`grid gap-5 ${quick?.brochure ? "hidden" : ""} ${meet === "call" ? "" : "min-[400px]:grid-cols-2 min-[400px]:gap-4"}`}>
+        {meet !== "call" && (
+          <Field label="Date" id={id("visitDate")} error={errors.visitDate}>
+            <input
+              {...props("visitDate")}
+              className="field"
+              type="date"
+              onFocus={(e) => {
+                e.currentTarget.min = todayInIndia();
+              }}
+            />
+          </Field>
+        )}
+        <Field label={meet === "call" ? "Best time to call" : "Time of day"} id={id("visitTime")} error={errors.visitTime}>
+          <select {...props("visitTime")} className="field" defaultValue="">
+            <option value="">Any time</option>
+            {visitTimes.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </Field>
+      </div>
       <Field label="Name" id={id("name")} error={errors.name}>
         <input {...props("name")} className="field" type="text" autoComplete="name" maxLength={80} required />
       </Field>
@@ -201,25 +296,9 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
           <input {...props("mobile")} className="field num" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required />
         </div>
       </Field>
-      {!project && (
-        <Field label="Project or area" id={id("interest")} error={errors.interest}>
-          <select {...props("interest")} className="field" defaultValue="" required>
-            <option value="" disabled>
-              Choose one
-            </option>
-            {groups.map((g) => (
-              <optgroup key={g.label} label={g.label}>
-                {g.options.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </optgroup>
-            ))}
-            <option>{NOT_SURE}</option>
-          </select>
-        </Field>
-      )}
+      {!quick && (
       <Field label="Budget" id={id("budget")} error={errors.budget}>
-        <select {...props("budget")} className="field" defaultValue="" required>
+        <select {...props("budget")} ref={budgetRef} className="field" defaultValue="" required>
           <option value="" disabled>
             Choose one
           </option>
@@ -228,37 +307,9 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
           ))}
         </select>
       </Field>
+      )}
 
-      <details className="group border-y border-line" open={Boolean(errors.visitDate || errors.visitTime) || undefined}>
-        <summary className="flex min-h-[52px] items-center justify-between font-medium text-banyan">
-          Add a preferred date and time
-          <span aria-hidden="true" className="text-2xl leading-none group-open:rotate-45">
-            +
-          </span>
-        </summary>
-        <div className="grid gap-4 pt-1 pb-5 min-[420px]:grid-cols-2">
-          <Field label="Date" id={id("visitDate")} error={errors.visitDate}>
-            <input
-              {...props("visitDate")}
-              className="field"
-              type="date"
-              onFocus={(e) => {
-                e.currentTarget.min = todayInIndia();
-              }}
-            />
-          </Field>
-          <Field label="Time of day" id={id("visitTime")} error={errors.visitTime}>
-            <select {...props("visitTime")} className="field" defaultValue="">
-              <option value="">Any time</option>
-              {visitTimes.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </details>
-
-      {project && (
+      {project && !quick && (
         <label className="flex min-h-11 items-center gap-3 leading-snug">
           <input ref={brochureRef} type="checkbox" name="brochure" className="check" />
           Please send me the brochure
@@ -291,7 +342,7 @@ export function LeadForm({ form, groups, project, submit = "Request a site visit
       </div>
 
       {status === "failed" && failure && (
-        <div ref={failed} tabIndex={-1} role="alert" className="border-l-4 border-error py-1 pl-4">
+        <div ref={failed} tabIndex={-1} role="alert" className="border border-error p-4">
           <p className="font-semibold">We could not send your request.</p>
           <p className="mt-1">Your details are still here. Try again, or send them on WhatsApp.</p>
           {/* A button, not a link, so analytics tools never see a URL with personal details in it. */}

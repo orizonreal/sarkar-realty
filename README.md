@@ -1,6 +1,6 @@
 # Sarkar Realty website
 
-Next.js (App Router), TypeScript and Tailwind CSS. Every page is static. The only server code is the enquiry endpoint, `/api/lead`.
+Next.js (App Router), TypeScript and Tailwind CSS. Every page is static. The only server code is the enquiry endpoint, `/api/lead`, and the optional AI helper for the assistant, `/api/assistant`.
 
 ## Run it on your computer
 
@@ -17,6 +17,7 @@ Open http://localhost:3000. For the real, fast version run `npm run build`, then
 | `npm run typecheck` and `npm run lint` | Code checks |
 | `npm test` | Browser tests at 360, 390, 768 and 1440px. Run `npx playwright install chromium webkit` once, and `npm run build` first |
 | `npm run check:launch` | Lists what is still missing. Fails while anything essential is open |
+| `npm run screens` | Saves full-page pictures of every page, the home finder and the assistant in `screenshots/final`. Start the site first |
 
 ## Settings
 
@@ -29,7 +30,15 @@ Copy `.env.example` to `.env.local`, or set these in your hosting dashboard.
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics 4 ID. Nothing loads if empty |
 | `NEXT_PUBLIC_META_PIXEL_ID` | No | Meta Pixel ID. Nothing loads if empty |
 
-The two `NEXT_PUBLIC_` values are read when the site is built, so rebuild after changing them. The privacy page changes to match.
+| `ANTHROPIC_API_KEY` | No | Lets the assistant ask Claude about messages it cannot read. Keep it private |
+| `ASSISTANT_DAILY_USD` | No | Most the assistant may spend in a day, per server. 1 US dollar if empty |
+| `ASSISTANT_MODEL` | No | `claude-opus-5-6` if empty. `claude-haiku-5-5` costs much less |
+
+Set all of these **before the build**, and build again after changing one. The privacy page changes to match.
+
+## Hidden from Google until it is complete
+
+`lib/launch.ts` lists what must be in place: agent RERA numbers, email, office address and the enquiry settings. While anything on it is missing, every page carries `noindex`, both in the page and as an `X-Robots-Tag` header, and `npm run check:launch` fails. Fill in `content/company.ts` and the settings, then build again. Nothing else needs to be switched.
 
 ### Send enquiries to a Google Sheet
 
@@ -37,11 +46,20 @@ Follow [google-sheet/SETUP.md](google-sheet/SETUP.md). The script to paste is [g
 
 The website sends the secret inside the message, never in the address and never to the browser. The script saves the row, reads it back, and only then answers with the enquiry's own ID. The visitor sees "Thank you" only when that ID comes back. Anything else, including a plain "200 OK", counts as failure, and the visitor is offered WhatsApp instead. An alert email that cannot be sent does not stop the enquiry from being saved.
 
-The **Form** column shows where the enquiry came from: `home-visit`, `contact`, `project-enquiry`, or `project-brochure` when the person asked for the brochure.
+The **Form** column shows where the enquiry came from: `home-visit`, `contact`, `project-enquiry`, `project-brochure` when the person asked for the brochure, or `Chatbot: visit`, `Chatbot: video call`, `Chatbot: callback` and `Chatbot: brochure`. A video call or a call back is written in the **Visit time** column, for example "Video call, Evening".
 
 `npm test` runs the real `Code.gs` against a small stand-in for Google (`tests/mock-sheet.mjs`).
 
 The spam limit (8 enquiries per visitor in 10 minutes) is held in memory, so each server instance counts separately. If you get heavy spam, add a rate limit rule for `/api/lead` at your host or CDN too. The site reads the visitor address from `x-real-ip` or `x-forwarded-for`, which your host must set.
+
+## Sarkar Realty Assistant
+
+- It opens only when someone presses a button, and its code loads only then.
+- `lib/assistant/understand.ts` reads a message: spelling mistakes, budgets such as "under 1 cr", and common Hindi and Bengali words in English letters. Add a new word to the lists at the top.
+- `lib/assistant/reply.ts` holds every sentence it can say. Facts come from `content/projects.ts`, so a changed price is right in the chat too. It refuses to promise discounts, returns, loan approval or availability, and gives no legal, tax or investment advice.
+- Answers such as area and budget are kept in the browser tab only. Conversations are not stored anywhere.
+
+**Optional AI.** With `ANTHROPIC_API_KEY` set, a message the rules cannot read goes to `/api/assistant`. Claude only says which subject, area, size or budget the message is about, from fixed lists. It never writes the answer. Limits: 200 characters a message, 6 messages a minute and 40 a day for each visitor, and the daily spend above. These are counted in memory on each server, so also set a monthly spend limit in the Claude Console. If the AI is slow, refuses or fails, the visitor sees buttons instead. The default model needs 30-day data retention to be on in your Claude Console organisation.
 
 ## Add a project
 
@@ -53,19 +71,20 @@ The spam limit (8 enquiries per visitor in 10 minutes) is held in memory, so eac
 | `01-front-gate.jpg`, `02-pool.jpg` | Gallery. The first picture leads the project page and the lists |
 | A name with `photo` or `actual` in it | A real photograph. **All other pictures are labelled "Artist's impression"** |
 | A name with `plan` in it, such as `plan-3-bhk.png` | Floor plan with pinch zoom |
-| `captions.json` | For each file name: `caption`, `alt` (what the picture shows), `group` for floor plans (a tower or size) and `showcase: true` for the home page picture. Its order is the order on the page. Without it, the file name becomes the caption |
+| `captions.json` | For each file name: `caption`, `alt` (what the picture shows), and `group` for floor plans (a tower or size). Write the home type in a plan's caption, such as "3 BHK + 2T": the page sorts plans by it. Its order is the order on the page. Without it, the file name becomes the caption |
 
 Brochures are not published. "Ask for the brochure" opens the enquiry form with the brochure box ticked. A PDF left in the folder is ignored, and `npm run media` says so.
 
-3. Run `npm run build`. The project appears in the budget line, filters, home page, sitemap and forms.
+3. Run `npm run build`. The project appears in the home page, budget line, filters, compare page, assistant, sitemap and forms.
 
-Set `published: false` to hide a project. If you add a project in a new part of the city, add the area to `content/areas.ts` and `content/types.ts`. A price above ₹2.5 crore or below ₹40 lakh needs a wider scale in `lib/budget.ts`. The words "six projects" are written in `app/page.tsx` and `app/projects/page.tsx`.
+Set `published: false` to hide a project. If you add a project in a new part of the city, add the area to `content/areas.ts` and `content/types.ts`. A price above ₹2.5 crore or below ₹40 lakh needs a wider scale in `lib/budget.ts`. The words "six projects" are written in `app/projects/page.tsx`. The large home on the home page is chosen in `app/page.tsx`.
 
 ## Other content
 
 - Company details, RERA agent numbers, email, address and social links: `content/company.ts`. Values set to `null` are hidden on the site and listed by `check:launch`
 - Services: `content/services.ts`. Buyer's guide: `content/guide.ts`
 - Founder photo: save it as `assets-source/brand/founder.jpg`
+- Hero picture: `HERO` at the top of `scripts/media.mjs`. Use a file at least 1,920px wide
 - Luxury service art: add `service-luxury-400.webp` and `service-luxury-800.webp` to `assets-source/art/`
 
 ## Put it online
@@ -74,10 +93,10 @@ Any host that runs Next.js works.
 
 1. Run `npm run check:launch` and clear the "must fix" list.
 2. Push the project to a private Git repository and import it at your host, or run `npm ci && npm run build && npm start` on a Node server behind HTTPS.
-3. Set the environment variables, then deploy.
+3. Set the environment variables, then build and deploy.
 4. Send a test enquiry and check that it arrives.
 5. Point `sarkar-realty.com` at the host, redirect `www` to it, and submit `https://sarkar-realty.com/sitemap.xml` in Google Search Console.
 
-## Font
+## Fonts
 
-Anek Latin, SIL Open Font License (`app/fonts/OFL.txt`). The file contains only the characters the site uses. A new symbol, or an accented letter other than é, will show in a system font until the file is remade.
+Headings are in Marcellus and everything else is in Anek Latin, both under the SIL Open Font License (`app/fonts/OFL.txt`). Marcellus has no rupee sign, so never set a price in it. The Anek file contains only the characters the site uses. A new symbol, or an accented letter other than é, will show in a system font until the file is remade.

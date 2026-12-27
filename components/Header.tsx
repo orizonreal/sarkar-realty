@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { CallLink } from "@/components/CallLink";
+import { SavedLink } from "@/components/SavedLink";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { CloseIcon, MenuIcon, PhoneIcon } from "@/components/icons";
 import { nav } from "@/lib/nav";
@@ -29,13 +30,13 @@ export function Header() {
           <img src="/brand/logo.svg" alt="" width={187} height={46} className="hidden h-[46px] w-auto lg:block" />
         </Link>
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex gap-1 xl:gap-3">
+          <ul className="flex xl:gap-2">
             {nav.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   aria-current={path === n.href ? "page" : undefined}
-                  className="flex min-h-11 items-center px-3 font-medium decoration-leaf decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+                  className="flex min-h-11 items-center px-2.5 font-medium decoration-leaf decoration-1 underline-offset-8 xl:px-3 hover:underline aria-[current=page]:underline"
                 >
                   {n.label}
                 </Link>
@@ -43,12 +44,13 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-1 lg:gap-5">
-          <CallLink place="header" className="num hidden min-h-11 items-center font-semibold text-banyan hover:underline xl:flex" />
-          <Link href="/contact#visit" className="btn btn-solid max-lg:hidden">
-            Book a site visit
+        <div className="flex items-center gap-1 lg:gap-4">
+          <CallLink place="header" className="num hidden min-h-11 items-center font-semibold whitespace-nowrap text-banyan hover:underline xl:flex" />
+          <SavedLink />
+          <Link href="/contact#visit" className="btn btn-solid px-5 whitespace-nowrap max-lg:hidden">
+            Book a visit
           </Link>
-          <CallLink place="header" label="Call Sarkar Realty" className="flex size-11 items-center justify-center text-banyan lg:hidden">
+          <CallLink place="header" label="Call Sarkar Realty" className="hidden size-11 items-center justify-center text-banyan md:flex lg:hidden">
             <PhoneIcon />
           </CallLink>
           <button
@@ -83,7 +85,7 @@ export function Header() {
                   href={n.href}
                   onClick={close}
                   aria-current={path === n.href ? "page" : undefined}
-                  className="flex min-h-15 items-center text-3xl font-semibold [font-stretch:84%] aria-[current=page]:text-banyan"
+                  className="flex min-h-15 items-center font-display text-[1.75rem] aria-[current=page]:text-banyan"
                 >
                   {n.label}
                 </Link>

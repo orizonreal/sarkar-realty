@@ -1,8 +1,23 @@
-import Image from "next/image";
-import type { Photo } from "@/lib/projects";
+import type { Photo } from "@/lib/cards";
+import { Picture } from "@/components/Picture";
 
 /** A project picture, or a plain Mist name plate for a new project that has none yet. */
-export function ProjectPhoto({ name, photo, sizes, className = "", eager }: { name: string; photo: Photo | null; sizes: string; className?: string; eager?: boolean }) {
+export function ProjectPhoto({
+  name,
+  photo,
+  sizes,
+  className = "",
+  position,
+  eager,
+}: {
+  name: string;
+  photo: Photo | null;
+  sizes: string;
+  className?: string;
+  /** CSS object-position, for tight crops. */
+  position?: string;
+  eager?: boolean;
+}) {
   if (!photo) {
     return (
       <div aria-hidden="true" className={`plate flex items-end bg-mist p-5 text-banyan ${className}`}>
@@ -11,13 +26,13 @@ export function ProjectPhoto({ name, photo, sizes, className = "", eager }: { na
     );
   }
   return (
-    <div className={`relative overflow-hidden bg-mist ${className}`}>
-      <Image src={photo.src} alt={`${name}: ${photo.alt}`} fill sizes={sizes} quality={70} preload={eager} className="object-cover" />
+    <div className={`zoom relative overflow-hidden bg-mist ${className}`}>
+      <Picture photo={photo} alt={`${name}: ${photo.alt}`} sizes={sizes} eager={eager} className="absolute inset-0 size-full object-cover" style={position ? { objectPosition: position } : undefined} />
       {photo.impression && <Impression />}
     </div>
   );
 }
 
 export const Impression = () => (
-  <span className="absolute bottom-0 left-0 bg-white px-2 py-1 text-sm leading-tight text-ink">Artist&apos;s impression</span>
+  <span className="absolute bottom-0 left-0 bg-white px-2.5 py-1 text-sm leading-tight text-ink">Artist&apos;s impression</span>
 );

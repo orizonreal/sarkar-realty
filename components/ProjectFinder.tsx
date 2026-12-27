@@ -2,15 +2,17 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import type { ProjectCard } from "@/lib/projects";
-import { applyFilters, budgetOptions, filterQuery, homeOptions, parseFilters, type Filters } from "@/lib/filters";
+import type { ProjectCard } from "@/lib/cards";
+import { BANDS } from "@/lib/budget";
+import { applyFilters, filterQuery, parseFilters, type Filters } from "@/lib/filters";
 import { plural } from "@/lib/format";
+import { homeChoices } from "@/lib/needs";
 import { ProjectList } from "@/components/ProjectList";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { CloseIcon, FilterIcon } from "@/components/icons";
 
 type Area = { id: string; name: string; places: string };
-const EMPTY: Filters = { area: "", homes: "", budget: 0 };
+const EMPTY: Filters = { area: "", homes: "", budget: "" };
 
 function Choice({ legend, name, value, options, onPick }: {
   legend: string;
@@ -22,7 +24,7 @@ function Choice({ legend, name, value, options, onPick }: {
   return (
     // Not a fieldset: WebKit keeps a legend above the choices instead of beside them.
     <div role="radiogroup" aria-labelledby={`${name}-label`} className="md:flex md:items-baseline md:gap-3">
-      <p id={`${name}-label`} className="mb-2 font-semibold md:mb-0">
+      <p id={`${name}-label`} className="mb-2 font-medium md:mb-0 md:w-16">
         {legend}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -75,7 +77,7 @@ export function ProjectFinder({ projects, areas }: { projects: ProjectCard[]; ar
   const applyEarly = useEffectEvent((change: Partial<Filters>) => set(change));
   useEffect(() => {
     const picked = (key: string) => bar.current?.querySelector<HTMLInputElement>(`input[name="bar-${key}"]:checked`)?.value;
-    const early = Object.entries({ area: picked("area"), homes: picked("homes"), budget: Number(picked("budget")) }).filter(([, v]) => v);
+    const early = Object.entries({ area: picked("area"), homes: picked("homes"), budget: picked("budget") }).filter(([, v]) => v);
     if (!early.length) return;
     const later = setTimeout(() => applyEarly(Object.fromEntries(early)));
     return () => clearTimeout(later);
@@ -84,13 +86,13 @@ export function ProjectFinder({ projects, areas }: { projects: ProjectCard[]; ar
   const fields = (prefix: string) => (
     <>
       <Choice legend="Area" name={`${prefix}-area`} value={filters.area} options={areas.map((a) => ({ value: a.id, label: a.name }))} onPick={(v) => set({ area: v as Filters["area"] })} />
-      <Choice legend="Homes" name={`${prefix}-homes`} value={filters.homes} options={homeOptions} onPick={(v) => set({ homes: v as Filters["homes"] })} />
+      <Choice legend="Homes" name={`${prefix}-homes`} value={filters.homes} options={homeChoices} onPick={(v) => set({ homes: v as Filters["homes"] })} />
       <Choice
         legend="Budget"
         name={`${prefix}-budget`}
-        value={filters.budget ? String(filters.budget) : ""}
-        options={budgetOptions.map((b) => ({ value: String(b.value), label: b.label }))}
-        onPick={(v) => set({ budget: Number(v) })}
+        value={filters.budget}
+        options={BANDS.map((b) => ({ value: b.id, label: b.label }))}
+        onPick={(v) => set({ budget: v })}
       />
     </>
   );
@@ -152,12 +154,15 @@ export function ProjectFinder({ projects, areas }: { projects: ProjectCard[]; ar
       ) : (
         <div className="border-t border-line py-10">
           <h2 className="h3">No project matches all of these</h2>
-          <p className="mt-3 max-w-xl">Try a wider budget or another area, or ask Monotosh on WhatsApp.</p>
+          <p className="mt-3 max-w-xl">Try another budget or area, or ask us.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" className="btn btn-solid" onClick={() => set(EMPTY)}>
               Clear filters
             </button>
-            <WhatsAppLink place="filters_empty">Ask on WhatsApp</WhatsAppLink>
+            <button type="button" className="btn btn-line" data-open="ask" data-topic="find">
+              Not sure? Ask us
+            </button>
+            <WhatsAppLink place="filters_empty">WhatsApp</WhatsAppLink>
           </div>
         </div>
       )}

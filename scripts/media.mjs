@@ -9,6 +9,16 @@ const OUT = "public";
 const IMAGE = /\.(jpe?g|png|webp|avif)$/i;
 const MAX_PHOTO = 2400;
 const MAX_PLAN = 3200; // plans are zoomed, so they keep more detail
+const WIDTHS = { photo: [480, 800, 1200, 1800], plan: [480, 900, 1500] };
+
+// The home page picture: one file for wide screens and its own upright crop for phones (in source pixels).
+// The Spacia pool picture was the first choice, but it is 1440px wide and goes soft on a 1920px screen.
+const HERO = {
+  slug: "crown-at-aquaview",
+  file: "04-crown-across-the-water.webp",
+  wide: { widths: [1024, 1440, 1836] },
+  phone: { crop: { left: 1150, top: 0, width: 686, height: 1223 }, widths: [480, 686] },
+};
 
 const list = async (dir) => {
   try {
@@ -85,6 +95,37 @@ async function webImage(from, to, max) {
   return { width, height };
 }
 
+/**
+ * Smaller copies in AVIF and WebP, made here once instead of on the first visit, so no visitor waits for a
+ * picture to be resized. Never larger than the original. Not kept in Git: the build makes them.
+ */
+await mkdir(`${OUT}/media`, { recursive: true });
+const made = new Set();
+async function copies(from, name, widths, crop) {
+  const source = crop?.width ?? (await sharp(from).metadata()).width;
+  const wanted = widths.filter((w) => w < source * 0.92);
+  if (wanted.length < widths.length) wanted.push(Math.min(source, widths[wanted.length]));
+  await Promise.all(
+    wanted.flatMap((w) =>
+      ["avif", "webp"].map(async (type) => {
+        const to = `${OUT}/media/${name}-${w}.${type}`;
+        made.add(`${name}-${w}.${type}`);
+        if (await fresh(from, to)) return;
+        let image = sharp(from).rotate();
+        if (crop) image = image.extract(crop);
+        image = image.resize({ width: w, withoutEnlargement: true });
+        await (type === "avif" ? image.avif({ quality: 56, effort: 2 }) : image.webp({ quality: 76, effort: 4 })).toFile(to);
+      }),
+    ),
+  );
+  return wanted;
+}
+/** A tiny soft preview that shows until the picture arrives, instead of an empty box. */
+const preview = async (from, crop) => {
+  const image = crop ? sharp(from).extract(crop) : sharp(from);
+  return `data:image/webp;base64,${(await image.resize(20).webp({ quality: 40 }).toBuffer()).toString("base64")}`;
+};
+
 // "01-front-gate" -> "Front gate", "plan-2-bhk" -> "2 BHK". Used when captions.json has no entry.
 const captionFromName = (id) =>
   id
@@ -118,10 +159,12 @@ await Promise.all(
       const size = await webImage(`${SOURCE}/${slug}/${name}`, `${dir}/${id}.webp`, isPlan ? MAX_PLAN : MAX_PHOTO);
       keep.add(`${slug}/${id}.webp`);
       const caption = note.caption ?? captionFromName(id);
-      const item = { src: `/projects-media/${slug}/${id}.webp`, ...size, caption, alt: note.alt ?? caption };
-      if (isPlan) entry.plans.push({ ...item, group: note.group ?? "" });
+      const file = `${dir}/${id}.webp`;
+      const widths = await copies(file, `${slug}-${id}`, isPlan ? WIDTHS.plan : WIDTHS.photo);
+      const item = { src: `/projects-media/${slug}/${id}.webp`, ...size, name: `${slug}-${id}`, widths, caption, alt: note.alt ?? caption };
+      if (isPlan) entry.plans.push({ ...item, group: note.group ?? "", ...(note.homes && { homes: note.homes }) });
       // Anything not named as a real photo is labelled as an artist's impression, which is the safe default.
-      else entry.photos.push({ ...item, impression: !/photo|actual/i.test(name), ...(note.showcase && { showcase: true }) });
+      else entry.photos.push({ ...item, impression: !/photo|actual/i.test(name), preview: await preview(file) });
     }
     for (const name of files) {
       if (!IMAGE.test(name) && !/\.(txt|json)$/i.test(name)) console.warn(`media: not published: ${SOURCE}/${slug}/${name}`);
@@ -133,7 +176,19 @@ for (const { name: slug } of await list(`${OUT}/projects-media`))
   for (const { name } of await list(`${OUT}/projects-media/${slug}`))
     if (!keep.has(`${slug}/${name}`)) await rm(`${OUT}/projects-media/${slug}/${name}`, { force: true });
 
+const heroFile = `${OUT}/projects-media/${HERO.slug}/${HERO.file}`;
+const hero = {
+  slug: HERO.slug,
+  wide: { name: "hero-wide", widths: await copies(heroFile, "hero-wide", HERO.wide.widths) },
+  phone: { name: "hero-phone", widths: await copies(heroFile, "hero-phone", HERO.phone.widths, HERO.phone.crop), width: HERO.phone.crop.width, height: HERO.phone.crop.height },
+};
+if (founder) founder = { ...founder, name: "founder", widths: await copies(`${OUT}/brand/founder.webp`, "founder", WIDTHS.photo) };
+for (const { name } of await list(`${OUT}/media`)) if (!made.has(name)) await rm(`${OUT}/media/${name}`, { force: true });
+
 const sorted = Object.fromEntries(slugs.map((s) => [s, projects[s]]));
-await writeFile("content/media.generated.json", JSON.stringify({ art, founder, projects: sorted }, null, 2) + "\n");
+await writeFile("content/media.generated.json", JSON.stringify({ art, founder, hero, projects: sorted }, null, 2) + "\n");
+// Main pictures on their own: a small file for the tools that load in the browser.
+const covers = Object.fromEntries(slugs.map((s) => [s, projects[s].photos[0] ?? null]));
+await writeFile("content/covers.generated.json", JSON.stringify(covers, null, 2) + "\n");
 const count = (key) => Object.values(sorted).reduce((n, p) => n + p[key].length, 0);
 console.log(`media: ${Object.keys(art).length} art pieces, ${count("photos")} project pictures, ${count("plans")} floor plans`);
