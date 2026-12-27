@@ -1,24 +1,24 @@
 import type { Photo } from "@/lib/cards";
 
-export interface PlanGroup {
-  label: string;
-  plans: Photo[];
-}
-const WHOLE = "Whole floors";
-const SITE = "Site plan";
+const SIZE = /\d BHK(?: \+ \d+T)?(?: \+ servant quarter)?/g;
+const sizesIn = (text: string) => text.match(SIZE) ?? [];
 
-/** Floor plans by home type, read from their captions. A floor that holds several types appears under each. */
-export function plansByHome(plans: Photo[]): PlanGroup[] {
-  const groups = new Map<string, Photo[]>();
-  for (const plan of plans) {
-    const types = [...new Set([...plan.caption.matchAll(/\d BHK(?: \+ \d+T)?/g)].map((m) => m[0]))];
-    const keys = types.length ? types : [/site/i.test(plan.caption) ? SITE : WHOLE];
+/** "3 BHK + 2T" -> "3 BHK, 2 toilets" */
+export const homeLabel = (name: string) => name.replace(/ \+ (\d+)T/, ", $1 toilets").replace(" + ", ", ").replace(/ \(G\+1.*\)/, "");
+
+/**
+ * The floor plans that belong to one home type, read from their captions. Whole floors of the same tower and the
+ * site plan follow. When no caption names this type, every plan of the project is shown.
+ */
+export function plansForHome(name: string, all: string[], plans: Photo[]): Photo[] {
+  const size = sizesIn(name)[0];
+  const others = all.filter((x) => x !== name).flatMap(sizesIn);
+  const own = plans.filter((p) => sizesIn(p.caption).some((s) => s === size || (s.startsWith(`${size} +`) && !others.includes(s))));
+  const towers = new Set(own.map((p) => p.group));
+  const shared = plans.filter((p) => !sizesIn(p.caption).length && (towers.has(p.group) || /site/i.test(p.caption)));
+  return (own.length ? [...own, ...shared] : plans).map((p) => ({
+    ...p,
     // "Unit A, 3 BHK + 2T" needs its tower beside it once towers are mixed
-    const tower = /^Tower/.test(plan.group ?? "") && !plan.caption.startsWith("Tower") ? `${plan.group}. ` : "";
-    for (const key of keys) groups.set(key, [...(groups.get(key) ?? []), { ...plan, caption: `${tower}${plan.caption}` }]);
-  }
-  const rank = (label: string) => (label === SITE ? "z" : label === WHOLE ? "y" : label);
-  const list = [...groups].map(([label, items]) => ({ label, plans: items })).sort((a, b) => rank(a.label).localeCompare(rank(b.label)));
-  // Without home types in the captions, one list is clearer than buttons
-  return list.some((g) => /BHK/.test(g.label)) ? list : [{ label: "", plans }];
+    caption: /^Tower/.test(p.group ?? "") && !p.caption.startsWith("Tower") ? `${p.group}. ${p.caption}` : p.caption,
+  }));
 }

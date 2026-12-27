@@ -7,7 +7,7 @@ import { formatRupees } from "@/lib/format";
 import { track } from "@/lib/track";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-export type CostHome = Pick<ProjectCard, "slug" | "name" | "homePrices" | "priceNote" | "taxNote">;
+export type CostHome = Pick<ProjectCard, "slug" | "name" | "priceNote" | "taxNote"> & { homePrices: { tag: string; label: string; from: number | null }[] };
 
 export const Labelled = ({ id, label, wide, children }: { id: string; label: string; wide?: boolean; children: ReactNode }) => (
   <div className={`min-w-0 ${wide ? "col-span-full" : ""}`}>
@@ -21,7 +21,9 @@ export const Labelled = ({ id, label, wide, children }: { id: string; label: str
 /** Price, then taxes and charges, then the loan and its EMI. Rates are never filled in for the buyer. */
 export function CostPlanner({ homes, start }: { homes: CostHome[]; start?: string }) {
   const uid = useId();
-  const options = homes.flatMap((p) => p.homePrices.filter((h) => h.from !== null && !(h.tag === "3" && p.homePrices.some((x) => x.tag === "bungalow"))).map((h) => ({ id: `${p.slug}:${h.tag}`, label: `${p.name}, ${h.tag === "bungalow" ? "bungalow" : h.label}`, price: h.from!, project: p })));
+  const options = homes.flatMap((p) => p.homePrices.filter((h) => h.from !== null && !(h.tag === "3" && p.homePrices.some((x) => x.tag === "bungalow"))).map((h) => ({ id: `${p.slug}:${h.tag}`, label: h.tag === "bungalow" ? "bungalow" : h.label, price: h.from!, project: p })));
+  // On a project's own page its name goes without saying
+  const full = (o: (typeof options)[number]) => `${o.project.name}, ${o.label}`;
   const first = options.find((o) => o.id.startsWith(`${start ?? ""}:`)) ?? options[0];
   const [home, setHome] = useState(first?.id ?? "");
   const [c, setC] = useState<CostInput>({ ...emptyCost, price: first ? String(first.price) : "" });
@@ -68,7 +70,7 @@ export function CostPlanner({ homes, start }: { homes: CostHome[]; start?: strin
 
   const message = [
     "Hello Monotosh, please check this cost estimate:",
-    chosen ? chosen.label : "My own figures",
+    chosen ? full(chosen) : "My own figures",
     `Price ${formatRupees(r.price)}`,
     ...r.extras.map((e) => `${e.label} ${formatRupees(e.amount)}`),
     `Total ${formatRupees(r.total)}`,
@@ -97,7 +99,7 @@ export function CostPlanner({ homes, start }: { homes: CostHome[]; start?: strin
               <option value="">My own price</option>
               {options.map((o) => (
                 <option key={o.id} value={o.id}>
-                  {o.label}
+                  {homes.length > 1 ? full(o) : o.label}
                 </option>
               ))}
             </select>

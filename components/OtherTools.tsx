@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { affordable, areaUnits, convertArea, decimal, digits, grouped } from "@/lib/cost";
 import { formatPrice } from "@/lib/format";
 import { useEarlyInput } from "@/lib/useEarlyInput";
@@ -11,19 +11,22 @@ import { Labelled } from "@/components/CostPlanner";
 export function Affordability() {
   const uid = useId();
   const [v, setV] = useState({ emi: "", own: "", rate: "", years: "20" });
-  const refs = { emi: useRef<HTMLInputElement>(null), own: useRef<HTMLInputElement>(null), rate: useRef<HTMLInputElement>(null), years: useRef<HTMLInputElement>(null) };
+  const emiRef = useRef<HTMLInputElement>(null);
+  const ownRef = useRef<HTMLInputElement>(null);
+  const rateRef = useRef<HTMLInputElement>(null);
+  const yearsRef = useRef<HTMLInputElement>(null);
   const change = (key: keyof typeof v) => (text: string) =>
     setV((now) => ({ ...now, [key]: key === "rate" ? decimal(text).slice(0, 5) : key === "years" ? digits(text).slice(0, 2) : digits(text) }));
-  useEarlyInput(refs.emi, change("emi"));
-  useEarlyInput(refs.own, change("own"));
-  useEarlyInput(refs.rate, change("rate"));
-  useEarlyInput(refs.years, change("years"));
+  useEarlyInput(emiRef, change("emi"));
+  useEarlyInput(ownRef, change("own"));
+  useEarlyInput(rateRef, change("rate"));
+  useEarlyInput(yearsRef, change("years"));
   const complete = Object.values(v).every((x) => x !== "");
   const budget = complete ? affordable(Number(v.emi), Number(v.own), Number(v.rate), Number(v.years)) : null;
-  const field = (key: keyof typeof v, label: string, placeholder: string) => (
+  const field = (key: keyof typeof v, ref: RefObject<HTMLInputElement | null>, label: string, placeholder: string) => (
     <Labelled id={`${uid}-${key}`} label={label}>
       <input
-        ref={refs[key]}
+        ref={ref}
         id={`${uid}-${key}`}
         data-afford={key}
         className="field num"
@@ -39,10 +42,10 @@ export function Affordability() {
     <form onSubmit={(e) => e.preventDefault()} aria-label="What can I afford?" className="needs-js calc">
       <div className="calc-in">
         <div className="form-grid">
-          {field("emi", "Monthly EMI you can pay, ₹", "For example, 45,000")}
-          {field("own", "Your own money, ₹", "For example, 15,00,000")}
-          {field("rate", "Bank's interest rate, %", "Bank's rate")}
-          {field("years", "Years", "")}
+          {field("emi", emiRef, "Monthly EMI you can pay, ₹", "For example, 45,000")}
+          {field("own", ownRef, "Your own money, ₹", "For example, 15,00,000")}
+          {field("rate", rateRef, "Bank's interest rate, %", "Bank's rate")}
+          {field("years", yearsRef, "Years", "")}
         </div>
       </div>
       <div className="calc-out on-green num">

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { guides } from "../content/guides";
 import { projects } from "../content/projects";
 import { isPhone } from "./helpers";
 
@@ -9,7 +10,7 @@ const WB_NOTE = "Registered to Monotosh Sarkar. Valid until 9 March 2030.";
 const MH_NOTE = "Registered to Sarkar Realtor Monotosh Sarkar. Valid until 17 December 2031.";
 const ADDRESS = "P97 Kanungo Park, Kolkata 700084, West Bengal";
 const MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`;
-const PAGES = ["/", "/projects", ...projects.map((p) => `/projects/${p.slug}`), "/compare", "/services", "/buyers-guide", "/about", "/contact", "/privacy", "/terms"];
+const PAGES = ["/", "/projects", ...projects.map((p) => `/projects/${p.slug}`), "/compare", "/services", "/buyers-guide", "/about", "/contact", "/privacy", "/terms", "/sell", "/saved", "/areas/north-kolkata", "/areas/pune", ...guides.map((g) => `/guides/${g.slug}`)];
 
 const text = async (l: Locator) => (await l.evaluate((el) => el.textContent ?? "")).replace(/[\u200b\u2060]/g, "").replace(/\s+/g, " ");
 /** All words of the page, without its scripts. */
@@ -27,11 +28,11 @@ test("both agent numbers and the office address are exact on every page", async 
   test.slow();
   for (const path of PAGES) {
     await page.goto(path);
-    const footer = await text(page.locator("footer"));
+    const footer = await text(page.getByRole("contentinfo"));
     expect(footer, path).toContain(`Agent RERA, West Bengal: ${WB}`);
     expect(footer, path).toContain(`Agent RERA, Maharashtra: ${MH}`);
     expect(footer, path).toContain(ADDRESS);
-    await expect(page.locator("footer").getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute("href", MAP);
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: ADDRESS })).toHaveAttribute("href", MAP);
     const all = await words(page);
     for (const number of agents(all)) expect([WB, MH], path).toContain(number);
     for (const [place] of all.matchAll(/P-?\s?97\b.{0,45}|.{0,20}Kanungo.{0,45}/gi)) expect(place, path).toContain(ADDRESS);
@@ -60,8 +61,8 @@ test("a project page keeps its own registration and ours apart", async ({ page }
     await page.goto(`/projects/${p.slug}`);
     const theirs = page.locator("[data-project-rera]");
     const ours = page.locator("[data-our-rera]");
-    await expect(theirs.getByRole("heading", { name: "Project registration" })).toBeVisible();
-    await expect(ours.getByRole("heading", { name: "Our agent registration" })).toBeVisible();
+    await expect(theirs.getByText("Project registration", { exact: true })).toBeVisible();
+    await expect(ours.getByText("Our agent registration", { exact: true })).toBeVisible();
     const [right, wrong] = p.slug === "majestique-rhythm-county" ? [MH, WB] : [WB, MH];
     expect(await text(ours), p.slug).toContain(right);
     expect(await text(ours), p.slug).not.toContain(wrong);
@@ -84,12 +85,14 @@ test("the founder photo stands in a doorway, first on phones", async ({ page }) 
     await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
     const seen = await photo.evaluate((i: HTMLImageElement) => {
       const arch = i.closest("[data-founder]")!;
-      return { width: i.clientWidth, height: i.clientHeight, dark: Boolean(i.closest(".on-green, .bg-banyan")), arch: parseFloat(getComputedStyle(arch).borderTopLeftRadius) > 100, tall: arch.clientHeight / arch.clientWidth, filter: getComputedStyle(i).filter };
+      return { width: i.clientWidth, height: i.clientHeight, dark: Boolean(i.closest(".on-green, .bg-banyan")), arch: parseFloat(getComputedStyle(arch).borderTopLeftRadius) > 100, tall: arch.clientHeight / arch.clientWidth, filter: getComputedStyle(i).filter, fit: getComputedStyle(i).objectFit, top: getComputedStyle(i).objectPosition, shown: (i.clientWidth / i.clientHeight) / (1005 / 1280) };
     });
     expect(seen.width, "never larger than the photograph").toBeLessThanOrEqual(1005);
-    expect(seen.width / seen.height, "not stretched").toBeCloseTo(1005 / 1280, 1);
-    expect(seen).toMatchObject({ dark: false, arch: true, filter: "none" });
-    expect(seen.tall).toBeGreaterThan(1.25);
+    // The doorway is a little wider than the photograph. It is never stretched: a strip at the very bottom is not shown.
+    expect(seen).toMatchObject({ dark: false, arch: true, filter: "none", fit: "cover", top: "50% 0px" });
+    expect(seen.shown, "at least nine tenths of the photograph").toBeLessThan(1.12);
+    expect(seen.shown).toBeGreaterThanOrEqual(1);
+    expect(seen.tall).toBeGreaterThan(1.1);
     const [a, b] = [(await frame.boundingBox())!, (await page.locator("main").getByRole("heading", { name: heading, exact: true }).boundingBox())!];
     if (isPhone(page)) expect(b.y).toBeGreaterThan(a.y + a.height);
     else expect(b.x).toBeGreaterThan(a.x + a.width);

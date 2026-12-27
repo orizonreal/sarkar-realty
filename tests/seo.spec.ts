@@ -6,7 +6,9 @@ test("every page in the sitemap has unique, complete metadata", async ({ request
   test.skip(info.project.name !== "chromium-1440");
   const xml = await (await request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(urls).toHaveLength(15);
+  // Home, Projects and its six pages, Compare, Services, About, Buyer's guide, Contact, Sell, Privacy, Terms, four areas and ten guides
+  expect(urls).toHaveLength(30);
+  expect(urls.some((u) => u.endsWith("/saved")), "a personal page is of no use to search engines").toBe(false);
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   for (const url of urls) {
@@ -33,7 +35,8 @@ test("every page in the sitemap has unique, complete metadata", async ({ request
     const hidden = launchGaps().length > 0;
     expect(/<meta name="robots" content="noindex, nofollow"/.test(html), path).toBe(hidden);
     expect((await request.get(path)).headers()["x-robots-tag"], path).toBe(hidden ? "noindex" : undefined);
-    if (path.startsWith("/projects/")) expect(html).toContain("Sarkar Realty is a channel partner, not the developer. Please confirm all details");
+    if (path.startsWith("/projects/")) expect(html).toContain("We are a channel partner, not the developer.");
+    expect(html, path).toContain("Please confirm all details with the developer and on the RERA website before booking.");
   }
   expect(titles.size).toBe(urls.length);
   expect(descriptions.size).toBe(urls.length);
@@ -46,7 +49,7 @@ test("nothing is requested from other companies until the visitor asks", async (
   test.skip(Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID), "analytics is switched on");
   const outside: string[] = [];
   page.on("request", (r) => !r.url().startsWith("http://localhost:3100") && !r.url().startsWith("data:") && outside.push(r.url()));
-  for (const path of ["/", "/projects/srijan-spacia", "/contact"]) {
+  for (const path of ["/", "/projects/srijan-spacia", "/contact", "/sell", "/areas/pune", "/guides/rera-registration"]) {
     await page.goto(path);
     await page.waitForTimeout(1200);
   }
@@ -57,7 +60,7 @@ test("nothing is requested from other companies until the visitor asks", async (
   await page.route(/google\.com/, (r) => r.fulfill({ contentType: "text/html", body: "map" }));
   await page.goto("/projects/srijan-spacia");
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByRole("button", { name: "Show the map" }).click();
+  await page.getByRole("button", { name: "Show the map here" }).click();
   await expect(page.getByTitle("Map of Srijan Spacia")).toHaveAttribute("src", /google\.com\/maps/);
   expect(outside.length).toBeGreaterThan(0);
 });

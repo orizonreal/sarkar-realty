@@ -1,5 +1,5 @@
 import type { GuideIcon } from "@/content/guides";
-import { AreaIcon, CalculatorIcon, DocumentIcon, HouseIcon, RupeeIcon, ClubIcon, VideoIcon, BuildingIcon, CheckIcon, BrochureIcon } from "@/components/icons";
+import { AreaIcon, CalculatorIcon, DocumentIcon, HouseIcon, RupeeIcon, ClubIcon, VideoIcon, BuildingIcon, CheckIcon, AgreementIcon } from "@/components/icons";
 
 export const guideIcons: Record<GuideIcon, typeof AreaIcon> = {
   check: CheckIcon,
@@ -11,5 +11,5 @@ export const guideIcons: Record<GuideIcon, typeof AreaIcon> = {
   video: VideoIcon,
   house: HouseIcon,
   building: BuildingIcon,
-  agreement: BrochureIcon,
+  agreement: AgreementIcon,
 };

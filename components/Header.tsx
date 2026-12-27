@@ -9,31 +9,34 @@ import { EnquireButton } from "@/components/EnquireButton";
 import { SavedLink } from "@/components/SavedLink";
 import { Chevron, CloseIcon, MenuIcon } from "@/components/icons";
 
+const closeMenus = (nav: HTMLElement | null) => nav?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => (d.open = false));
+const closeEverything = (nav: HTMLElement | null) => {
+  closeMenus(nav);
+  if (nav?.matches(":popover-open")) nav.hidePopover();
+};
+
 /** The six menus: in a row on large screens, one list behind the menu button on small ones. One is open at a time. */
 export function Header() {
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
-  const closeMenus = () => nav.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => (d.open = false));
-  const closeAll = () => {
-    closeMenus();
-    if (nav.current?.matches(":popover-open")) nav.current.hidePopover();
-  };
+  const closeAll = () => closeEverything(nav.current);
 
   useEffect(() => {
     const small = window.matchMedia("(max-width: 67.5rem)");
     // A click or a Tab to somewhere else closes a menu that hangs over the page
     const outside = (e: Event) => {
-      if (!small.matches && !(e.target instanceof Node && nav.current?.contains(e.target))) closeMenus();
+      if (!small.matches && !(e.target instanceof Node && nav.current?.contains(e.target))) closeMenus(nav.current);
     };
+    const resized = () => closeEverything(nav.current);
     document.addEventListener("click", outside);
     document.addEventListener("focusin", outside);
-    small.addEventListener("change", closeAll);
+    small.addEventListener("change", resized);
     return () => {
       document.removeEventListener("click", outside);
       document.removeEventListener("focusin", outside);
-      small.removeEventListener("change", closeAll);
+      small.removeEventListener("change", resized);
     };
   }, []);
 
@@ -88,7 +91,7 @@ export function Header() {
           <SavedLink />
           <EnquireButton source="Top enquiry button" className="btn max-md:min-h-11 max-md:px-3.5">
             <span>
-              Enquire<span className="max-md:sr-only"> now</span>
+              Enquire<span className="max-[359px]:sr-only"> now</span>
             </span>
           </EnquireButton>
           <button ref={button} type="button" popoverTarget="site-menu" aria-label="Menu" className="icon-btn menu-button">

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { assistant, asVisitor, isPhone, openAssistant, rowOf, say } from "./helpers";
+import { assistant, asVisitor, expectSent, FAILED, fillPerson, isPhone, openAssistant, ready, rowOf, say } from "./helpers";
 
 test.beforeEach(({ page }) => asVisitor(page));
 
@@ -31,11 +31,11 @@ test("loads only when asked for, says it is automated, and closes", async ({ pag
   if (isPhone(page)) expect(box).toMatchObject({ x: 0, y: 0, width: view.width, height: view.height });
   else {
     // A floating window that never touches the edges
-    expect(box.width).toBe(420);
+    expect(box.width).toBe(400);
     expect(box.height).toBeLessThanOrEqual(680);
-    expect(box.y).toBeGreaterThanOrEqual(24);
-    expect(Math.round(box.x + box.width)).toBe((await page.evaluate(() => document.documentElement.clientWidth)) - 24);
-    expect(Math.round(box.y + box.height)).toBe(view.height - 24);
+    expect(box.y).toBeGreaterThanOrEqual(20);
+    expect(Math.round(box.x + box.width)).toBe((await page.evaluate(() => document.documentElement.clientWidth)) - 22);
+    expect(Math.round(box.y + box.height)).toBe(view.height - 20);
     // The page behind stays usable
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe("hidden");
   }
@@ -106,49 +106,86 @@ test("EMI in the chat asks for the bank's rate", async ({ page }) => {
   await expect(chat.getByText(/Estimate only\. Your bank decides/)).toBeVisible();
 });
 
-test("ask about this home, then book a visit in the chat", async ({ page }) => {
+test("on a project page she knows the project, and a visit asked for in the chat is saved", async ({ page }) => {
   const name = `Chat ${test.info().project.name} ${Date.now()}`;
   await page.goto("/projects/srijan-spacia");
-  await page.getByRole("button", { name: "Ask about this home" }).click();
-  const chat = assistant(page);
-  await expect(chat.locator('[data-card="srijan-spacia"]')).toBeVisible();
+  const chat = await openAssistant(page);
+  await expect(chat.getByText(/You are looking at Srijan Spacia/)).toBeVisible();
   await say(page, "possession kab milega");
   await expect(chat.getByText("31 December 2032")).toBeVisible();
+  await expect(chat.locator("[data-chat-form]"), "no form until it is asked for").toHaveCount(0);
   await chat.getByRole("button", { name: "Book a visit", exact: true }).last().click();
-  const form = chat.locator("form[aria-label='Send my request']");
-  await form.getByLabel("Date").fill("2030-05-01");
-  await form.getByLabel("Time of day").selectOption("Morning");
+  await expect(chat.locator("[data-chat-form]")).toContainText("Srijan Spacia");
+  const form = chat.locator("[data-chat-form] form");
+  await expect(form.getByRole("checkbox")).not.toBeChecked();
   await form.getByLabel("Name").fill(name);
   await form.getByLabel("Mobile number").fill("98300 12345");
-  await form.getByRole("button", { name: "Send my request" }).click();
+  await form.getByRole("button", { name: "Send enquiry" }).click();
   await expect(form.getByText(/Tick this box/), "consent is needed").toBeVisible();
   await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Send my request" }).click();
-  await expect(chat.getByText("Request sent")).toBeVisible({ timeout: 12_000 });
+  await form.getByRole("button", { name: "Send enquiry" }).click();
+  await expectSent(chat, name);
   await expect(chat.getByText("This is a request, not a confirmed booking.")).toBeVisible();
-  expect(await rowOf(page, name)).toMatchObject({ Form: "Chatbot: visit", "Project or area": "Srijan Spacia", "Visit date": "2030-05-01", "Visit time": "Site visit, Morning", Mobile: "+919830012345", Page: "/projects/srijan-spacia" });
+  expect(await rowOf(page, name)).toMatchObject({ Source: "Sara chat", Need: "Site visit", "Project or area": "Srijan Spacia", Mobile: "+919830012345", Page: "/projects/srijan-spacia" });
+});
+
+test("an enquiry after some homes carries the area, size and budget along", async ({ page }, info) => {
+  test.skip(!["chromium-390", "webkit-1440"].includes(info.project.name));
+  const name = `Needs ${info.project.name} ${Date.now()}`;
+  await page.goto("/");
+  await openAssistant(page);
+  await say(page, "3 bhk madhyamgram 85 lakh");
+  const chat = assistant(page);
+  await chat.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(chat.locator("[data-chat-form]")).toContainText("North Kolkata (Madhyamgram), 3 BHK, ₹75 lakh to ₹1 crore");
+  // Not now: she goes on, and the form is gone
+  await chat.getByRole("button", { name: "Not now" }).click();
+  await expect(chat.getByText("No problem. What would you like to know next?")).toBeVisible();
+  await expect(chat.locator("[data-chat-form]")).toHaveCount(0);
+  await say(page, "ok call me");
+  const form = chat.locator("[data-chat-form] form");
+  await fillPerson(form, name);
+  await form.getByRole("button", { name: "Send enquiry" }).click();
+  await expectSent(chat, name);
+  expect(await rowOf(page, name)).toMatchObject({ Source: "Sara chat", Need: "Call back", "Project or area": "North Kolkata (Madhyamgram)", "Home size": "3 BHK", Budget: "₹75 lakh to ₹1 crore" });
+});
+
+test("I want to sell my flat: the short sell form", async ({ page }, info) => {
+  test.skip(!["chromium-390", "webkit-1440"].includes(info.project.name));
+  const name = `Seller ${info.project.name} ${Date.now()}`;
+  await page.goto("/");
+  await openAssistant(page);
+  await say(page, "I want to sell my flat");
+  const chat = assistant(page);
+  const form = chat.locator("[data-chat-form] form");
+  await expect(form.getByLabel("Property type")).toHaveValue("Apartment");
+  await expect(form.getByLabel("Budget")).toHaveCount(0);
+  await form.getByLabel("City and locality").fill("Garia, Kolkata");
+  await fillPerson(form, name);
+  await form.getByRole("button", { name: "Send enquiry" }).click();
+  await expectSent(chat, name);
+  expect(await rowOf(page, name)).toMatchObject({ Source: "Sara chat", Need: "Sell a property", "Project or area": "Garia, Kolkata", "Property type": "Apartment" });
 });
 
 test("a chat request that cannot be saved is not called sent", async ({ page }) => {
   await page.goto("/");
   const chat = await openAssistant(page);
   await say(page, "please call me back");
-  const form = chat.locator("form[aria-label='Send my request']");
-  await form.getByLabel("Name").fill("Fail500");
-  await form.getByLabel("Mobile number").fill("98300 12345");
-  if (await form.getByLabel("Project or area").count()) await form.getByLabel("Project or area").selectOption({ index: 1 });
-  await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Send my request" }).click();
-  await expect(form.getByText("We could not send your request.")).toBeVisible({ timeout: 12_000 });
-  await expect(chat.getByText("Request sent")).toHaveCount(0);
+  const form = chat.locator("[data-chat-form] form");
+  await fillPerson(form, "Fail500");
+  await form.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(form.getByText(FAILED)).toBeVisible({ timeout: 12_000 });
+  await expect(chat.locator("[data-sent]")).toHaveCount(0);
   await expect(form.getByRole("button", { name: "Send on WhatsApp" })).toBeVisible();
 });
 
-test("help me choose, and a link inside the chat", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Help me choose" }).filter({ visible: true }).click();
+test("a button on an area page, and a link inside the chat", async ({ page }) => {
+  await page.goto("/areas/north-kolkata");
+  await ready(page);
+  await page.getByRole("button", { name: "Ask Sara about homes here" }).click();
   const chat = assistant(page);
-  await expect(chat.getByText("I can help you choose. Three short questions.")).toBeVisible();
+  await expect(chat.getByText("These are our projects in North Kolkata.")).toBeVisible();
+  await expect(chat.locator("[data-card]")).toHaveCount(2);
   await say(page, "nirvana");
   await chat.locator('[data-card="srijan-nirvana"]').getByRole("link", { name: "View home" }).click();
   await expect(page).toHaveURL(/srijan-nirvana$/);

@@ -50,7 +50,7 @@ Follow [google-sheet/SETUP.md](google-sheet/SETUP.md). The script to paste is [g
 
 The website sends the secret inside the message, never in the address and never to the browser. The script saves the row, reads it back, and only then answers with the enquiry's own ID. The visitor sees "Thank you" only when that ID comes back. Anything else, including a plain "200 OK", counts as failure, and the visitor is offered WhatsApp instead. An alert email that cannot be sent does not stop the enquiry from being saved.
 
-The **Form** column shows where the enquiry came from: `home-visit`, `contact`, `project-enquiry`, `project-brochure` when the person asked for the brochure, or `Chatbot: visit`, `Chatbot: video call`, `Chatbot: callback` and `Chatbot: brochure`. A video call or a call back is written in the **Visit time** column, for example "Video call, Evening".
+Every form saves the same 18 columns. **Source** shows where the enquiry came from: Top enquiry button, Quick call back, Sara chat, Home form, Contact form, Project page, Home sell section or Sell page. **Need** shows what the person wants, such as Site visit, Video call or Sell a property. Every form first tries again by itself with the same ID, and the script never saves one ID twice, so a double tap or a weak connection gives one row and one email.
 
 `npm test` runs the real `Code.gs` against a small stand-in for Google (`tests/mock-sheet.mjs`).
 
@@ -81,17 +81,17 @@ The spam limit (8 enquiries per visitor in 10 minutes) is held in memory, so eac
 
 Brochures are not published. "Ask for the brochure" opens the enquiry form with the brochure box ticked. A PDF left in the folder is ignored, and `npm run media` says so.
 
-3. Run `npm run build`. The project appears in the home page, budget line, filters, compare page, assistant, sitemap and forms.
+3. Run `npm run build`. The project appears in the banner and cards on the home page, the search, filters, area page, compare page, calculators, assistant, sitemap and forms.
 
-Set `published: false` to hide a project. If you add a project in a new part of the city, add the area to `content/areas.ts` and `content/types.ts`. A price above ₹2.5 crore or below ₹40 lakh needs a wider scale in `lib/budget.ts`. The words "six projects" are written in `app/projects/page.tsx`. The large home on the home page is chosen in `app/page.tsx`.
+Set `published: false` to hide a project. If you add a project in a new part of the city, add the area to `content/areas.ts` and `content/types.ts`. The budget bands of the search are in `lib/budget.ts`.
 
 ## Other content
 
 - Company details, RERA agent numbers, email, address and social links: `content/company.ts`. Values set to `null` are hidden on the site and listed by `check:launch`
-- Services: `content/services.ts`. Buyer's guide: `content/guide.ts`
+- Services: `content/services.ts`. Buyer's guide and its 42 checks: `content/guide.ts`. The ten short guides, each with its official sources: `content/guides.ts`. Area pages: `content/areas.ts`. Menus and footer links: `lib/nav.ts`
 - Founder photo: `assets-source/brand/monotosh-sarkar.png`. The build only makes it smaller
 - Sara's avatars, still pictures and clips: `assets-source/brand/sara/`, with the same file names
-- Hero picture: `HERO` at the top of `scripts/media.mjs`. Use a file at least 1,920px wide
+- Home banner: the first picture of each project. Use files at least 1,920px wide
 - Luxury service art: add `service-luxury-400.webp` and `service-luxury-800.webp` to `assets-source/art/`
 
 ## Put it online

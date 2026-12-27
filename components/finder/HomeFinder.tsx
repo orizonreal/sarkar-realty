@@ -66,17 +66,17 @@ function Result({ pick, needs, large, onClose }: { pick: Pick; needs: Needs; lar
   const p = pick.project;
   const size = needs.homes && needs.homes !== "any" ? p.homePrices.find((h) => h.tag === needs.homes) : undefined;
   return (
-    <li className={`relative border-t border-line pt-6 ${large ? "md:grid md:grid-cols-2 md:gap-9" : ""}`} data-result={p.slug}>
+    <li className={`tile overflow-hidden ${large ? "md:grid md:grid-cols-2" : ""}`} data-result={p.slug}>
       <div className="relative self-start">
-        <ProjectPhoto name={p.name} photo={p.photo} sizes="(min-width: 768px) 470px, 92vw" className="aspect-[4/3]" />
+        <ProjectPhoto name={p.name} photo={p.photo} sizes="(min-width: 768px) 470px, 92vw" className="aspect-[16/10]" />
         <SaveButton slug={p.slug} name={p.name} />
       </div>
-      <div className={large ? "max-md:pt-5" : "pt-5"}>
+      <div className="p-5">
         <h3 className="h3">{p.name}</h3>
         <p className="mt-1.5 leading-snug text-soft">
           {p.locality}. {p.homes}
         </p>
-        <p className="price mt-3 text-2xl">{size?.from ? `${size.label} from ${p.priceText.includes("about") ? "about " : ""}${formatPrice(size.from)}` : p.priceText}</p>
+        <p className="num mt-2.5 text-xl font-bold">{size?.from ? `${size.label} from ${p.priceText.includes("about") ? "about " : ""}${formatPrice(size.from)}` : p.priceText}</p>
         <p className="mt-1 text-base leading-snug text-soft">{p.priceNote}</p>
         <ul className="mt-4 grid gap-2">
           {pick.reasons.map((r) => (
@@ -93,12 +93,12 @@ function Result({ pick, needs, large, onClose }: { pick: Pick; needs: Needs; lar
           ))}
         </ul>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href={`/projects/${p.slug}`} onClick={onClose} className="btn btn-solid">
+          <Link href={`/projects/${p.slug}`} onClick={onClose} className="btn btn-s">
             View home
           </Link>
-          <Link href={`/projects/${p.slug}#visit`} onClick={onClose} className="btn btn-line">
+          <button type="button" className="btn btn-line btn-s" onClick={() => openOverlay({ what: "enquire", source: "Home form", start: { need: "Site visit", interest: p.name } })}>
             Book a visit
-          </Link>
+          </button>
         </div>
       </div>
     </li>
@@ -143,7 +143,7 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
       ref={dialog}
       onClose={onClose}
       aria-labelledby="finder-title"
-      className="sheet m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 md:m-auto md:h-[min(780px,92dvh)] md:w-[min(1040px,94vw)]"
+      className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0 md:m-auto md:h-[min(720px,92dvh)] md:w-[min(960px,94vw)] md:rounded-[18px]"
       data-finder
     >
       <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
@@ -168,13 +168,13 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
           <div className="h-full bg-banyan transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(Math.min(step + 1, RESULT) / RESULT) * 100}%` }} />
         </div>
 
-        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-8 pb-10 md:px-14 md:pt-12">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-6 pb-8 md:px-10 md:pt-8">
           {current ? (
             <>
-              <h2 id="finder-title" ref={title} tabIndex={-1} className="max-w-xl text-[clamp(1.875rem,1.4rem+2vw,2.75rem)] leading-[1.12]">
+              <h2 id="finder-title" ref={title} tabIndex={-1} className="h2-s max-w-xl outline-none">
                 {current.title}
               </h2>
-              <ul className={`mt-8 grid gap-3 ${current.options.length > 3 ? "md:grid-cols-2" : "md:max-w-xl"}`}>
+              <ul className={`mt-5 grid gap-3 ${current.options.length > 3 ? "md:grid-cols-2" : "md:max-w-xl"}`}>
                 {current.options.map((o) => {
                   const chosen = isChosen(needs, current.key, o);
                   return (
@@ -183,11 +183,11 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
                         type="button"
                         aria-pressed={chosen}
                         onClick={() => pick(o)}
-                        className={`flex min-h-[68px] w-full items-center justify-between gap-4 border px-5 py-3 text-left text-xl leading-tight hover:border-banyan hover:bg-mist ${chosen ? "border-banyan bg-mist" : "border-field"}`}
+                        className="tile flex min-h-[62px] w-full items-center justify-between gap-4 px-5 py-2.5 text-left text-lg leading-tight font-medium"
                       >
                         <span className="num">
                           {o.label}
-                          {o.detail && <span className="mt-1 block text-base text-soft">{o.detail}</span>}
+                          {o.detail && <span className="mt-0.5 block text-base font-normal text-soft">{o.detail}</span>}
                         </span>
                         {chosen ? <CheckIcon className="flex-none text-banyan" /> : <ArrowIcon width={20} height={20} className="flex-none text-banyan" />}
                       </button>
@@ -198,7 +198,7 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
             </>
           ) : (
             <>
-              <h2 id="finder-title" ref={title} tabIndex={-1} className="max-w-2xl text-[clamp(1.875rem,1.4rem+2vw,2.75rem)] leading-[1.12]">
+              <h2 id="finder-title" ref={title} tabIndex={-1} className="h2-s max-w-2xl outline-none">
                 {exact ? (picks.length === 1 ? "This home fits best" : `These ${picks.length === 2 ? "two" : "three"} homes fit best`) : "No home here matches all of that"}
               </h2>
               <p className="num mt-3 max-w-2xl text-soft">
@@ -208,9 +208,9 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
               </p>
               {needs.purpose === "invest" && <p className="mt-2 font-medium">Returns are not guaranteed.</p>}
               {!exact && (
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 bg-mist px-5 py-4">
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-mist px-5 py-4">
                   <p className="font-medium">Not sure?</p>
-                  <button type="button" className="btn btn-solid" onClick={() => openOverlay({ what: "ask", topic: "find" })}>
+                  <button type="button" className="btn btn-s" onClick={() => openOverlay({ what: "ask", topic: "find" })}>
                     Ask Sara
                   </button>
                   <WhatsAppLink place="finder_no_match" message={messages.needs(wish)} className="link link-row">
@@ -218,12 +218,12 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
                   </WhatsAppLink>
                 </div>
               )}
-              <ul className={`mt-8 grid gap-9 ${picks.length > 1 ? "md:grid-cols-2 md:gap-x-9" : ""}`}>
+              <ul className={`mt-6 grid gap-5 ${picks.length > 2 ? "md:grid-cols-3" : picks.length > 1 ? "md:grid-cols-2" : ""}`}>
                 {picks.map((x) => (
                   <Result key={x.project.slug} pick={x} needs={needs} large={picks.length === 1} onClose={close} />
                 ))}
               </ul>
-              <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-7">
+              <div className="mt-6 flex flex-wrap gap-3">
                 {picks.length > 1 && (
                   <Link href={`/compare?homes=${picks.map((x) => x.project.slug).join(",")}`} onClick={close} className="btn btn-line">
                     Compare these

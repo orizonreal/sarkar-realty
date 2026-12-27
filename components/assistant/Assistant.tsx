@@ -8,14 +8,14 @@ import { createSara, saraFile, type Sara } from "@/lib/assistant/sara";
 import type { Reading } from "@/lib/assistant/understand";
 import { projectCards } from "@/lib/cards";
 import { keepPrices } from "@/lib/format";
-import { interestGroups } from "@/lib/interests";
+import { SELL } from "@/lib/lead-options";
 import { forgetNeeds, needsStore } from "@/lib/needsStore";
 import { track } from "@/lib/track";
 import type { OverlayProps } from "@/components/Overlays";
 import { LeadForm } from "@/components/LeadForm";
 import { ProjectPhoto } from "@/components/ProjectPhoto";
 import { SaraAvatar } from "@/components/SaraAvatar";
-import { ArrowIcon, CalendarIcon, ChatIcon, CloseIcon, HomeIcon, LoanIcon, RestartIcon, RupeeIcon, SendIcon } from "@/components/icons";
+import { ArrowIcon, CalculatorIcon, CalendarIcon, ChatIcon, CloseIcon, HouseIcon, RestartIcon, RupeeIcon, SendIcon } from "@/components/icons";
 
 interface Entry {
   id: number;
@@ -26,9 +26,9 @@ interface Entry {
   chat: Chat;
 }
 const MAX_TEXT = 200;
-const phone = "(max-width: 767px)";
+const phone = "(max-width: 760px)";
 
-const icons = { home: HomeIcon, price: RupeeIcon, loan: LoanIcon, visit: CalendarIcon };
+const icons = { home: HouseIcon, price: RupeeIcon, loan: CalculatorIcon, visit: CalendarIcon };
 const panel = "rounded-[16px] border border-line bg-white";
 
 function HomeCardMini({ card, onAsk }: { card: Card; onAsk: (slug: string, label: string) => void }) {
@@ -40,14 +40,14 @@ function HomeCardMini({ card, onAsk }: { card: Card; onAsk: (slug: string, label
       <div className="flex flex-1 flex-col p-3.5">
         <h3 className="text-[1.3125rem] leading-tight">{p.name}</h3>
         <p className="mt-0.5 text-base leading-snug text-soft">{p.locality}</p>
-        <p className="price mt-2 text-lg">{p.priceText}</p>
+        <p className="num mt-2 text-lg font-bold">{p.priceText}</p>
         <p className="text-base leading-snug text-soft">{p.priceNote}</p>
         {card.why && <p className="num mt-2 text-base leading-snug">{keepPrices(card.why)}</p>}
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
-          <Link href={`/projects/${p.slug}`} className="btn btn-solid min-h-11 flex-1 px-3 text-base whitespace-nowrap">
+          <Link href={`/projects/${p.slug}`} className="btn btn-s flex-1 px-3 whitespace-nowrap">
             View home
           </Link>
-          <button type="button" className="btn btn-line min-h-11 flex-1 px-3 text-base whitespace-nowrap" onClick={() => onAsk(p.slug, `Ask about ${p.name}`)}>
+          <button type="button" className="btn btn-line btn-s flex-1 px-3 whitespace-nowrap" onClick={() => onAsk(p.slug, `Ask about ${p.name}`)}>
             Ask about it
           </button>
         </div>
@@ -104,7 +104,7 @@ function EmiForm({ widget, onCount }: { widget: Extract<Widget, { kind: "emi" }>
           </label>
         ))}
       </div>
-      <button type="submit" className="btn btn-solid min-h-11">
+      <button type="submit" className="btn">
         Estimate the EMI
       </button>
     </form>
@@ -164,6 +164,7 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
     const chat: Chat = { ...current.chat, needs: { ...current.chat.needs, ...needsStore.read() } };
     if (opening.what === "ask" && opening.project) push(undefined, act(chat, `about:${opening.project}`));
     else if (opening.what === "ask" && opening.topic === "find") push(undefined, act(chat, "help"));
+    else if (opening.what === "ask" && opening.topic?.startsWith("area:")) push(undefined, act(chat, opening.topic));
     else if (project && project !== current.chat.project) push(undefined, act(chat, `about:${project}`));
     // Phones: her name, so that no keyboard opens and no button is outlined
     (small ? title : input).current?.focus({ preventScroll: true });
@@ -364,7 +365,8 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
           const latest = i === entries.length - 1;
           const { text, rows, cards, widget, buttons } = entry.reply;
           const main = buttons.filter((x) => "act" in x && x.icon);
-          const more = buttons.filter((x) => !isWhatsApp(x) && !main.includes(x));
+          const enquiry = buttons.find((x): x is { label: string; act: string } => "act" in x && x.act.startsWith("enquire"));
+          const more = buttons.filter((x) => !isWhatsApp(x) && !main.includes(x) && x !== enquiry);
           const whatsapp = buttons.find(isWhatsApp);
           return (
             <div key={entry.id} data-entry className="mb-6 last:mb-0">
@@ -419,13 +421,20 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
                 )}
                 {widget?.kind === "emi" && latest && <EmiForm widget={widget} onCount={(action, label) => press(label, action)} />}
                 {widget?.kind === "lead" && latest && (
-                  <div className={`${panel} p-4`}>
+                  <div className={`${panel} p-4`} data-chat-form>
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <p className="num text-base leading-snug font-semibold">{[widget.known.interest || widget.known.need, widget.known.homeSize, widget.known.budget].filter(Boolean).join(", ")}</p>
+                      <button type="button" className="more -my-2.5 flex-none" onClick={() => press("Not now", "later")}>
+                        Not now
+                      </button>
+                    </div>
                     <LeadForm
                       key={entry.id}
-                      form={`Chatbot: ${widget.brochure ? "brochure" : { visit: "visit", video: "video call", call: "callback" }[widget.meet]}`}
-                      groups={interestGroups}
-                      project={projectCards.find((p) => p.slug === widget.project)?.name}
-                      quick={{ meet: widget.meet, brochure: widget.brochure }}
+                      source="Sara chat"
+                      look="stack"
+                      fields={widget.known.need === SELL ? ["name", "mobile", "propertyType", "locality"] : ["name", "mobile"]}
+                      known={widget.known}
+                      start={widget.start}
                       onStatus={onLead}
                     />
                   </div>
@@ -434,6 +443,11 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
                   <div className="grid gap-2 pt-1" data-buttons>
                     {main.length > 0 && <div className="grid grid-cols-2 gap-2.5">{main.map(choice)}</div>}
                     {more.length > 0 && <div className="flex flex-wrap gap-2">{more.map(choice)}</div>}
+                    {enquiry && (
+                      <button type="button" className="btn btn-s justify-self-start" onClick={() => press(enquiry.label, enquiry.act)}>
+                        {enquiry.label}
+                      </button>
+                    )}
                     {whatsapp && (
                       <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center gap-2 justify-self-start" data-track="whatsapp_click" data-place="assistant">
                         <ChatIcon width={20} height={20} className="flex-none" /> {whatsapp.label}

@@ -128,7 +128,7 @@ export function toCard(p: Project): ProjectCard {
     type,
     completion: completionOf(p),
     registered: p.rera.length > 0,
-    words: [p.name, p.developer, p.locality, p.address, p.city, area.name, area.places, p.homesSummary, type === "flat" ? "flat apartment" : "bungalow house villa"].join(" ").toLowerCase(),
+    words: [p.name, p.developer, p.locality, p.address, p.city, area.name, p.homesSummary, type === "flat" ? "flat apartment" : "bungalow house villa"].join(" ").toLowerCase(),
     photo: cover(p.slug),
   };
 }

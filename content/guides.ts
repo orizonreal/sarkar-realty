@@ -48,7 +48,7 @@ export const guides: Guide[] = [
     summary: [
       "RERA is the law for real estate projects in India, passed in 2016.",
       "With a few exceptions, a builder must register a project with the state RERA authority before advertising or selling homes in it.",
-      "Anyone can look up a registered project on the authority's website, free of charge.",
+      "You can look up a registered project yourself on the authority's website.",
     ],
     parts: [
       {
@@ -81,17 +81,17 @@ export const guides: Guide[] = [
     summary: [
       "Carpet area is the floor you can use inside your home.",
       "By law it includes the walls between your rooms. It leaves out the outer walls, service shafts, your balcony or verandah and your open terrace.",
-      "Built-up and super built-up area are larger numbers for the same home, so always compare carpet area.",
+      "Built-up and super built-up area are larger numbers for the same home, so always compare carpet area with carpet area.",
     ],
     parts: [
       {
         title: "The three words",
         list: [
           "Carpet area: defined in the RERA law, so it means the same in every project.",
-          "Built-up area: usually the carpet area with the outer walls and balconies added.",
-          "Super built-up area: usually also adds a share of common parts, such as the lobby, stairs and lifts.",
+          "Built-up area: not defined in that law. A builder may use it for the carpet area with other parts of the home added, such as outer walls and balconies.",
+          "Super built-up area: also not defined. It may add a share of common parts, such as the lobby and stairs.",
         ],
-        text: ["The RERA law does not define the last two. Ask each builder what is counted in them."],
+        text: ["What is added to the last two differs from builder to builder, so ask for the list."],
       },
       {
         title: "How to compare two homes",
@@ -185,7 +185,7 @@ export const guides: Guide[] = [
         steps: true,
         list: [
           "Ask for a copy of each certificate that applies to your tower or phase.",
-          "Check its status on the state RERA website.",
+          "See which authority issued it, and on what date.",
           "Compare the finished flat and the shared facilities with your agreement.",
           "Plan your move. Under the RERA law, buyers take possession within two months of the occupancy certificate.",
         ],
@@ -218,7 +218,7 @@ export const guides: Guide[] = [
           "Parking, facilities and fittings you were promised",
         ],
       },
-      { title: "Compare it with the official form", text: ["State RERA authorities publish a model agreement. Compare the builder's draft with it and ask about every difference. Consider an independent legal review before you sign."] },
+      { title: "Compare it with the official form", text: ["The RERA law says the agreement must follow the form set by the state's rules. Ask the builder where the draft differs from that form, and why. Consider an independent legal review before you sign."] },
     ],
     sources: [act, mahaBuying],
     next: { label: "Open the 42-point checklist", href: "/buyers-guide#checklist" },

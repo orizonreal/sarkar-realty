@@ -149,7 +149,7 @@ export default function Home() {
             <h2 id="services-title" className="h2">
               How we help you find a home
             </h2>
-            <Link href="/services" className="link link-row">
+            <Link href="/services" className="more">
               All services
             </Link>
           </div>
@@ -204,7 +204,7 @@ export default function Home() {
             <p className="mt-1.5 text-soft">
               {company.founderRole}. {company.since}.
             </p>
-            <p className="mt-3 max-w-[620px]">He starts with what you need, matches it to your budget and gives you clear information.</p>
+            <p className="mt-2.5 max-w-[640px] text-lg">He starts with what you need, matches it to your budget and gives you clear information.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <CallLink place="founder" className="btn num">
                 Call {company.phoneDisplay}
@@ -248,7 +248,7 @@ export default function Home() {
         <div className="wrap two">
           <div className="relative">
             <Art name="tool-buyers-guide" sizes="82px" className="clip-art" />
-            <h2 className="h2-s">Three checks before you book</h2>
+            <h2 className="h2-s mb-4">Three checks before you book</h2>
             <ul className="points">
               {checks.map(({ icon: Icon, title, text }) => (
                 <li key={title}>
@@ -265,7 +265,7 @@ export default function Home() {
             </Link>
           </div>
           <div>
-            <h2 className="h2-s">Common questions</h2>
+            <h2 className="h2-s mb-4">Common questions</h2>
             <Faq items={homeFaq} />
           </div>
         </div>
@@ -278,7 +278,7 @@ export default function Home() {
             <h2 id="guides-title" className="h2">
               Property basics
             </h2>
-            <Link href="/buyers-guide" className="link link-row">
+            <Link href="/buyers-guide" className="more">
               All guides
             </Link>
           </div>
@@ -296,11 +296,11 @@ export default function Home() {
             <ul className="reach">
               <li>
                 <PhoneIcon />
-                <CallLink place="home_visit" className="link tap num" />
+                <CallLink place="home_visit" className="tap num hover:underline" />
               </li>
               <li>
                 <ChatIcon />
-                <WhatsAppLink place="home_visit" className="link tap">
+                <WhatsAppLink place="home_visit" className="tap hover:underline">
                   WhatsApp Monotosh
                 </WhatsAppLink>
               </li>

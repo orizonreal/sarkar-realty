@@ -58,15 +58,15 @@ export function Checklist() {
   }, []);
 
   return (
-    <div ref={root} className="grid gap-x-16 lg:grid-cols-[1fr_300px]">
+    <div ref={root} className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div>
         {guide.map((part) => (
-          <section key={part.id} id={part.id} aria-labelledby={`${part.id}-title`} className="border-t border-line py-9 md:grid md:grid-cols-[2fr_3fr] md:gap-10">
+          <section key={part.id} id={part.id} aria-labelledby={`${part.id}-title`} className="border-t border-line py-6 md:grid md:grid-cols-[2fr_3fr] md:gap-10">
             <div>
-              <h2 id={`${part.id}-title`} className="h3">
+              <h3 id={`${part.id}-title`} className="h3">
                 {part.title}
-              </h2>
-              <p className="mt-2 text-soft">{part.intro}</p>
+              </h3>
+              <p className="mt-1.5 text-soft">{part.intro}</p>
               {part.note && <p className="mt-3 font-medium">{part.note}</p>}
             </div>
             <ul className="mt-4 md:mt-0">
@@ -74,7 +74,7 @@ export function Checklist() {
                 const id = `${part.id}-${i}`;
                 return (
                   <li key={id}>
-                    <label className="flex min-h-12 items-start gap-3.5 py-2.5">
+                    <label className="flex min-h-11 items-start gap-3.5 py-2">
                       <input type="checkbox" name={id} className="check" checked={ticked.has(id)} onChange={() => toggle(id)} />
                       <span className="leading-snug">{item}</span>
                     </label>
@@ -85,14 +85,14 @@ export function Checklist() {
           </section>
         ))}
       </div>
-      <aside aria-label="Your progress" className="border-t border-line pt-9 lg:pt-9">
-        <div className="lg:sticky lg:top-28">
-          <p className="num text-3xl leading-tight font-semibold" role="status">
+      <aside aria-label="Your progress">
+        <div className="panel mb-0 lg:sticky lg:top-24">
+          <p className="num text-2xl leading-tight font-semibold" role="status">
             {ticked.size} of {guideItemCount} checked
           </p>
           <progress className="progress mt-3" max={guideItemCount} value={ticked.size} aria-label="Checklist progress" />
           <p className="mt-4 text-base text-soft">Your ticks are saved in this browser only.</p>
-          <WhatsAppLink message={checklistMessage(ticked)} place="checklist" className="btn btn-solid mt-5 w-full">
+          <WhatsAppLink message={checklistMessage(ticked)} place="checklist" className="btn mt-5 w-full">
             Send my checklist on WhatsApp
           </WhatsAppLink>
           {ticked.size > 0 && (

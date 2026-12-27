@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
 import type { Source } from "@/lib/lead-options";
-import { EVENT, type Opening } from "@/lib/overlay";
+import { EVENT, type Opening, type Waiting } from "@/lib/overlay";
 import { track } from "@/lib/track";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { AskButton } from "@/components/AskButton";
@@ -83,8 +83,12 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
     };
     document.addEventListener("click", onClick);
     window.addEventListener(EVENT, onEvent);
-    const w = window as unknown as { srReady?: boolean; srEarly?: HTMLElement };
+    const w = window as Waiting;
     w.srReady = true;
+    if (w.srLater) {
+      start(w.srLater);
+      w.srLater = undefined;
+    }
     if (w.srEarly) {
       opener.current = w.srEarly;
       start(read(w.srEarly));

@@ -9,7 +9,12 @@ export type Opening =
   | { what: "enquire"; source?: Source; start?: Partial<LeadInput>; brochure?: boolean };
 
 export const EVENT = "sr:open";
-export const openOverlay = (opening: Opening) => window.dispatchEvent(new CustomEvent<Opening>(EVENT, { detail: opening }));
+/** What waits until the page can open a window: a click on a button, or a request made by the address. */
+export type Waiting = Window & { srReady?: boolean; srEarly?: HTMLElement; srLater?: Opening };
+export function openOverlay(opening: Opening) {
+  if (!(window as Waiting).srReady) (window as Waiting).srLater = opening;
+  else window.dispatchEvent(new CustomEvent<Opening>(EVENT, { detail: opening }));
+}
 
 /** Remembers a click on an "open" button made before the page's scripts have loaded. */
 export const earlyClicks = `addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-open]");if(b&&!window.srReady){e.preventDefault();window.srEarly=b}},true)`;

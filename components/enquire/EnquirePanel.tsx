@@ -27,6 +27,8 @@ export default function EnquirePanel({ turn, opening, onClose, project }: Overla
   const dialog = useRef<HTMLDialogElement>(null);
   const startedAt = useRef(path);
   const [sent, setSent] = useState(false);
+  /** Something was typed or chosen, so a press outside must not throw it away. */
+  const touched = useRef(false);
 
   useEffect(() => {
     const el = dialog.current;
@@ -54,9 +56,12 @@ export default function EnquirePanel({ turn, opening, onClose, project }: Overla
     <dialog
       ref={dialog}
       onClose={onClose}
+      onInput={() => {
+        touched.current = true;
+      }}
       onPointerDown={(e) => {
         // A press on the dark part outside the window
-        if (e.target !== dialog.current) return;
+        if (e.target !== dialog.current || (touched.current && !sent)) return;
         const r = dialog.current.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.current.close();
       }}

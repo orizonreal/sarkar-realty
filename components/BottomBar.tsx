@@ -18,7 +18,7 @@ export function BottomBar({ names }: { names: Record<string, string> }) {
         <ChatIcon /> WhatsApp
       </WhatsAppLink>
       <button type="button" data-open="ask">
-        <SaraAvatar size={26} className="-my-0.5" /> Ask Sara
+        <SaraAvatar size={28} className="-my-0.5" /> Ask Sara
       </button>
       {project ? (
         <button type="button" data-open="enquire" data-need="Site visit" data-project={project}>

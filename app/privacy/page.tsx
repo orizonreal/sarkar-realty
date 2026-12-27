@@ -29,10 +29,11 @@ export default function Privacy() {
       <p>When you send a form, we receive:</p>
       <ul>
         <li>your name and mobile number</li>
-        <li>the project or area you chose and your budget</li>
-        <li>whether you asked for a brochure</li>
-        <li>whether you want a site visit, a video call or a call back, with a date and time if you add them</li>
-        <li>the page and form you used, and the time you sent it</li>
+        <li>what you need, such as a visit, a video call, a call back or help with a home loan</li>
+        <li>the project or area, home size and budget, if you chose them</li>
+        <li>a visit date and time, and a message, if you add them</li>
+        <li>if you want to sell: the type of property, where it is, and its size, expected price and status if you add them</li>
+        <li>the page and form you used, the time you sent it, and that you agreed to be contacted</li>
         <li>campaign tags from the link that brought you here, if it had any (for example, which advert it was)</li>
       </ul>
       <p>We only receive this if you tick the consent box and press the button.</p>
@@ -50,8 +51,8 @@ export default function Privacy() {
       <h2>Sara, our automated assistant</h2>
       <p>
         Sara is an automated assistant, not a person. We do not save your conversation with her. She asks for your name and mobile number only
-        when you want a visit, a call or a brochure. Those details go through the same form and consent box as every other enquiry on this
-        website, marked &ldquo;Chatbot&rdquo;.
+        when you want to send an enquiry, or ask for a visit, a call or a brochure. Those details go through the same form and consent box as every other enquiry on this
+        website, marked &ldquo;Sara chat&rdquo;. The area, home size and budget you told her go with them.
       </p>
       {ai ? (
         <p>
@@ -65,6 +66,7 @@ export default function Privacy() {
       <h2>What stays in your browser</h2>
       <ul>
         <li>Homes you save are kept on your own device until you remove them. We cannot see them unless you share the list with us.</li>
+        <li>The last few project pages you opened are kept on your own device, so the Projects page can show them again.</li>
         <li>What you tell the home finder and Sara, such as area, size and budget, is kept until you close the tab.</li>
         <li>Ticks in the buyer&apos;s guide are saved on your own device. We cannot see them unless you send them to us.</li>
         <li>Campaign tags are kept until you close the tab.</li>
@@ -87,7 +89,7 @@ export default function Privacy() {
       <h2>Other websites</h2>
       <p>
         WhatsApp, Google Maps, RERA and project websites open only when you tap their links. A Google map loads on a project page only after you tap
-        &ldquo;Show the map&rdquo;. These services follow their own privacy policies.
+        &ldquo;Show the map here&rdquo;. These services follow their own privacy policies.
       </p>
       <h2>Questions about your details</h2>
       <p>

@@ -127,6 +127,12 @@ export const DocumentIcon = (p: P) => (
     <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
   </Icon>
 );
+/** A paper with a signature */
+export const AgreementIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M6 3h12v18H6zM9 7h6M9 10.5h6M9 17c1.2-2.4 2-2.4 2.4-.6.3 1 1 .8 1.5 0 .5-.7 1.2-.4 2.1.4" />
+  </Icon>
+);
 export const AreaIcon = (p: P) => (
   <Icon {...p}>
     <path d="M4 4h16v16H4zM4 9h4M4 14h4M9 4v4M14 4v4" />

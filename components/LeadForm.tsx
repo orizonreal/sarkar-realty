@@ -81,9 +81,9 @@ const asMessage = (v: LeadInput) =>
     .filter(Boolean)
     .join("\n");
 
-function Field({ label, id, error, wide, hideLabel, children }: { label: ReactNode; id: string; error?: string; wide?: boolean; hideLabel?: boolean; children: ReactNode }) {
+function Field({ label, id, error, wide, hideLabel, className = "", children }: { label: ReactNode; id: string; error?: string; wide?: boolean; hideLabel?: boolean; className?: string; children: ReactNode }) {
   return (
-    <div className={`min-w-0 ${wide ? "col-span-full" : ""}`}>
+    <div className={`min-w-0 ${wide ? "col-span-full" : className}`}>
       <label htmlFor={id} className={hideLabel ? "sr-only" : "label"}>
         {label}
       </label>
@@ -120,14 +120,14 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
   const attempt = useRef({ id: "", key: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<LeadErrors>({});
-  const [need, setNeed] = useState(known?.need ?? start?.need ?? EMPTY.need);
+  // The visit form picks one of three ways to meet, with buttons instead of a list
+  const meeting = fields.includes("visitTime") && !fields.includes("need") && !known?.need;
+  const [need, setNeed] = useState(known?.need ?? start?.need ?? (meeting ? meetNeeds[0] : EMPTY.need));
   const [country, setCountry] = useState("91");
   const countryRef = useRef<HTMLSelectElement>(null);
   useEarlyInput(countryRef, setCountry);
   const [last, setLast] = useState<LeadInput>(EMPTY);
 
-  // The visit form picks one of three ways to meet, with buttons instead of a list
-  const meeting = fields.includes("visitTime") && !fields.includes("need") && !known?.need;
   const selling = need === SELL;
   const wanted = (f: LeadField) => {
     if (selling && BUYER_FIELDS.includes(f)) return false;
@@ -240,13 +240,13 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
     switch (name) {
       case "name":
         return (
-          <Field key={name} label={strip ? "Your name" : "Name"} {...shared}>
+          <Field key={name} label={strip ? "Your name" : "Name"} {...shared} className="max-md:col-span-full">
             {input(name, { autoComplete: "name", maxLength: 80, required: true, ...(strip && { placeholder: "Your name" }) })}
           </Field>
         );
       case "mobile":
         return (
-          <Field key={name} label="Mobile number" {...shared}>
+          <Field key={name} label="Mobile number" {...shared} className="max-md:col-span-full">
             <div className="flex gap-2">
               <div className="relative w-[4.6rem] flex-none">
                 {/* The closed list shows only the code. The open list shows code and country. */}
@@ -332,31 +332,31 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
         );
       case "propertyType":
         return (
-          <Field key={name} label="Property type" {...shared}>
+          <Field key={name} label="Property type" {...shared} className="max-md:col-span-full">
             {select(name, "Choose one", propertyTypes)}
           </Field>
         );
       case "locality":
         return (
-          <Field key={name} label="City and locality" {...shared}>
+          <Field key={name} label="City and locality" {...shared} className="max-md:col-span-full">
             {input(name, { maxLength: limits.locality, placeholder: "For example, Rajarhat" })}
           </Field>
         );
       case "propertySize":
         return (
-          <Field key={name} label="Size" {...shared}>
+          <Field key={name} label="Size" {...shared} className="max-md:col-span-full">
             {input(name, { maxLength: limits.propertySize, placeholder: "For example, 1,200 sq ft" })}
           </Field>
         );
       case "expectedPrice":
         return (
-          <Field key={name} label="Expected price (optional)" {...shared}>
+          <Field key={name} label="Expected price (optional)" {...shared} className="max-md:col-span-full">
             {input(name, { maxLength: limits.expectedPrice, placeholder: "For example, 60 lakh" })}
           </Field>
         );
       case "propertyStatus":
         return (
-          <Field key={name} label="Status" {...shared}>
+          <Field key={name} label="Status" {...shared} className="max-md:col-span-full">
             {select(name, "Choose one", propertyStatuses)}
           </Field>
         );

@@ -50,8 +50,8 @@ const system = `You sort messages from home buyers in Kolkata and Pune for a pro
 Projects: ${projects.map((p) => `${p.slug} = ${p.name}, ${p.locality}, ${p.homesSummary}`).join("; ")}.
 Areas: ${areas.map((a) => `${a.id} = ${a.name} (${a.places})`).join("; ")}.
 
-intent: the subject, or null when it is about none of them. "rera" is a project's registration, "agent" is the registration of Sarkar Realty itself, "office" is the office address of Sarkar Realty.
-guards: "discount" for discounts or bargaining; "returns" for profit, appreciation or whether it is a good investment; "loan" for whether a loan will be approved; "legal" for legal or tax advice; "availability" for whether a unit is still open; "elsewhere" for renting, selling, plots, offices or anything that is not a new home to buy.
+intent: the subject, or null when it is about none of them. "rera" is a project's registration, "agent" is the registration of Sarkar Realty itself, "office" is the office address of Sarkar Realty, "sell" is for someone who wants to sell a property they own, "enquire" is for someone who says they are interested or wants to be contacted.
+guards: "discount" for discounts or bargaining; "returns" for profit, appreciation or whether it is a good investment; "loan" for whether a loan will be approved; "legal" for legal or tax advice; "availability" for whether a unit is still open; "elsewhere" for renting, resale homes, buying plots, offices or anything that is not a new home to buy.
 projects, area, homes, budget: only when the message says so. 1 crore is 100 lakh. "Under 80 lakh" is budgetToLakh 80 and budgetFromLakh null.`;
 
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });

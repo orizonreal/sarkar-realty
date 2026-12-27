@@ -29,7 +29,7 @@ export function ProjectPhoto({
     );
   }
   return (
-    <div className={`zoom relative overflow-hidden bg-mist ${className}`} style={realSize(photo)}>
+    <div className={`relative overflow-hidden bg-mist ${className}`} style={realSize(photo)}>
       <Picture photo={photo} alt={`${name}: ${photo.alt}`} sizes={sizes} frame={frame} eager={eager} className="absolute inset-0 size-full object-cover" style={position ? { objectPosition: position } : undefined} />
       {photo.impression && <Impression />}
     </div>
