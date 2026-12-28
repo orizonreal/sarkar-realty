@@ -90,7 +90,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
                 {g.next.label}
               </Link>
               <EnquireButton need="Call back" message={`I have a question about: ${g.name}.`} className="btn btn-line mt-2.5 w-full">
-                Ask Monotosh
+                Ask our team
               </EnquireButton>
             </aside>
           </div>

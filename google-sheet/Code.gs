@@ -25,6 +25,8 @@ const COLUMNS = [
   ["Property size", "propertySize"],
   ["Expected price", "expectedPrice"],
   ["Property status", "propertyStatus"],
+  ["Looking for", "lookingFor"],
+  ["Area", "area"],
 ];
 /** The IDs of the last enquiries are remembered here, so that a double tap or a second try never adds a second row. */
 const RECENT = "recentEnquiryIds";

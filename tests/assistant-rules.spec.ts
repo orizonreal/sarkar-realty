@@ -125,7 +125,7 @@ test("other subjects lead to the right place", () => {
   expect(ask("new town me flat hai?").reply.text[0]).toContain("do not have a project in New Town");
   expect(ask("are you a robot").reply.text[0]).toContain("automated assistant, not a person");
   for (const text of ["Are you human?", "are you a real person", "is this a real human", "am I talking to a person?", "Are you an agent?", "aap insaan ho?"])
-    expect(ask(text).reply.text, text).toEqual(["No, I am an automated assistant. I can connect you with Monotosh on WhatsApp."]);
+    expect(ask(text).reply.text, text).toEqual(["No, I am an automated assistant. I can connect you with our team on WhatsApp."]);
   expect(ask("who are you").reply.text[0]).toContain("I am Sara, Sarkar Realty's automated assistant.");
   expect(ask("namaste").reply.text[0]).toContain("automated assistant");
   expect(words(ask("compare spacia and good earth"))).toMatch(/₹81.30 lakh/);
@@ -180,16 +180,16 @@ test("someone who wants to sell gets the short sell form, and no promises", () =
     const t = ask(text);
     expect(form(t)?.known, text).toEqual({ need: "Sell a property" });
     expect(form(t)?.start?.propertyType ?? "", text).toBe(type);
-    expect(words(t), text).toBe("You can sell through us too. Share a few details and Monotosh will call you to discuss the next steps.");
+    expect(words(t), text).toBe("You can sell through us too. Share a few details and our team will call you to discuss the next steps.");
     expect(words(t), text).not.toMatch(/₹|%|guarantee|best price|quick|days/i);
   }
   // Asking what we sell is not selling
   for (const text of ["do you sell flats in madhyamgram", "which flats are for sale in pune"]) expect(form(ask(text)), text).toBeUndefined();
 });
 
-test("talk to Monotosh carries the buyer's needs", () => {
+test("talk to our team carries the buyer's needs", () => {
   const t = ask("3 bhk madhyamgram 85 lakh");
-  const link = t.reply.buttons.find((b) => b.label === "Talk to Monotosh on WhatsApp") as { href: string };
+  const link = t.reply.buttons.find((b) => b.label === "WhatsApp us") as { href: string };
   const text = decodeURIComponent(link.href);
   expect(text).toContain("wa.me/918444911007");
   expect(text).toContain("I am looking for: 3 BHK, North Kolkata (Madhyamgram), up to ₹85 lakh.");
@@ -275,7 +275,7 @@ test("every button leads somewhere, and every price shown is one of ours", () =>
         // Everything a form carries along must be something the server accepts
         const widget = form(t);
         if (widget) {
-          const empty = { name: "", country: "91", mobile: "", need: "", interest: "", homeSize: "", budget: "", visitDate: "", visitTime: "", message: "", propertyType: "", locality: "", propertySize: "", expectedPrice: "", propertyStatus: "", consent: false } satisfies LeadInput;
+          const empty = { name: "", country: "91", mobile: "", need: "", interest: "", homeSize: "", budget: "", visitDate: "", visitTime: "", message: "", propertyType: "", locality: "", propertySize: "", expectedPrice: "", propertyStatus: "", lookingFor: "", area: "", consent: false } satisfies LeadInput;
           expect(Object.keys(validateLead({ ...empty, ...widget.known, propertyType: widget.start?.propertyType ?? "" }, "Sara chat", interests)).sort(), where).toEqual(["consent", "mobile", "name"]);
         }
         // What the visitor chose is repeated back, and is not one of our prices

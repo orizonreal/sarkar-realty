@@ -34,7 +34,7 @@ test("₹60 lakh in Madhyamgram: finder, project page, visit request", async ({ 
   await expect(box.getByLabel("Budget"), "the budget is already filled in").toHaveValue("Up to ₹60 lakh");
   await fillPerson(box.locator("form"), name);
   await box.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(box, name);
+  await expectSent(box);
   await expect(box.getByText("This is a request, not a confirmed booking.")).toBeVisible();
   expect(await rowOf(page, name)).toMatchObject({ "Project or area": "DTC Good Earth", Budget: "Up to ₹60 lakh", Need: "Site visit", Source: "Project page" });
 });
@@ -79,7 +79,7 @@ test("a buyer abroad books a video call", async ({ page }) => {
   await form.getByLabel("Budget").selectOption("Not sure yet");
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Send my request" }).click();
-  await expectSent(page.locator("#visit"), name);
+  await expectSent(page.locator("#visit"));
   await expect(page.getByText("This is a request, not a confirmed booking.")).toBeVisible();
   await expect(page.locator("main").getByText(/^(visit )?confirmed$/i)).toHaveCount(0);
   expect(await rowOf(page, name)).toMatchObject({ Mobile: "+971501234567", "Visit date": "2030-06-20", "Visit time": "Evening", Need: "Video call", "Project or area": "Srijan Spacia", Source: "Home form" });

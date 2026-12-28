@@ -64,7 +64,7 @@ export function SavedHomes({ homes }: { homes: ProjectCard[] }) {
           <ShareIcon /> Share on WhatsApp
         </button>
         <WhatsAppLink place="saved" message={saved.length > 1 ? messages.compare(saved.map((h) => h.name)) : messages.project(saved[0].name)}>
-          Ask Monotosh
+          Ask our team
         </WhatsAppLink>
       </div>
     </>

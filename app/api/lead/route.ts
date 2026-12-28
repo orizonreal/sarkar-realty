@@ -79,6 +79,8 @@ export async function POST(request: Request) {
     propertySize: text(data.propertySize),
     expectedPrice: text(data.expectedPrice),
     propertyStatus: text(data.propertyStatus, 40),
+    lookingFor: text(data.lookingFor, 40),
+    area: text(data.area, 40),
     consent: data.consent === true,
   };
   const errors = validateLead(input, source, interests);
@@ -115,6 +117,8 @@ export async function POST(request: Request) {
     propertySize: selling ? input.propertySize : "",
     expectedPrice: selling ? input.expectedPrice : "",
     propertyStatus: selling ? input.propertyStatus : "",
+    lookingFor: input.lookingFor,
+    area: input.area,
   };
 
   try {

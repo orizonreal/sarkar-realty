@@ -15,10 +15,17 @@ export type Need = (typeof needs)[number];
 export const meetNeeds = ["Site visit", "Video call", "Call back"] as const satisfies readonly Need[];
 
 /** Where on the website an enquiry was sent. Nothing else is accepted. */
-export const sources = ["Top enquiry button", "Quick call back", "Sara chat", "Home form", "Contact form", "Project page", "Home sell section", "Sell page"] as const;
+export const sources = ["Top enquiry button", "Quick call back", "Sara chat", "Sara popup", "Home form", "Contact form", "Project page", "Home sell section", "Sell page"] as const;
 export type Source = (typeof sources)[number];
 
 export const homeSizes = ["2 BHK", "3 BHK", "4 BHK", "Bungalow"] as const;
+const SELL_MINE = "Sell my property";
+const LOAN = "Home loan help";
+/** Asked in Sara's two forms. */
+export const lookingFors = [...homeSizes, SELL_MINE, LOAN, NOT_SURE] as const;
+export const areaChoices = ["Madhyamgram", "EM Bypass", "Rajpur", "Near Sector V", "Hadapsar Pune", "Other"] as const;
+/** Two of the choices say more about what someone needs than the form itself does. */
+export const needFrom = (lookingFor: string): Need | undefined => (lookingFor === SELL_MINE ? SELL : lookingFor === LOAN ? LOAN : undefined);
 export const propertyTypes = ["Apartment", "House or villa", "Plot", "Shop or office"] as const;
 export const propertyStatuses = ["Empty", "Self-occupied", "Rented", "Under construction"] as const;
 

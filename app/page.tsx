@@ -179,7 +179,7 @@ export default function Home() {
             <Art name="sell-villa" sizes="132px" className="h-auto w-full" />
             <div>
               <h2 id="sell-title">Want to sell your property?</h2>
-              <p>Share the details and Monotosh will call you to discuss the next steps.</p>
+              <p>Share the details and our team will call you to discuss the next steps.</p>
             </div>
             <ul className="sell-types">
               {propertyTypes.map((type, i) => {
@@ -361,7 +361,7 @@ export default function Home() {
               <li>
                 <ChatIcon />
                 <WhatsAppLink place="home_visit" className="tap hover:underline">
-                  WhatsApp Monotosh
+                  WhatsApp us
                 </WhatsAppLink>
               </li>
               <li>

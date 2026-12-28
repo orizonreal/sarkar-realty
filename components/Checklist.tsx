@@ -40,7 +40,7 @@ function checklistMessage(ticked: ReadonlySet<string>) {
     const done = part.items.length - open.length;
     return `${part.title}: ${done} of ${part.items.length} done${open.length && done ? `. Still to check: ${open.join("; ")}` : ""}`;
   });
-  return `Hello Monotosh, here is my home buying checklist from your website (${ticked.size} of ${guideItemCount} done).\n\n${lines.join("\n")}\n\nPlease help me with the rest.`;
+  return `Hello Sarkar Realty, here is my home buying checklist from your website (${ticked.size} of ${guideItemCount} done).\n\n${lines.join("\n")}\n\nPlease help me with the rest.`;
 }
 
 export function Checklist() {

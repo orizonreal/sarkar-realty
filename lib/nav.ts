@@ -107,7 +107,7 @@ export const menus: { label: string; groups: MenuGroup[] }[] = [
       {
         title: "Sarkar Realty",
         links: [
-          { href: "/about", label: "Meet Monotosh Sarkar" },
+          { href: "/about", label: "Meet our founder" },
           { href: "/services", label: "Our services" },
           { href: "/contact", label: "Contact and office" },
         ],

@@ -192,10 +192,10 @@ export function ProjectSearch({ homes }: { homes: ProjectCard[] }) {
             <div className="nothing" data-nothing>
               <Art name="tool-compare" sizes="120px" className="mx-auto mb-4 h-auto w-[120px]" />
               <h2 className="h3">No home matches all of these</h2>
-              <p className="mt-2 text-soft">Remove a filter, or ask Monotosh to look for you.</p>
+              <p className="mt-2 text-soft">Remove a filter, or ask our team to look for you.</p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <EnquireButton need="Buy a home" message={`I am looking for: ${applied.join(", ")}.`}>
-                  Ask Monotosh
+                  Ask our team
                 </EnquireButton>
                 <button type="button" className="btn btn-line" onClick={clear}>
                   Clear all

@@ -15,10 +15,10 @@ import { CloseIcon } from "@/components/icons";
 /** The words at the top, for what was pressed. */
 function heading(start: Partial<LeadInput>, brochure: boolean): [string, string] {
   if (brochure) return ["Ask for the brochure", "Tell us where to send it."];
-  if (start.need === SELL) return ["Sell your property", "Share the details and Monotosh will call you to discuss the next steps."];
-  if (start.need === "Home loan help") return ["Home loan help", "Monotosh will call you about this. Only the bank decides the loan."];
-  if (start.need === "Site visit") return ["Book a visit", "Monotosh will call you about this."];
-  return ["Enquire now", "Monotosh will call you about this."];
+  if (start.need === SELL) return ["Sell your property", "Share the details and our team will call you to discuss the next steps."];
+  if (start.need === "Home loan help") return ["Home loan help", "Our team will call you about this. Only the bank decides the loan."];
+  if (start.need === "Site visit") return ["Book a visit", "Our team will call you about this."];
+  return ["Enquire now", "Our team will call you about this."];
 }
 
 /** The enquiry window. It opens only when a button is pressed. */

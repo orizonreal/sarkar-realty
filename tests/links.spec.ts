@@ -32,7 +32,7 @@ const both = () => test.skip(!["chromium-390", "chromium-1440"].includes(test.in
 const outside = new Set([...Object.values(reraSites).map((s) => s.url), ...projects.map((p) => p.website), ...guides.flatMap((g) => g.sources.map((s) => s.url))]);
 function allowed(href: string) {
   if (href === "tel:+918444911007") return true;
-  // With the number: to Monotosh. Without one: the visitor chooses who gets it.
+  // With the number: to our team. Without one: the visitor chooses who gets it.
   if (/^https:\/\/wa\.me\/(918444911007)?\?text=.{20,}/.test(href)) return true;
   if (/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.{10,}/.test(href)) return true;
   return outside.has(href);
@@ -265,7 +265,7 @@ test("the bottom bar on phones: call, WhatsApp and a visit, with Sara above it",
   for (const [path, project] of [["/", ""], ["/services", ""], ["/projects/srijan-spacia", "Srijan Spacia"]]) {
     await open(page, path);
     await expect(bar.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+918444911007");
-    expect(decodeURIComponent((await bar.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!)).toContain(project || "Hello Monotosh");
+    expect(decodeURIComponent((await bar.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!)).toContain(project || "Hello Sarkar Realty");
     await page.getByRole("button", { name: "Ask Sara", exact: true }).click();
     await expect(page.locator("[data-assistant]")).toBeVisible();
     await page.locator("[data-assistant]").getByRole("button", { name: "Close" }).click();

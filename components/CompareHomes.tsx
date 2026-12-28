@@ -188,7 +188,7 @@ export function CompareHomes({ homes }: { homes: CompareHome[] }) {
               <ShareIcon /> Share on WhatsApp
             </button>
             <WhatsAppLink place="compare" message={messages.compare(shown.map((h) => h.card.name))}>
-              Ask Monotosh about these
+              Ask our team about these
             </WhatsAppLink>
           </div>
         </div>

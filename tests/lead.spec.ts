@@ -28,10 +28,10 @@ test("an enquiry becomes a row in the sheet, with everything attached", async ({
   await form.getByLabel("Time of day").selectOption("Morning");
   await form.getByLabel("Message (optional)").fill("Please call after 6.");
   await form.getByRole("button", { name: "Send my request" }).click();
-  await expectSent(page.locator("#visit"), name);
+  await expectSent(page.locator("#visit"));
   await expect(page.locator("[data-sent]")).toContainText("This is a request, not a confirmed booking.");
   const row = (await rowOf(page, name))!;
-  expect(Object.keys(row)).toEqual(["Date and time (India)", "Name", "Mobile", "Need", "Project or area", "Home size", "Budget", "Visit date", "Visit time", "Message", "Source", "Page", "Consent", "Status", "Property type", "Property size", "Expected price", "Property status"]);
+  expect(Object.keys(row)).toEqual(["Date and time (India)", "Name", "Mobile", "Need", "Project or area", "Home size", "Budget", "Visit date", "Visit time", "Message", "Source", "Page", "Consent", "Status", "Property type", "Property size", "Expected price", "Property status", "Looking for", "Area"]);
   expect(row).toMatchObject({
     Mobile: "+919830012345",
     Need: "Site visit",
@@ -66,7 +66,7 @@ test("the project page form sends its project", async ({ page }) => {
   const place = wide ? card : enquiry(page);
   await fillPerson(place.locator("form"), name);
   await place.locator("form").getByRole("button", { name: wide ? "Get details" : "Send enquiry" }).click();
-  await expectSent(place, name);
+  await expectSent(place);
   expect(await rowOf(page, name)).toMatchObject({ "Project or area": "Crown at Aquaview", Source: "Project page", Need: "Buy a home", Page: "/projects/crown-at-aquaview" });
 });
 
@@ -79,7 +79,7 @@ test("asking for the brochure goes through the form", async ({ page }) => {
   await expect(box.getByLabel("Message (optional)")).toHaveValue("Please send me the brochure of Srijan Orizon.");
   await fillPerson(box.locator("form"), name);
   await box.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(box, name);
+  await expectSent(box);
   expect(await rowOf(page, name)).toMatchObject({ "Project or area": "Srijan Orizon", Message: "Please send me the brochure of Srijan Orizon.", Source: "Project page" });
 });
 
@@ -96,7 +96,7 @@ test("every other form reaches the sheet with its own name", async ({ page }, in
   await box.getByLabel("Message (optional)").fill("Second floor, please");
   await fillPerson(box.locator("form"), top);
   await box.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(box, top);
+  await expectSent(box);
   expect(await rowOf(page, top)).toMatchObject({ Source: "Top enquiry button", Need: "Buy a home", "Project or area": "DTC Good Earth", Message: "Second floor, please", Page: "/guides/gst-on-homes" });
 
   const strip = `Strip ${tag}`;
@@ -104,7 +104,7 @@ test("every other form reaches the sheet with its own name", async ({ page }, in
   const call = page.locator("#call-back");
   await fillPerson(call.locator("form"), strip);
   await call.getByRole("button", { name: "Call me back" }).click();
-  await expectSent(call, strip);
+  await expectSent(call);
   expect(await rowOf(page, strip)).toMatchObject({ Source: "Quick call back", Need: "Call back", Page: "/" });
 
   const loan = `Loan ${tag}`;
@@ -117,7 +117,7 @@ test("every other form reaches the sheet with its own name", async ({ page }, in
   await expect(box.getByLabel("What do you need?")).toHaveValue("Home loan help");
   await fillPerson(box.locator("form"), loan);
   await box.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(box, loan);
+  await expectSent(box);
   expect(await rowOf(page, loan)).toMatchObject({ Source: "Home form", Need: "Home loan help", Message: "Home price: 60 lakh" });
   await box.getByRole("button", { name: "Close" }).click();
 
@@ -129,7 +129,7 @@ test("every other form reaches the sheet with its own name", async ({ page }, in
   await box.getByLabel("City and locality").fill("Rajarhat");
   await fillPerson(box.locator("form"), plot);
   await box.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(box, plot);
+  await expectSent(box);
   expect(await rowOf(page, plot)).toMatchObject({ Source: "Home sell section", Need: "Sell a property", "Project or area": "Rajarhat", "Property type": "Plot", Budget: "" });
 
   const house = `House ${tag}`;
@@ -142,7 +142,7 @@ test("every other form reaches the sheet with its own name", async ({ page }, in
   await sell.getByLabel("Status").selectOption("Self-occupied");
   await fillPerson(sell, house);
   await sell.getByRole("button", { name: "Send the details" }).click();
-  await expectSent(page.locator("main"), house);
+  await expectSent(page.locator("main"));
   expect(await rowOf(page, house)).toMatchObject({
     Source: "Sell page",
     Need: "Sell a property",
@@ -162,7 +162,7 @@ test("a double tap, or a second try after a lost answer, never makes a second ro
   await page.goto("/contact");
   let form = await fill(page, once);
   await form.getByRole("button", { name: "Send my request" }).dblclick();
-  await expectSent(page, once);
+  await expectSent(page);
   expect((await rows(page.request)).filter((r) => r.Name === once)).toHaveLength(1);
 
   // The row was saved, but the answer never came back to the phone
@@ -184,7 +184,7 @@ test("a double tap, or a second try after a lost answer, never makes a second ro
   await form.getByRole("button", { name: "Send my request" }).click();
   await expect(form.getByText(FAILED)).toBeVisible({ timeout: 15_000 });
   await form.getByRole("button", { name: "Try again" }).click();
-  await expectSent(page, lost);
+  await expectSent(page);
   expect(ids).toHaveLength(2);
   expect(ids[0], "the same details keep their ID").toBe(ids[1]);
   expect((await rows(page.request)).filter((r) => r.Name === lost)).toHaveLength(1);
@@ -206,7 +206,7 @@ for (const kind of ["Fail500", "FailHtml", "FailText", "FailNoId", "FailOtherId"
     await expect(form.getByLabel("Mobile number")).toHaveValue("98300 12345");
     await expect(form.getByRole("checkbox")).toBeChecked();
     await expect(form.getByRole("button", { name: "Try again" })).toBeEnabled();
-    await expect(form.getByRole("link", { name: "Call Monotosh" })).toHaveAttribute("href", "tel:+918444911007");
+    await expect(form.getByRole("link", { name: "Call us" })).toHaveAttribute("href", "tel:+918444911007");
     await form.getByRole("button", { name: "Send on WhatsApp" }).click();
     const text = await opened(page);
     expect(text).toContain("https://wa.me/918444911007");
