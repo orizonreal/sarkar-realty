@@ -101,3 +101,82 @@ test("the founder photo stands in a doorway, first on phones", async ({ page }) 
   await page.goto("/");
   expect(await page.locator('.ask-button img, .bottom-bar img').evaluateAll((all) => all.every((i) => /\/sara\//.test((i as HTMLImageElement).src)))).toBe(true);
 });
+
+test("home: the founder's facts and career, then five steps", async ({ page }, info) => {
+  test.skip(!/(390|1440)$/.test(info.project.name));
+  test.slow();
+  const about = page.locator("#about");
+  const steps = page.locator("#steps");
+  for (const width of isPhone(page) ? [390, 320] : [1440, 1024, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(about.getByRole("heading", { level: 2 })).toHaveText("Meet Monotosh Sarkar");
+    await expect(about).toContainText("Founder and Director, Sarkar Realty");
+    await expect(about).toContainText("Monotosh has worked in real estate since 2012, across Kolkata and Pune. He listens first, matches homes to your budget and gives you clear information.");
+    expect(await about.locator(".meet-facts li").evaluateAll((all) => all.map((li) => [...li.querySelectorAll("b, small")].map((x) => x.textContent)))).toEqual([
+      ["Knows Kolkata", "New Town, Rajarhat, Madhyamgram, EM Bypass"],
+      ["Knows Pune", "Kharadi, Hadapsar, Koregaon Park, Wagholi"],
+      ["Helps you buy", "Family, luxury and investment homes, also from abroad"],
+      ["RERA registered agent", "West Bengal and Maharashtra"],
+    ]);
+    await expect(about.getByRole("link", { name: /^Call/ })).toHaveAttribute("href", "tel:+918444911007");
+    await expect(about.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/918444911007/);
+    await expect(about.getByRole("link", { name: "Read his full story" })).toHaveAttribute("href", "/about");
+    await expect(about.locator("img"), "his photo only").toHaveCount(1);
+    await expect(about.getByRole("heading", { level: 3 })).toHaveText("His journey");
+    expect(await about.locator(".journey li").evaluateAll((all) => all.map((li) => [...li.querySelectorAll("span, b, small")].map((x) => x.textContent)))).toEqual([
+      ["2012", "3B", "Started in real estate"],
+      ["Next", "Square Yards", "Sales and client management"],
+      ["2015", "360, Kolkata", "Until 2016"],
+      ["2018", "VLJ", "Set up his own venture"],
+      ["Next", "PropMart Realty", "Pune market operations"],
+      ["Now", "Sarkar Realty", "Founder and Director"],
+    ]);
+    const dots = await about.locator(".journey li").evaluateAll((all) => all.map((li) => getComputedStyle(li, "::after").backgroundColor));
+    expect(new Set(dots.slice(0, 5)), "five open dots").toEqual(new Set(["rgb(255, 255, 255)"]));
+    expect(dots[5], "the last one is filled").toBe("rgb(15, 90, 60)");
+
+    await expect(steps.getByRole("heading", { level: 2 })).toHaveText("From first call to front door");
+    await expect(steps).toContainText("Five clear steps, with one person to call.");
+    const seen = await page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const rows = (q: string) => new Set([...document.querySelectorAll(q)].map((el) => Math.round(box(el).top))).size;
+      const all = [...document.querySelectorAll("#steps li")];
+      const art = all.map((li) => li.querySelector(".step-art")!);
+      return {
+        directlyBelow: document.querySelector("#about")!.nextElementSibling?.id,
+        photo: Math.round(box(document.querySelector("#about [data-founder]")!).width),
+        journey: Math.round(box(document.querySelector(".journey")!).width),
+        journeyRows: rows(".journey li"),
+        factRows: rows(".meet-facts li"),
+        stepRows: rows("#steps li"),
+        words: all.map((li) => (li.querySelector("b") as HTMLElement).innerText + " / " + li.querySelector("p")!.textContent),
+        circles: [...new Set(art.map((a) => `${Math.round(box(a).width)}x${Math.round(box(a).height)} ${getComputedStyle(a).backgroundColor} ${getComputedStyle(a).borderTopLeftRadius}`))],
+        pictures: new Set(art.map((a) => `${Math.round(box(a.querySelector("img")!).width)}x${Math.round(box(a.querySelector("img")!).height)}`)).size,
+        numbers: art.map((a) => { const n = a.querySelector("span")!; return n.checkVisibility() ? { text: n.textContent, onEdge: Math.abs((box(n).top + box(n).bottom) / 2 - box(a).bottom) < 2, clear: box(n).top - box(a.querySelector("img")!).bottom >= 0 } : null; }),
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    const phone = width < 768;
+    const title = (n: number, t: string) => (phone ? `${n}. ${t}` : t);
+    const size = phone ? 84 : width === 768 ? 112 : 132;
+    expect(seen, `${width}px`).toMatchObject({
+      directlyBelow: "steps",
+      journeyRows: width === 1440 || phone ? 6 : 2,
+      factRows: phone ? 4 : 2,
+      stepRows: phone ? 5 : 1,
+      words: [
+        `${title(1, "Tell us what you need")} / Your area, budget and home size`,
+        `${title(2, "Compare the right homes")} / Price, size and location together`,
+        `${title(3, "Visit with us")} / In person or on a video call`,
+        `${title(4, "Know the full cost")} / Taxes, charges and EMI`,
+        `${title(5, "Move ahead with support")} / We help you compare and book`,
+      ],
+      circles: [`${size}x${size} rgb(221, 239, 228) 50%`],
+      pictures: 1,
+      numbers: [1, 2, 3, 4, 5].map((n) => (phone ? null : { text: String(n), onEdge: true, clear: true })),
+      over: 0,
+    });
+    if (width === 1440) expect([seen.photo, seen.journey]).toEqual([260, 310]);
+  }
+});

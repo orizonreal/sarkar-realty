@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { areas } from "@/content/areas";
-import { company } from "@/content/company";
+import { company, journey } from "@/content/company";
 import { guideItemCount } from "@/content/guide";
 import { faqLd, homeFaq } from "@/lib/faq";
 import { suggestions } from "@/lib/filters";
@@ -88,12 +88,19 @@ const services: { name: string; text: string; art: string; action: ReactNode }[]
 
 const sellIcons = [BuildingIcon, HouseIcon, PlotIcon, ShopIcon];
 
+const founderFacts = [
+  { icon: MapIcon, title: "Knows Kolkata", text: "New Town, Rajarhat, Madhyamgram, EM Bypass" },
+  { icon: BuildingIcon, title: "Knows Pune", text: "Kharadi, Hadapsar, Koregaon Park, Wagholi" },
+  { icon: HouseIcon, title: "Helps you buy", text: "Family, luxury and investment homes, also from abroad" },
+  { icon: CheckIcon, title: "RERA registered agent", text: "West Bengal and Maharashtra" },
+];
+
 const steps = [
-  { text: "Tell us what you need", art: "tool-contact" },
-  { text: "Compare the right homes", art: "tool-compare" },
-  { text: "Visit with us", art: "service-site-visit" },
-  { text: "Know the full cost", art: "tool-emi" },
-  { text: "Move ahead with support", art: "service-buying-help" },
+  { title: "Tell us what you need", text: "Your area, budget and home size", art: "tool-contact" },
+  { title: "Compare the right homes", text: "Price, size and location together", art: "tool-compare" },
+  { title: "Visit with us", text: "In person or on a video call", art: "service-site-visit" },
+  { title: "Know the full cost", text: "Taxes, charges and EMI", art: "tool-emi" },
+  { title: "Move ahead with support", text: "We help you compare and book", art: "service-buying-help" },
 ];
 
 const checks = [
@@ -195,33 +202,86 @@ export default function Home() {
       </section>
 
       <section id="about" className="section bg-mist" aria-labelledby="founder-title">
-        <div className="wrap founder">
-          {founderPhoto && <FounderPhoto photo={founderPhoto} sizes="270px" />}
+        <div className="wrap meet">
+          {founderPhoto && <FounderPhoto photo={founderPhoto} sizes="260px" />}
           <div>
             <h2 id="founder-title" className="h2">
               Meet Monotosh Sarkar
             </h2>
-            <p className="mt-1.5 text-soft">
-              {company.founderRole}. {company.since}.
+            <p className="mt-1 text-soft">
+              {company.founderRole}, {company.name}
             </p>
-            <p className="mt-2.5 max-w-[640px] text-lg">He starts with what you need, matches it to your budget and gives you clear information.</p>
-            <div className="mt-4 flex flex-wrap gap-3">
+            <p className="mt-3">
+              Monotosh has worked in real estate since 2012, across Kolkata and Pune. He listens first, matches homes to your budget and gives you clear information.
+            </p>
+            <ul className="meet-facts">
+              {founderFacts.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <Icon />
+                  <span>
+                    <b>{title}</b>
+                    <small>{text}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
               <CallLink place="founder" className="btn num">
                 Call {company.phoneDisplay}
               </CallLink>
               <WhatsAppLink place="founder">WhatsApp</WhatsAppLink>
+              <Link href="/about" className="more">
+                Read his full story
+              </Link>
             </div>
-            <ol className="steps">
-              {steps.map((s, i) => (
-                <li key={s.text}>
-                  <Art name={s.art} sizes="84px" />
-                  <span>
-                    {i + 1}. {s.text}
-                  </span>
+          </div>
+          <div className="journey">
+            <h3 className="h3">His journey</h3>
+            <ol className="num">
+              {journey.map((j) => (
+                <li key={j.name}>
+                  <span>{j.when}</span>
+                  <div>
+                    <b>{j.name}</b>
+                    <small>{j.note}</small>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section id="steps" className="section" aria-labelledby="steps-title">
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <h2 id="steps-title" className="h2">
+                From first call to front door
+              </h2>
+              <p>Five clear steps, with one person to call.</p>
+            </div>
+          </div>
+          <ol className="steps">
+            {steps.map((s, i) => (
+              <li key={s.title}>
+                {/* The number stands on the circle. On phones it is part of the title instead. */}
+                <span className="step-art">
+                  <Art name={s.art} sizes="88px" />
+                  <span aria-hidden className="num">
+                    {i + 1}
+                  </span>
+                </span>
+                <div>
+                  <b>
+                    <span className="step-number num">{i + 1}. </span>
+                    {s.title}
+                  </b>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

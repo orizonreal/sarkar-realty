@@ -52,6 +52,16 @@ export const timeline: { when: string; what: string }[] = [
   { when: "Now", what: "Founder and Director of Sarkar Realty" },
 ];
 
+/** The same career, shorter, for the card on the home page. The last one is where he is now. */
+export const journey: { when: string; name: string; note: string }[] = [
+  { when: "2012", name: "3B", note: "Started in real estate" },
+  { when: "Next", name: "Square Yards", note: "Sales and client management" },
+  { when: "2015", name: "360, Kolkata", note: "Until 2016" },
+  { when: "2018", name: "VLJ", note: "Set up his own venture" },
+  { when: "Next", name: "PropMart Realty", note: "Pune market operations" },
+  { when: "Now", name: "Sarkar Realty", note: "Founder and Director" },
+];
+
 export const areasKnown = {
   Kolkata: ["New Town", "Rajarhat", "Madhyamgram", "Southern Bypass", "EM Bypass"],
   Pune: ["Kharadi", "Koregaon Park", "Kothrud", "Bavdhan", "Mundhwa", "Wagholi", "Hadapsar"],

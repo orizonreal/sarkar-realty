@@ -219,8 +219,8 @@ test("each heading uses Marcellus and no price does", async ({ page }, info) => 
   }
 });
 
-for (const [name, width, height, most] of [["desktop-1366", 1366, 768, 6_000], ["desktop-1440", 1440, 900, 6_000], ["desktop-1920", 1920, 1080, 6_000], ["phone", 390, 844, 11_400]] as const) {
-  // The owner asked for a much shorter page. It was about 12,000px on large screens. The approved design is 5,863px, and 11,009px on a phone.
+for (const [name, width, height, most] of [["desktop-1366", 1366, 768, 6_500], ["desktop-1440", 1440, 900, 6_500], ["desktop-1920", 1920, 1080, 6_500], ["phone", 390, 844, 12_600]] as const) {
+  // The owner asked for a much shorter page. It was about 12,000px on large screens. With the founder's career and the five steps, which the owner added, it is 6,353px, and 12,455px on a phone.
   test(`the home page stays short: ${name}`, async ({ page }, info) => {
     test.skip(!info.project.name.endsWith(width < 768 ? "390" : "1440"));
     await page.setViewportSize({ width, height });
@@ -293,5 +293,6 @@ test("Ask Sara is her round picture while scrolling, then a full label that cove
     await expect(button, "always within reach when the page stands still").toBeVisible();
     if ((await button.getAttribute("data-size")) === "label") labels++;
   }
-  expect(labels, "the full label comes back").toBeGreaterThan(3);
+  // On tablets the owner accepts three times: the founder section and the five steps leave less free space in the corner
+  expect(labels, "the full label comes back").toBeGreaterThanOrEqual(page.viewportSize()!.width <= 1080 ? 3 : 4);
 });

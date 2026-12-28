@@ -45,7 +45,7 @@ test("loads only when asked for, says it is automated, and closes", async ({ pag
     await page.keyboard.press("Escape");
   }
   await expect(chat).toBeHidden();
-  if (browserName === "chromium") await expect(page.locator(isPhone(page) ? '.bottom-bar [data-open="ask"]' : ".ask-button")).toBeFocused();
+  if (browserName === "chromium") await expect(page.locator(".ask-button")).toBeFocused();
 });
 
 test("finds a home by buttons, then goes back, forward and starts again", async ({ page }) => {
