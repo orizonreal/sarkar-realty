@@ -1,5 +1,5 @@
-/** Sara's small welcome message: once per visit, and never for someone who has used her or sent an enquiry. */
-const KEY = "sr:welcomed";
+/** Sara's small welcome message: on every page, until the visitor closes it, uses her or sends an enquiry. */
+const KEY = "sr:no-welcome";
 let done = false;
 
 export const welcomed = () => {
