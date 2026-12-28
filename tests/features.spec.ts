@@ -103,6 +103,22 @@ test.describe("the banner", () => {
     }
   });
 
+  test("on phones all its words stand clear of the project card", async ({ page }) => {
+    test.skip(!isPhone(page));
+    for (const width of [320, 340, 350, 358, 359, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      await ready(page);
+      for (let i = 1; i <= 6; i++) {
+        await expect(page.locator("[data-banner]").getByRole("status")).toHaveText(`${i} of 6`);
+        const [words, card, search] = await page.evaluate(() => [".banner-words p", "[data-on] .banner-card", ".finder"].map((q) => document.querySelector(q)!.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+        expect(card[0] - words[1], `${width}px, picture ${i}: the words`).toBeGreaterThanOrEqual(4);
+        expect(search[0] - card[1], `${width}px, picture ${i}: the search`).toBeGreaterThanOrEqual(4);
+        await page.getByRole("button", { name: "Next project" }).click();
+      }
+    }
+  });
+
   test("it never moves by itself", async ({ page }) => {
     main();
     await page.clock.install();

@@ -3550,6 +3550,19 @@ html:has(dialog:modal) {
   }
 }
 
+/* On the smallest phones the words of the banner need one more line, so everything under them starts lower */
+@media (max-width: 22.4rem) {
+  .banner {
+    height: 396px;
+  }
+  .banner-card {
+    top: 176px;
+  }
+  .banner-arrows {
+    top: 200px;
+  }
+}
+
 /* Here the bar with the homes to compare needs two rows */
 @media (max-width: 21.5rem) {
   .ask-button {
