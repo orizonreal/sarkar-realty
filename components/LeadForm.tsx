@@ -8,6 +8,7 @@ import { limits, todayInIndia, validateLead, type LeadErrors, type LeadInput } f
 import { budgets, countries, meetNeeds, needs, propertyStatuses, propertyTypes, SELL, visitTimes, type Need, type Source } from "@/lib/lead-options";
 import { track } from "@/lib/track";
 import { readUtm } from "@/lib/utm";
+import { noWelcome } from "@/lib/welcome";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { useEarlyInput } from "@/lib/useEarlyInput";
 import { useHash } from "@/lib/useHash";
@@ -202,6 +203,7 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
       if (res.ok && body?.ok === true) {
         setStatus("sent");
         onStatus?.("sent");
+        noWelcome();
         track("form_sent", { place: source, project: values.need === SELL ? undefined : values.interest });
         return;
       }

@@ -1,6 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { Sara } from "@/lib/assistant/sara";
+import { noWelcome, welcomed, welcomeFor, type Welcome } from "@/lib/welcome";
+import { CloseIcon } from "@/components/icons";
 import { SaraAvatar } from "@/components/SaraAvatar";
 
 // Not "label": its words and its field are found by themselves, and the rest of its row is empty
@@ -16,7 +20,7 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
   const seen = new Set<Element>();
   for (let y = top; ; y = Math.min(y + 9, bottom)) {
     for (let x = left; ; x = Math.min(x + 9, right)) {
-      for (const el of document.elementsFromPoint(x, y)) if (!button.contains(el)) seen.add(el);
+      for (const el of document.elementsFromPoint(x, y)) if (!button.contains(el) && !el.closest(".welcome")) seen.add(el);
       if (x >= right) break;
     }
     if (y >= bottom) break;
@@ -36,18 +40,72 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
   return false;
 }
 
+const WAIT = 8_000;
+const STAY = 12_000;
+/** Is a window, the menu or the keyboard open, or is her button out of sight? Then her message waits. */
+const busy = (button: HTMLElement) =>
+  document.hidden ||
+  getComputedStyle(button).visibility === "hidden" ||
+  document.querySelector("dialog[open], #site-menu:popover-open, #site-menu details[open]") !== null ||
+  Boolean(document.activeElement?.matches("input, select, textarea"));
+
 /**
  * "Ask Sara". On phones her round picture stands above the bottom bar, always in the same place (see globals.css).
  * On larger screens: only her picture while the page scrolls, the full label when it stops. There it never lies on
  * text, prices or buttons: the label only opens over free space, and where even the picture has no room in the corner,
  * it stops higher up, at the first free place.
  */
-export function AskButton({ away }: { away: boolean }) {
+export function AskButton({ away, project }: { away: boolean; project?: string }) {
+  const path = usePathname();
   const button = useRef<HTMLButtonElement>(null);
   const [size, setSize] = useState<"label" | "icon">("icon");
   // Out of sight until it has found its place, a moment after the page starts
   const [hidden, setHidden] = useState(true);
   const look = useRef<() => void>(() => {});
+  const stage = useRef<HTMLSpanElement>(null);
+  const [message, setMessage] = useState<(Welcome & { path: string }) | null>(null);
+  const [hover, setHover] = useState(false);
+  const shown = message?.path === path && !away ? message : null;
+  const moving = Boolean(shown) || (hover && !away);
+
+  // Her message: after 8 seconds on a page, once per visit, for 12 seconds
+  useEffect(() => {
+    if (welcomed()) return;
+    const from = performance.now();
+    let until = 0;
+    const timer = setInterval(() => {
+      if (!until && welcomed()) return clearInterval(timer);
+      const now = performance.now();
+      if (!until && now - from >= WAIT && !busy(button.current!)) {
+        noWelcome();
+        until = now + STAY;
+        setMessage({ ...welcomeFor(path, project), path });
+      } else if (until && (now >= until || busy(button.current!))) {
+        clearInterval(timer);
+        setMessage(null);
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [path, project]);
+
+  // Her videos are fetched only now, and never for visitors who asked for less motion
+  useEffect(() => {
+    if (!moving || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let sara: Sara | undefined;
+    let gone = false;
+    let smile = 0;
+    import("@/lib/assistant/sara").then((m) => {
+      if (gone) return;
+      sara = m.createSara(stage.current!);
+      sara.open(true);
+      smile = window.setTimeout(() => sara?.feel("happy", true), 3_500);
+    }, () => {});
+    return () => {
+      gone = true;
+      clearTimeout(smile);
+      sara?.destroy();
+    };
+  }, [moving]);
 
   useEffect(() => {
     const el = button.current!;
@@ -77,7 +135,8 @@ export function AskButton({ away }: { away: boolean }) {
     };
     const show = (size: "icon" | "label", at: number) => {
       lift = at;
-      el.style.setProperty("--lift", `${at}px`);
+      // On the page, because her message stands above her
+      document.documentElement.style.setProperty("--lift", `${at}px`);
       setSize(size);
       setHidden(false);
     };
@@ -139,8 +198,34 @@ export function AskButton({ away }: { away: boolean }) {
   }, [away]);
 
   return (
-    <button ref={button} type="button" data-open="ask" data-size={size} data-hidden={hidden || undefined} data-away={away || undefined} className="ask-button">
-      <SaraAvatar size={54} /> <span>Ask Sara</span>
-    </button>
+    <>
+      {shown && (
+        <div className="welcome">
+          <button type="button" data-open="ask" data-topic={shown.act && `welcome:${shown.act}`} className="welcome-text">
+            <b>{shown.title}</b>
+            <span>{shown.text}</span>
+            <small>Sara, automated assistant</small>
+          </button>
+          <button type="button" aria-label="Close this message" className="welcome-close" onClick={() => setMessage(null)}>
+            <CloseIcon width={16} height={16} />
+          </button>
+        </div>
+      )}
+      <button
+        ref={button}
+        type="button"
+        data-open="ask"
+        data-size={size}
+        data-hidden={hidden || undefined}
+        data-away={away || undefined}
+        data-ring={shown ? "" : undefined}
+        className="ask-button"
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+        onPointerLeave={() => setHover(false)}
+      >
+        <SaraAvatar size={54} />
+        <span ref={stage} aria-hidden="true" className="ask-face" /> <span>Ask Sara</span>
+      </button>
+    </>
   );
 }
