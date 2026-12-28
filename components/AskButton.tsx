@@ -41,11 +41,9 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
 }
 
 const WAIT = 3_000;
-const STAY = 12_000;
-/** Is a window, the menu or the keyboard open, or is her button out of sight? Then her message waits. */
-const busy = (button: HTMLElement) =>
-  document.hidden ||
-  getComputedStyle(button).visibility === "hidden" ||
+const STAY = 15_000;
+/** Is a window, the menu or the keyboard open? Then her message waits, or closes. Scrolling does not matter. */
+const busy = () =>
   document.querySelector("dialog[open], #site-menu:popover-open, #site-menu details[open]") !== null ||
   Boolean(document.activeElement?.matches("input, select, textarea"));
 
@@ -62,30 +60,39 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
   // Out of sight until it has found its place, a moment after the page starts
   const [hidden, setHidden] = useState(true);
   const look = useRef<() => void>(() => {});
+  /** While her message shows, she stays in the corner and does not change. */
+  const held = useRef(false);
+  const hold = useRef<() => void>(() => {});
+  const over = useRef(false);
   const stage = useRef<HTMLSpanElement>(null);
   const [message, setMessage] = useState<(Welcome & { path: string }) | null>(null);
   const [hover, setHover] = useState(false);
   const shown = message?.path === path && !away ? message : null;
   const moving = Boolean(shown) || (hover && !away);
 
-  // Her message: after 3 seconds on a page, once per visit, for 12 seconds
+  // Her message: after 3 seconds on every page, for 15 seconds, or longer while the mouse is over it
   useEffect(() => {
     if (welcomed()) return;
     const from = performance.now();
     let until = 0;
+    const end = () => {
+      clearInterval(timer);
+      setMessage(null);
+      if (!held.current) return;
+      held.current = false;
+      look.current();
+    };
     const timer = setInterval(() => {
-      if (!until && welcomed()) return clearInterval(timer);
+      if (welcomed()) return end();
       const now = performance.now();
-      if (!until && now - from >= WAIT && !busy(button.current!)) {
-        noWelcome();
+      if (!until && now - from >= WAIT && !document.hidden && !busy()) {
         until = now + STAY;
+        over.current = false;
+        hold.current();
         setMessage({ ...welcomeFor(path, project), path });
-      } else if (until && (now >= until || busy(button.current!))) {
-        clearInterval(timer);
-        setMessage(null);
-      }
+      } else if (until && ((now >= until && !over.current) || busy())) end();
     }, 250);
-    return () => clearInterval(timer);
+    return end;
   }, [path, project]);
 
   // Her videos are fetched only now, and never for visitors who asked for less motion
@@ -125,7 +132,7 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
     };
     // On phones it keeps its place. While the assistant is open it is out of sight.
     const phone = window.matchMedia("(max-width: 47.5rem)");
-    const idle = () => phone.matches || el.dataset.away !== undefined;
+    const idle = () => phone.matches || held.current || el.dataset.away !== undefined;
     const free = (size: "icon" | "label", at: number) => {
       width ??= measure();
       const r = el.getBoundingClientRect();
@@ -139,6 +146,10 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
       document.documentElement.style.setProperty("--lift", `${at}px`);
       setSize(size);
       setHidden(false);
+    };
+    hold.current = () => {
+      show(el.dataset.size as "icon" | "label", 0);
+      held.current = true;
     };
     // Someone who has reached it with the keyboard must still see it
     const focused = () => document.activeElement === el;
@@ -154,6 +165,7 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
       stop = window.setTimeout(settle, ms);
     };
     const onScroll = () => {
+      if (held.current) return;
       el.dataset.size = "icon"; // at once, without waiting for React
       setSize("icon");
       later(220);
@@ -200,13 +212,16 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
   return (
     <>
       {shown && (
-        <div className="welcome">
+        <div className="welcome" onPointerEnter={(e) => (over.current = e.pointerType === "mouse")} onPointerLeave={() => (over.current = false)}>
           <button type="button" data-open="ask" data-topic={shown.act && `welcome:${shown.act}`} className="welcome-text">
             <b>{shown.title}</b>
             <span>{shown.text}</span>
             <small>Sara, automated assistant</small>
           </button>
-          <button type="button" aria-label="Close this message" className="welcome-close" onClick={() => setMessage(null)}>
+          <button type="button" aria-label="Close this message" className="welcome-close" onClick={() => {
+              noWelcome();
+              setMessage(null);
+            }}>
             <CloseIcon width={16} height={16} />
           </button>
         </div>

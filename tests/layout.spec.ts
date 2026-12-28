@@ -254,6 +254,8 @@ for (const [width, height] of [[767, 1180], [1023, 1366], [1920, 1080], [2560, 1
 test("Ask Sara is her round picture while scrolling, then a full label that covers nothing", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 768);
   test.slow();
+  // Without her welcome message, which holds her in the corner for 15 seconds
+  await page.addInitScript(() => sessionStorage.setItem("sr:no-welcome", "1"));
   await page.goto("/");
   await ready(page);
   const button = page.locator(".ask-button");
