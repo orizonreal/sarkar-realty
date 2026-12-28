@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { CallLink } from "@/components/CallLink";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { SaraAvatar } from "@/components/SaraAvatar";
 import { CalendarIcon, ChatIcon, PhoneIcon } from "@/components/icons";
 
 export function BottomBar({ names }: { names: Record<string, string> }) {
@@ -17,9 +16,6 @@ export function BottomBar({ names }: { names: Record<string, string> }) {
       <WhatsAppLink place="bottom_bar" project={project} className="">
         <ChatIcon /> WhatsApp
       </WhatsAppLink>
-      <button type="button" data-open="ask">
-        <SaraAvatar size={28} className="-my-0.5" /> Ask Sara
-      </button>
       {project ? (
         <button type="button" data-open="enquire" data-need="Site visit" data-project={project}>
           <CalendarIcon /> Book visit

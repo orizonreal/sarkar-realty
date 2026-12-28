@@ -37,7 +37,8 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
 }
 
 /**
- * "Ask Sara" on large screens. Only her round picture while the page scrolls, the full label when it stops. It never lies on
+ * "Ask Sara". On phones her round picture stands above the bottom bar, always in the same place (see globals.css).
+ * On larger screens: only her picture while the page scrolls, the full label when it stops. There it never lies on
  * text, prices or buttons: the label only opens over free space, and where even the picture has no room in the corner,
  * it stops higher up, at the first free place.
  */
@@ -64,8 +65,9 @@ export function AskButton({ away }: { away: boolean }) {
       el.dataset.size = was;
       return found;
     };
-    // Not needed on phones, which have the bottom bar, or while the assistant is open
-    const idle = () => getComputedStyle(el).display === "none" || el.dataset.away !== undefined;
+    // On phones it keeps its place. While the assistant is open it is out of sight.
+    const phone = window.matchMedia("(max-width: 47.5rem)");
+    const idle = () => phone.matches || el.dataset.away !== undefined;
     const free = (size: "icon" | "label", at: number) => {
       width ??= measure();
       const r = el.getBoundingClientRect();

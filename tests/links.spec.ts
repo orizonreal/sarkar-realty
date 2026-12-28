@@ -258,7 +258,7 @@ test("the header, menus and footer are the same everywhere, and each of their li
   expect(problems).toEqual([]);
 });
 
-test("the bottom bar on phones: call, WhatsApp, Sara and a visit", async ({ page }) => {
+test("the bottom bar on phones: call, WhatsApp and a visit, with Sara above it", async ({ page }) => {
   test.skip(!test.info().project.name.endsWith("390"));
   await prepare(page);
   const bar = page.locator(".bottom-bar");
@@ -266,7 +266,7 @@ test("the bottom bar on phones: call, WhatsApp, Sara and a visit", async ({ page
     await open(page, path);
     await expect(bar.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+918444911007");
     expect(decodeURIComponent((await bar.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!)).toContain(project || "Hello Monotosh");
-    await bar.getByRole("button", { name: "Ask Sara" }).click();
+    await page.getByRole("button", { name: "Ask Sara", exact: true }).click();
     await expect(page.locator("[data-assistant]")).toBeVisible();
     await page.locator("[data-assistant]").getByRole("button", { name: "Close" }).click();
     await bar.getByText("Book visit").click();

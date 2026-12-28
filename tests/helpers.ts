@@ -40,7 +40,7 @@ export const ready = (page: Page) => page.waitForFunction(() => (window as unkno
 
 export const assistant = (page: Page) => page.locator("[data-assistant]");
 export async function openAssistant(page: Page) {
-  await page.locator(isPhone(page) ? '.bottom-bar [data-open="ask"]' : ".ask-button").click();
+  await page.locator(".ask-button").click();
   await expect(assistant(page)).toBeVisible();
   return assistant(page);
 }

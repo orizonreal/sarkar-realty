@@ -63,6 +63,46 @@ test.describe("the banner", () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
   });
 
+  test("on phones its arrows are small to the eye, 44px to a finger, and touch nothing", async ({ page }) => {
+    test.skip(!isPhone(page));
+    test.slow();
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      await ready(page);
+      for (let i = 1; i <= 6; i++) {
+        await expect(page.locator("[data-banner]").getByRole("status")).toHaveText(`${i} of 6`);
+        const seen = await page.evaluate(() => {
+          const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+          const buttons = [...document.querySelectorAll<HTMLElement>(".banner-arrows button")];
+          const taps = buttons.map((b) => {
+            const [r, area] = [b.getBoundingClientRect(), getComputedStyle(b, "::after")];
+            const [w, h] = [parseFloat(area.width), parseFloat(area.height)];
+            const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+            // Every corner of the area really belongs to its own button
+            const own = [[-21, -21], [21, -21], [-21, 21], [21, 21]].every(([dx, dy]) => document.elementFromPoint(x + dx, y + dy)?.closest("button") === b);
+            return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2, w, h, own };
+          });
+          const look = getComputedStyle(buttons[0]);
+          const count = getComputedStyle(document.querySelector(".banner-arrows span")!);
+          return {
+            sizes: buttons.map((b) => [b.offsetWidth, b.offsetHeight, b.querySelector("svg")!.clientWidth]),
+            background: look.backgroundColor.replace(/\s/g, ""),
+            shadow: look.boxShadow,
+            count: count.fontSize,
+            taps: taps.every((t) => t.w >= 44 && t.h >= 44 && t.own),
+            apart: taps[1].top - taps[0].bottom > 0,
+            card: Math.min(...taps.map((t) => t.left)) - box("[data-on] .banner-card").right > 0,
+            search: box(".finder").top - taps[1].bottom > 0,
+            edge: innerWidth - Math.max(...taps.map((t) => t.right)) >= 0,
+          };
+        });
+        expect(seen, `${width}px, picture ${i}`).toEqual({ sizes: [[30, 30, 14], [30, 30, 14]], background: "rgba(255,255,255,0.85)", shadow: "none", count: "12px", taps: true, apart: true, card: true, search: true, edge: true });
+        await page.getByRole("button", { name: "Next project" }).click();
+      }
+    }
+  });
+
   test("it never moves by itself", async ({ page }) => {
     main();
     await page.clock.install();

@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { assistant, asVisitor, FAILED, fillPerson, isPhone, openAssistant, say } from "./helpers";
+import { areas } from "../content/areas";
+import { guides } from "../content/guides";
+import { projects } from "../content/projects";
+import { assistant, asVisitor, enquiry, FAILED, fillPerson, isPhone, openAssistant, ready, say } from "./helpers";
 
 // How Sara looks and moves. What she says is tested in assistant-rules.spec.ts.
 test.beforeEach(({ page }) => asVisitor(page));
@@ -253,19 +256,18 @@ test("opening and closing many times leaves one quiet Sara", async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test("her button: a round picture on large screens, one of four equal items on phones", async ({ page }) => {
+test("her button: a round picture on large screens, a smaller one above the bottom bar on phones", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => (window as unknown as { srReady?: boolean }).srReady);
   if (isPhone(page)) {
-    await expect(page.locator(".ask-button"), "no extra floating button").toBeHidden();
     const items = page.locator(".bottom-bar").locator("a, button");
-    await expect(items).toHaveText(["Call", "WhatsApp", "Ask Sara", "Book visit"]);
+    await expect(items).toHaveText(["Call", "WhatsApp", "Book visit"]);
     const boxes = await items.evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => ({ w: r.width, h: r.height })));
     for (const b of boxes) {
       expect(Math.abs(b.w - boxes[0].w)).toBeLessThan(1.5);
       expect(b.h).toBeGreaterThanOrEqual(44);
     }
-    expect(await items.nth(2).locator("img").boundingBox()).toMatchObject({ width: 28, height: 28 });
+    await expect(page.locator(".ask-button img")).toHaveCSS("width", "54px");
   } else {
     const button = page.locator(".ask-button");
     await expect(button).toBeVisible();
@@ -320,5 +322,102 @@ test("with the phone keyboard open she makes room for the messages", async ({ pa
     const b = (await chat.getByRole("button", { name, exact: true }).boundingBox())!;
     expect(b.width, name).toBeGreaterThanOrEqual(44);
     expect(b.y + b.height, name).toBeLessThanOrEqual(420);
+  }
+});
+
+const PATHS = ["/", "/projects", ...projects.map((p) => `/projects/${p.slug}`), "/compare", "/compare?homes=srijan-spacia,dtc-good-earth,crown-at-aquaview", "/saved", "/sell", ...areas.map((a) => `/areas/${a.id}`), ...guides.map((g) => `/guides/${g.slug}`), "/about", "/services", "/buyers-guide", "/contact", "/privacy", "/terms", "/nope"];
+
+for (const width of [320, 360, 390, 430]) {
+  test(`on every page at ${width}px she stands above the bottom bar and clear of the end of the footer`, async ({ page }, info) => {
+    test.skip(!info.project.name.endsWith("390"));
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: 700 });
+    for (const path of PATHS) {
+      await page.goto(path);
+      const button = page.getByRole("button", { name: "Ask Sara", exact: true });
+      await expect(button, path).toBeVisible();
+      const seen = await page.evaluate(async () => {
+        const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+        await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
+        const sara = box(".ask-button");
+        const range = document.createRange();
+        const words = document.createTreeWalker(document.querySelector("footer.site-foot")!, NodeFilter.SHOW_TEXT);
+        let under = 0;
+        while (words.nextNode()) {
+          range.selectNodeContents(words.currentNode);
+          under += [...range.getClientRects()].filter((r) => r.right > sara.left && r.left < sara.right && r.bottom > sara.top && r.top < sara.bottom).length;
+        }
+        return {
+          size: [sara.width, sara.height],
+          right: document.documentElement.clientWidth - sara.right,
+          above: Math.round(box(".bottom-bar").top - sara.bottom),
+          round: parseFloat(getComputedStyle(document.querySelector(".ask-button")!).borderTopLeftRadius) >= 30,
+          atEnd: Math.abs(document.documentElement.scrollHeight - window.innerHeight - window.scrollY) < 2,
+          under,
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+      expect(seen, path).toEqual({ size: [60, 60], right: 14, above: 12, round: true, atEnd: true, under: 0, over: 0 });
+    }
+  });
+}
+
+test("on phones she is out of the way of every window and of the keyboard", async ({ page }) => {
+  test.skip(!isPhone(page));
+  test.slow();
+  const button = page.locator(".ask-button");
+  const start = async (path: string) => {
+    await page.goto(path);
+    await ready(page);
+    await expect(button).toBeVisible();
+  };
+  await start("/");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.locator("#site-menu")).toBeVisible();
+  await expect(button, "the menu").toBeHidden();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(button).toBeVisible();
+
+  await page.locator("header").getByRole("button", { name: /^Enquire/ }).click();
+  await expect(enquiry(page)).toBeVisible();
+  await expect(button, "the enquiry form").toBeHidden();
+  await enquiry(page).getByRole("button", { name: "Close" }).click();
+  await expect(button).toBeVisible();
+
+  await openAssistant(page);
+  await expect(button, "the chat").toBeHidden();
+  const chat = (await assistant(page).boundingBox())!;
+  expect([chat.width, chat.height], "the chat fills the screen").toEqual([page.viewportSize()!.width, page.viewportSize()!.height]);
+  await assistant(page).getByRole("button", { name: "Close" }).click();
+  await expect(button).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Area, project or builder" }).focus();
+  await expect(button, "the keyboard").toBeHidden();
+
+  await start("/projects");
+  await page.locator("[data-filters-phone]").click();
+  await expect(page.locator("[data-filters-sheet]")).toBeVisible();
+  await expect(button, "the filters").toBeHidden();
+  await page.getByRole("button", { name: "Close filters" }).click();
+  await expect(button).toBeVisible();
+
+  await start("/projects/srijan-spacia");
+  await page.locator("[data-opening]").click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await expect(button, "the pictures").toBeHidden();
+  await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
+  await expect(button).toBeVisible();
+});
+
+test("on phones she stands above the bar with the homes to compare", async ({ page }) => {
+  test.skip(!isPhone(page));
+  for (const width of [320, page.viewportSize()!.width, 430]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/projects");
+    await ready(page);
+    for (const n of [0, 1]) await page.locator("main article[data-home]").nth(n).getByRole("button", { name: /compare/i }).click();
+    const [sara, bar] = [(await page.locator(".ask-button").boundingBox())!, (await page.locator(".compare-bar").boundingBox())!];
+    expect(sara.y + sara.height, `${width}px`).toBeLessThanOrEqual(bar.y - 8);
   }
 });
