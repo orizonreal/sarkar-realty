@@ -128,6 +128,11 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
   const [thinking, setThinking] = useState(false);
   const [entries, setEntries] = useState<Entry[]>(() => {
     const first = greeting(project, needsStore.read());
+    // Opened from her welcome message: her first words are about the same thing
+    if (opening.what === "ask" && opening.topic?.startsWith("welcome:")) {
+      const next = act(first.chat, opening.topic.slice(8));
+      return [{ id: 0, reply: { ...next.reply, text: ["Hello, I am Sara, Sarkar Realty's automated assistant.", ...next.reply.text] }, chat: next.chat }];
+    }
     return [{ id: 0, reply: first.reply, chat: first.chat }];
   });
   const current = entries[entries.length - 1];

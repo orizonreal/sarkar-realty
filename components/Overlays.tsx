@@ -8,6 +8,7 @@ import { EVENT, type Opening, type Waiting } from "@/lib/overlay";
 import { track } from "@/lib/track";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { AskButton } from "@/components/AskButton";
+import { noWelcome } from "@/lib/welcome";
 
 export interface OverlayProps {
   /** A new number each time it is opened, so an open window can react to a second button. */
@@ -43,10 +44,10 @@ const closed: Record<What, Opening | null> = { find: null, ask: null, enquire: n
  * Any button with data-open="enquire", "find" or "ask" opens the enquiry window, the home finder or the assistant.
  * Their code is fetched only then, so pages stay light. None of them ever opens by itself.
  */
-export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
+export function Overlays({ names, ai }: { names: Record<string, string>; ai: boolean }) {
   const path = usePathname();
   const slug = path.startsWith("/projects/") ? path.split("/")[2] : undefined;
-  const project = slug && slugs.includes(slug) ? slug : undefined;
+  const project = slug && names[slug] ? slug : undefined;
   const [loaded, setLoaded] = useState<Partial<Windows>>({});
   const [open, setOpen] = useState(closed);
   const [turn, setTurn] = useState(0);
@@ -59,6 +60,7 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
       try {
         const Component = (await load[o.what]()).default;
         setLoaded((l) => ({ ...l, [o.what]: Component }));
+        if (o.what === "ask") noWelcome();
         // One window at a time
         setOpen({ ...closed, [o.what]: o });
         setTurn((t) => t + 1);
@@ -74,7 +76,8 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
       const el = (e.target as Element | null)?.closest<HTMLElement>("[data-open]");
       if (!el) return;
       e.preventDefault();
-      opener.current = el;
+      // Her message is gone once the chat is open, so the focus goes back to her button
+      opener.current = el.closest(".welcome") ? document.querySelector<HTMLElement>(".ask-button") : el;
       start(read(el));
     };
     const onEvent = (e: Event) => {
@@ -112,7 +115,7 @@ export function Overlays({ slugs, ai }: { slugs: string[]; ai: boolean }) {
 
   return (
     <>
-      <AskButton away={Boolean(open.ask)} />
+      <AskButton away={Boolean(open.ask)} project={project && names[project]} />
       {problem && (
         <div role="status" className="fixed inset-x-0 bottom-[calc(var(--bar)+1rem)] z-40 mx-auto flex w-fit max-w-[92vw] items-center gap-4 rounded-lg border border-line bg-white px-5 py-3 shadow-[0_12px_34px_rgb(8_40_26/0.2)]">
           {problem === "slow" ? (

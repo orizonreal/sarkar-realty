@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <BottomBar names={Object.fromEntries(projects.map((p) => [p.slug, p.name]))} />
-        <Overlays slugs={projects.map((p) => p.slug)} ai={Boolean(process.env.ANTHROPIC_API_KEY)} />
+        <Overlays names={Object.fromEntries(projects.map((p) => [p.slug, p.name]))} ai={Boolean(process.env.ANTHROPIC_API_KEY)} />
         <Analytics />
         <JsonLd data={businessLd} />
       </body>
