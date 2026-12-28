@@ -143,7 +143,7 @@ test("a slow enquiry makes her think, and a confirmed one makes her happy at onc
   await form.getByRole("button", { name: "Send enquiry" }).click();
   await mood(page, "thinking", 4_000);
   await expect(chat.locator("[data-sent]")).toHaveCount(0);
-  await expect(chat.getByText("Your enquiry has been sent.")).toBeVisible({ timeout: 8_000 });
+  await expect(chat.getByText("Our team will call you back.")).toBeVisible({ timeout: 8_000 });
   await mood(page, "happy", 1_000);
 });
 
