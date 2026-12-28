@@ -19,7 +19,7 @@ const titles: Record<string, { title: string; line: string }> = {
   "buyers-guide": { title: "Buyer's guide", line: "Short answers and a checklist" },
   sell: { title: "Sell your property", line: "Kolkata and Pune" },
   saved: { title: "Saved homes", line: "Kolkata and Pune" },
-  contact: { title: "Talk to Monotosh", line: "+91 84449 11007" },
+  contact: { title: "Talk to our team", line: "+91 84449 11007" },
   privacy: { title: "Privacy policy", line: "" },
   terms: { title: "Terms of use", line: "" },
   ...Object.fromEntries(areas.map((a) => [`area-${a.id}`, { title: `Homes ${a.name.startsWith("Near") ? a.name.replace("Near", "near") : `in ${a.name}`}`, line: "Area, size and starting price" }])),

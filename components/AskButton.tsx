@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Sara } from "@/lib/assistant/sara";
@@ -40,12 +41,20 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
   return false;
 }
 
+/** Fetched only when Sara's box becomes a form. */
+const LeadForm = dynamic(() => import("@/components/LeadForm").then((m) => m.LeadForm), { ssr: false });
 const WAIT = 3_000;
+const FORM = 8_000;
+/** On phones the message waits this long for the visitor to scroll past the search box. Then it closes until they do. */
 const STAY = 15_000;
-/** Is a window, the menu or the keyboard open? Then her message waits, or closes. Scrolling does not matter. */
+/** The thank-you words stay this long. */
+const THANKS = 8_000;
+/** These pages have their own form in view. */
+const QUIET = ["/sell", "/contact"];
+/** Is a window, the menu or the keyboard open? Then her box steps aside, and keeps what was typed in it. Scrolling does not matter. */
 const busy = () =>
   document.querySelector("dialog[open], #site-menu:popover-open, #site-menu details[open]") !== null ||
-  Boolean(document.activeElement?.matches("input, select, textarea"));
+  Boolean(document.activeElement?.matches("input, select, textarea") && !document.activeElement.closest(".welcome"));
 
 /**
  * "Ask Sara". On phones her round picture stands above the bottom bar, always in the same place (see globals.css).
@@ -63,37 +72,80 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
   /** While her message shows, she stays in the corner and does not change. */
   const held = useRef(false);
   const hold = useRef<() => void>(() => {});
-  const over = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<"hello" | "form">("hello");
+  const [aside, setAside] = useState(false);
+  /** When this box itself has sent an enquiry. */
+  const sent = useRef(0);
   const stage = useRef<HTMLSpanElement>(null);
   const [message, setMessage] = useState<(Welcome & { path: string }) | null>(null);
   const [hover, setHover] = useState(false);
   const shown = message?.path === path && !away ? message : null;
-  const moving = Boolean(shown) || (hover && !away);
+  const moving = Boolean(shown && step === "hello" && !aside) || (hover && !away);
 
-  // Her message: after 3 seconds on every page, for 15 seconds, or longer while the mouse is over it
+  // Her box: a message after 3 seconds, and a small form after 8, until it is closed or sent
   useEffect(() => {
-    if (welcomed()) return;
+    if (welcomed() || QUIET.includes(path)) return;
     const from = performance.now();
-    let until = 0;
-    const end = () => {
-      clearInterval(timer);
+    const small = matchMedia("(max-width: 47.5rem)");
+    let at: "none" | "hello" | "form" | "waiting" = "none";
+    let since = 0;
+    sent.current = 0;
+    const close = () => {
       setMessage(null);
       if (!held.current) return;
       held.current = false;
       look.current();
     };
+    const end = () => {
+      clearInterval(timer);
+      close();
+    };
+    const open = (next: "hello" | "form") => {
+      if (at !== "hello") hold.current();
+      if (at === "none") since = performance.now();
+      at = next;
+      setStep(next);
+      setMessage({ ...welcomeFor(path, project), path });
+    };
     const timer = setInterval(() => {
-      if (welcomed()) return end();
       const now = performance.now();
-      if (!until && now - from >= WAIT && !document.hidden && !busy()) {
-        until = now + STAY;
-        over.current = false;
-        hold.current();
-        setMessage({ ...welcomeFor(path, project), path });
-      } else if (until && ((now >= until && !over.current) || busy())) end();
+      if (sent.current ? now - sent.current > THANKS : welcomed()) return end();
+      const covered = busy();
+      setAside(covered);
+      if (covered || document.hidden) return;
+      if (at === "none") {
+        if (now - from >= WAIT) open("hello");
+        return;
+      }
+      if (at === "form") return;
+      const search = document.querySelector(".finder");
+      const past = !small.matches || !search || search.getBoundingClientRect().bottom < 0;
+      if (now - since >= FORM - WAIT && past) open("form");
+      else if (at === "hello" && now - since >= STAY) {
+        at = "waiting";
+        close();
+      }
     }, 250);
     return end;
   }, [path, project]);
+
+  // The keyboard of a phone covers the bottom of the screen, so the form stands above it
+  const formOpen = Boolean(shown) && step === "form";
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!formOpen || !vv) return;
+    const fit = () => {
+      box.current?.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, [formOpen]);
 
   // Her videos are fetched only now, and never for visitors who asked for less motion
   useEffect(() => {
@@ -212,12 +264,32 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
   return (
     <>
       {shown && (
-        <div className="welcome" onPointerEnter={(e) => (over.current = e.pointerType === "mouse")} onPointerLeave={() => (over.current = false)}>
-          <button type="button" data-open="ask" data-topic={shown.act && `welcome:${shown.act}`} className="welcome-text">
-            <b>{shown.title}</b>
-            <span>{shown.text}</span>
-            <small>Sara, automated assistant</small>
-          </button>
+        <div ref={box} className="welcome" data-step={step} data-aside={aside || undefined}>
+          {step === "hello" ? (
+            <button type="button" data-open="ask" data-topic={shown.act && `welcome:${shown.act}`} className="welcome-text">
+              <b>{shown.title}</b>
+              <span>{shown.text}</span>
+              <small>Sara, automated assistant</small>
+            </button>
+          ) : (
+            <div className="welcome-form">
+              <LeadForm
+                source="Sara popup"
+                look="pairs"
+                fields={["name", "mobile", "lookingFor", "area"]}
+                known={{ need: "Call back", interest: project ?? "" }}
+                submit="Call me back"
+                onStatus={(s) => {
+                  if (s === "sent") sent.current = performance.now();
+                }}
+              >
+                <p className="welcome-title">
+                  <b>Looking for a home?</b> Our team will call you back.
+                  <small>Sara, automated assistant</small>
+                </p>
+              </LeadForm>
+            </div>
+          )}
           <button type="button" aria-label="Close this message" className="welcome-close" onClick={() => {
               noWelcome();
               setMessage(null);
@@ -233,7 +305,7 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
         data-size={size}
         data-hidden={hidden || undefined}
         data-away={away || undefined}
-        data-ring={shown ? "" : undefined}
+        data-ring={shown && step === "hello" && !aside ? "" : undefined}
         className="ask-button"
         onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
         onPointerLeave={() => setHover(false)}

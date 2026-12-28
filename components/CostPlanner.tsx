@@ -69,7 +69,7 @@ export function CostPlanner({ homes, start }: { homes: CostHome[]; start?: strin
   };
 
   const message = [
-    "Hello Monotosh, please check this cost estimate:",
+    "Hello Sarkar Realty, please check this cost estimate:",
     chosen ? full(chosen) : "My own figures",
     `Price ${formatRupees(r.price)}`,
     ...r.extras.map((e) => `${e.label} ${formatRupees(e.amount)}`),
@@ -154,7 +154,7 @@ export function CostPlanner({ homes, start }: { homes: CostHome[]; start?: strin
             window.open(whatsappUrl(message), "_blank", "noopener");
           }}
         >
-          Check this with Monotosh
+          Check this with our team
         </button>
       </div>
     </form>

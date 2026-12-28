@@ -19,7 +19,7 @@ export default function Contact() {
         <Breadcrumbs trail={[{ name: "Contact", path: "/contact" }]} />
         <div className="form-page">
           <div>
-            <h1 className="h1">Talk to Monotosh</h1>
+            <h1 className="h1">Talk to our team</h1>
             <p className="mt-2.5 mb-5 text-soft">Call, send a WhatsApp message, or fill in the form.</p>
             <ContactDetails place="contact" full short />
           </div>

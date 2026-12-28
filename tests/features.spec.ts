@@ -142,7 +142,7 @@ test.describe("the search panel", () => {
     await expect(page.getByRole("status").filter({ hasText: "2 homes" })).toBeVisible();
   });
 
-  test("text that matches nothing says so and offers Ask Monotosh", async ({ page }) => {
+  test("text that matches nothing says so and offers Ask our team", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("combobox", { name: "Area, project or builder" }).fill("Mumbai");
     await page.keyboard.press("Enter");
@@ -150,7 +150,7 @@ test.describe("the search panel", () => {
     const nothing = page.locator("[data-nothing]");
     await expect(nothing.getByRole("heading", { name: "No home matches all of these" })).toBeVisible();
     expect(await homes(page)).toEqual([]);
-    await nothing.getByRole("button", { name: "Ask Monotosh" }).click();
+    await nothing.getByRole("button", { name: "Ask our team" }).click();
     await expect(enquiry(page).getByLabel("Message (optional)")).toHaveValue("I am looking for: “Mumbai”.");
     await enquiry(page).getByRole("button", { name: "Close" }).click();
     await nothing.getByRole("button", { name: "Clear all" }).click();
@@ -492,7 +492,7 @@ test.describe("the calculators", () => {
     await plan.getByLabel("Rate, %").fill("8.5");
     await expect(page.getByTestId("emi-monthly")).toHaveText("₹43,391");
     await expect(plan.getByText("Estimate only.")).toBeVisible();
-    await plan.getByRole("button", { name: "Check this with Monotosh" }).click();
+    await plan.getByRole("button", { name: "Check this with our team" }).click();
     const text = await opened(page);
     expect(text).toContain("https://wa.me/918444911007");
     expect(text).toContain("Total ₹53,00,000");

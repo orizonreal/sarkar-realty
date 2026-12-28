@@ -24,7 +24,7 @@ test("loads only when asked for, says it is automated, and closes", async ({ pag
   expect(boxes[0].x).toBe(boxes[2].x);
   expect(await chat.locator("[data-buttons] button").count()).toBe(4);
   for (const name of ["Back", "Start again"]) await expect(chat.getByRole("button", { name })).toHaveCount(0);
-  await expect(chat.getByRole("link", { name: "Talk to Monotosh on WhatsApp" })).toHaveAttribute("href", /wa\.me\/918444911007/);
+  await expect(chat.getByRole("link", { name: "WhatsApp us" })).toHaveAttribute("href", /wa\.me\/918444911007/);
 
   const box = (await chat.boundingBox())!;
   const view = page.viewportSize()!;
@@ -124,7 +124,7 @@ test("on a project page she knows the project, and a visit asked for in the chat
   await expect(form.getByText(/Tick this box/), "consent is needed").toBeVisible();
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(chat, name);
+  await expectSent(chat);
   await expect(chat.getByText("This is a request, not a confirmed booking.")).toBeVisible();
   expect(await rowOf(page, name)).toMatchObject({ Source: "Sara chat", Need: "Site visit", "Project or area": "Srijan Spacia", Mobile: "+919830012345", Page: "/projects/srijan-spacia" });
 });
@@ -146,7 +146,7 @@ test("an enquiry after some homes carries the area, size and budget along", asyn
   const form = chat.locator("[data-chat-form] form");
   await fillPerson(form, name);
   await form.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(chat, name);
+  await expectSent(chat);
   expect(await rowOf(page, name)).toMatchObject({ Source: "Sara chat", Need: "Call back", "Project or area": "North Kolkata (Madhyamgram)", "Home size": "3 BHK", Budget: "₹75 lakh to ₹1 crore" });
 });
 
@@ -163,7 +163,7 @@ test("I want to sell my flat: the short sell form", async ({ page }, info) => {
   await form.getByLabel("City and locality").fill("Garia, Kolkata");
   await fillPerson(form, name);
   await form.getByRole("button", { name: "Send enquiry" }).click();
-  await expectSent(chat, name);
+  await expectSent(chat);
   expect(await rowOf(page, name)).toMatchObject({ Source: "Sara chat", Need: "Sell a property", "Project or area": "Garia, Kolkata", "Property type": "Apartment" });
 });
 

@@ -13,14 +13,14 @@ import { BuildingIcon, CalculatorIcon, ChatIcon, DocumentIcon, PeopleIcon, PlotI
 
 export const metadata = pageMeta({
   title: "Sell your property in Kolkata or Pune | Sarkar Realty",
-  description: "Want to sell an apartment, house, plot, shop or office? Share the details and Monotosh Sarkar will call you to discuss the next steps.",
+  description: "Want to sell an apartment, house, plot, shop or office? Share the details and our team will call you to discuss the next steps.",
   path: "/sell",
   image: "sell",
 });
 
 const steps = [
   { icon: ChatIcon, title: "Share the details", text: "Send the form with the type of property and where it is." },
-  { icon: RupeeIcon, title: "Discuss the price", text: "Monotosh calls you to talk about the property and the price you have in mind." },
+  { icon: RupeeIcon, title: "Discuss the price", text: "Our team calls you to talk about the property and the price you have in mind." },
   { icon: PeopleIcon, title: "Meet interested buyers", text: "When someone is interested, we help to arrange a visit." },
   { icon: DocumentIcon, title: "Complete the paperwork", text: "We help you with the steps that follow. Consider your own legal advice before you sign." },
 ];
@@ -33,10 +33,10 @@ const papers = [
 ];
 /** Nothing here may promise a sale, a price, a buyer, a time or a fee. */
 const questions = [
-  { q: "What happens after I send the form?", a: "Monotosh will call you to ask about the property and discuss the next steps." },
-  { q: "What will it cost me?", a: "Monotosh will explain this before you decide." },
-  { q: "Can you tell me what my property is worth?", a: "Monotosh will discuss the price with you. We do not promise a price, a buyer or a date." },
-  { q: "Can I sell a home that is rented or has a loan?", a: "Tell us in the form. Monotosh will explain this before you decide." },
+  { q: "What happens after I send the form?", a: "Our team will call you to ask about the property and discuss the next steps." },
+  { q: "What will it cost me?", a: "Our team will explain this before you decide." },
+  { q: "Can you tell me what my property is worth?", a: "Our team will discuss the price with you. We do not promise a price, a buyer or a date." },
+  { q: "Can I sell a home that is rented or has a loan?", a: "Tell us in the form. Our team will explain this before you decide." },
 ];
 
 export default function Sell() {
@@ -48,12 +48,12 @@ export default function Sell() {
           <div className="form-page">
             <div>
               <h1 className="h1">Sell your property</h1>
-              <p className="mt-2.5 max-w-md">Share the details and Monotosh will call you to discuss the next steps.</p>
+              <p className="mt-2.5 max-w-md">Share the details and our team will call you to discuss the next steps.</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <CallLink place="sell" className="btn btn-line num">
                   Call {company.phoneDisplay}
                 </CallLink>
-                <WhatsAppLink place="sell" message="Hello Monotosh, I want to sell my property. Please tell me the next steps.">
+                <WhatsAppLink place="sell" message="Hello Sarkar Realty, I want to sell my property. Please tell me the next steps.">
                   WhatsApp
                 </WhatsAppLink>
               </div>

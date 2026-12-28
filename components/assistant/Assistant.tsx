@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { act, answer, greeting, say, type Button, type Card, type Chat, type Reply, type Turn, type Widget } from "@/lib/assistant/reply";
 import { createSara, saraFile, type Sara } from "@/lib/assistant/sara";
-import type { Reading } from "@/lib/assistant/understand";
+import { understand, type Reading } from "@/lib/assistant/understand";
 import { projectCards } from "@/lib/cards";
 import { keepPrices } from "@/lib/format";
 import { SELL } from "@/lib/lead-options";
@@ -143,6 +143,18 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
     return () => sara.current?.destroy();
   }, []);
 
+  /** Her offer to have the team call: "shown" once it was made, "sent" when it is no longer needed. */
+  const offer = useRef<"no" | "shown" | "sent">("no");
+  const questions = entries.filter((e) => e.you).length;
+  /** After her third answer. Later only when a price is asked for: a visit, a brochure or a call opens the form itself. */
+  const withOffer = (next: Turn, price: boolean): Turn => {
+    const { widget } = next.reply;
+    if (widget?.kind === "lead" && offer.current === "no") offer.current = "shown";
+    if (widget || next.chat.asking || offer.current === "sent" || !(offer.current === "no" ? questions >= 2 : price)) return next;
+    offer.current = "shown";
+    return { ...next, reply: { ...next.reply, invite: true } };
+  };
+
   const push = useCallback((you: string | undefined, next: Turn) => {
     needsStore.write(next.chat.needs);
     const { mood } = next;
@@ -152,7 +164,7 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
     }
     setEntries((list) => [...list, { id: counter.current++, you, reply: next.reply, chat: next.chat }]);
   }, []);
-  const press = (label: string, action: string) => push(label, act({ ...current.chat, needs: { ...needsStore.read(), ...current.chat.needs } }, action));
+  const press = (label: string, action: string) => push(label, withOffer(act({ ...current.chat, needs: { ...needsStore.read(), ...current.chat.needs } }, action), /^price/.test(action)));
 
   // Each time it is opened: pick up what the button asked for
   const onOpen = useEffectEvent(() => {
@@ -246,12 +258,13 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
     const text = field?.value.trim().slice(0, MAX_TEXT);
     if (!field || !text || thinking) return;
     field.value = "";
+    const price = understand(text).intent === "price";
     const next = say(current.chat, text);
     // Phone numbers belong in the form, so they are not repeated here
     const shown = text.replace(/\+?\d[\d\s-]{7,}\d/g, "(number)");
     if (!next.unsure || !ai) {
       if (next.unsure) track("assistant_unsure");
-      return push(shown, next);
+      return push(shown, withOffer(next, price));
     }
     setThinking(true);
     const slow = setTimeout(() => sara.current?.feel("thinking"), 1000);
@@ -270,12 +283,13 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
     }
     clearTimeout(slow);
     setThinking(false);
-    push(shown, better ?? next);
+    push(shown, withOffer(better ?? next, price));
   }
 
   const sending = useRef(0);
   const onLead = (status: "sending" | "sent" | "failed") => {
     clearTimeout(sending.current);
+    if (status === "sent") offer.current = "sent";
     if (status === "sending") sending.current = window.setTimeout(() => sara.current?.feel("thinking"), 1000);
     else sara.current?.feel(status === "sent" ? "happy" : "caring", true);
   };
@@ -368,7 +382,7 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
       <div ref={log} role="log" aria-label="Conversation" tabIndex={0} onScroll={active} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 focus-visible:outline-offset-[-3px]">
         {entries.map((entry, i) => {
           const latest = i === entries.length - 1;
-          const { text, rows, cards, widget, buttons } = entry.reply;
+          const { text, rows, cards, widget, invite, buttons } = entry.reply;
           const main = buttons.filter((x) => "act" in x && x.icon);
           const enquiry = buttons.find((x): x is { label: string; act: string } => "act" in x && x.act.startsWith("enquire"));
           const more = buttons.filter((x) => !isWhatsApp(x) && !main.includes(x) && x !== enquiry);
@@ -436,19 +450,32 @@ export default function Assistant({ turn, open, opening, onClose, project, ai }:
                     <LeadForm
                       key={entry.id}
                       source="Sara chat"
-                      look="stack"
-                      fields={widget.known.need === SELL ? ["name", "mobile", "propertyType", "locality"] : ["name", "mobile"]}
+                      look={widget.known.need === SELL ? "stack" : "pairs"}
+                      fields={widget.known.need === SELL ? ["name", "mobile", "propertyType", "locality"] : ["name", "mobile", "lookingFor", "area"]}
                       known={widget.known}
                       start={widget.start}
                       onStatus={onLead}
                     />
                   </div>
                 )}
+                {invite && latest && (
+                  <div className={`${panel} p-4`} data-invite>
+                    <p className="font-semibold">Shall our team call you?</p>
+                    <div className="mt-3 flex flex-wrap gap-2.5">
+                      <button type="button" className="btn btn-s" onClick={() => press("Send my enquiry", entry.chat.project ? `enquire:${entry.chat.project}` : "enquire")}>
+                        Send my enquiry
+                      </button>
+                      <button type="button" className="btn btn-line btn-s" onClick={() => press("Not now, keep chatting", "later")}>
+                        Not now, keep chatting
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {latest && (
                   <div className="grid gap-2 pt-1" data-buttons>
                     {main.length > 0 && <div className="grid grid-cols-2 gap-2.5">{main.map(choice)}</div>}
                     {more.length > 0 && <div className="flex flex-wrap gap-2">{more.map(choice)}</div>}
-                    {enquiry && (
+                    {enquiry && !invite && (
                       <button type="button" className="btn btn-s justify-self-start" onClick={() => press(enquiry.label, enquiry.act)}>
                         {enquiry.label}
                       </button>

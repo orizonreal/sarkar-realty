@@ -27,7 +27,7 @@ export default function Services() {
           </div>
           <div className="flex flex-wrap gap-3">
             <CallLink place="services" className="btn num" />
-            <WhatsAppLink place="services">WhatsApp Monotosh</WhatsAppLink>
+            <WhatsAppLink place="services">WhatsApp us</WhatsAppLink>
           </div>
         </div>
         {services.map((s, i) => (

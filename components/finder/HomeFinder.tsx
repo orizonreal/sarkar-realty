@@ -214,7 +214,7 @@ export default function HomeFinder({ turn, opening, onClose }: OverlayProps) {
                     Ask Sara
                   </button>
                   <WhatsAppLink place="finder_no_match" message={messages.needs(wish)} className="link link-row">
-                    WhatsApp Monotosh
+                    WhatsApp us
                   </WhatsAppLink>
                 </div>
               )}

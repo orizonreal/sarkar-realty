@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { InterestGroups } from "@/lib/interests";
 import { limits, todayInIndia, validateLead, type LeadErrors, type LeadInput } from "@/lib/lead";
-import { budgets, countries, meetNeeds, needs, propertyStatuses, propertyTypes, SELL, visitTimes, type Need, type Source } from "@/lib/lead-options";
+import { areaChoices, budgets, countries, lookingFors, meetNeeds, needFrom, needs, propertyStatuses, propertyTypes, SELL, visitTimes, type Need, type Source } from "@/lib/lead-options";
 import { track } from "@/lib/track";
 import { readUtm } from "@/lib/utm";
 import { noWelcome } from "@/lib/welcome";
@@ -28,8 +28,8 @@ interface Props {
   /** The choices for "Project or area". */
   groups?: InterestGroups;
   submit?: string;
-  /** "strip" is one row on green, with the words inside the boxes. "stack" is a single column. */
-  look?: "grid" | "stack" | "strip";
+  /** "strip" is one row on green, with the words inside the boxes. "stack" is a single column. "pairs" is always two in a row. */
+  look?: "grid" | "stack" | "strip" | "pairs";
   /** Begins the form: the heading of the strip. */
   children?: ReactNode;
   /** Stands under the button. */
@@ -55,6 +55,8 @@ const EMPTY: LeadInput = {
   propertySize: "",
   expectedPrice: "",
   propertyStatus: "",
+  lookingFor: "",
+  area: "",
   consent: false,
 };
 /** Asked instead of the buyer's fields when someone wants to sell. */
@@ -71,10 +73,12 @@ const newId = () => {
 
 const asMessage = (v: LeadInput) =>
   [
-    "Hello Monotosh, I tried to send this from your website:",
+    "Hello Sarkar Realty, I tried to send this from your website:",
     `Name: ${v.name}`,
     `Mobile: ${v.country === "91" || v.mobile.startsWith("+") ? "" : `+${v.country} `}${v.mobile}`,
     `I need: ${v.need}`,
+    v.lookingFor && `Looking for: ${v.lookingFor}`,
+    v.area && `Area: ${v.area}`,
     v.need === SELL ? [v.propertyType, v.locality, v.propertySize, v.expectedPrice && `Expected price: ${v.expectedPrice}`, v.propertyStatus].filter(Boolean).join(", ") : [v.interest, v.homeSize, v.budget].filter(Boolean).join(", "),
     [v.visitDate, v.visitTime].filter(Boolean).join(", "),
     v.message,
@@ -112,6 +116,8 @@ const Choices = ({ first, options }: { first: string; options: readonly string[]
  * lib/lead.ts, sent to /api/lead, and say "sent" only when the enquiry sheet has confirmed the row.
  */
 export function LeadForm({ source, fields, known, start, groups = [], submit = "Send enquiry", look = "grid", children, after, onStatus }: Props) {
+  const strip = look === "strip";
+  const pairs = look === "pairs";
   const uid = useId();
   const path = usePathname();
   const ref = useRef<HTMLFormElement>(null);
@@ -149,12 +155,17 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
 
   const read = (data: FormData): LeadInput => {
     const get = (key: LeadField) => (shown.includes(key) ? String(data.get(key) ?? "").trim() : (known?.[key] ?? ""));
+    const lookingFor = get("lookingFor");
+    const area = get("area");
     return {
       ...EMPTY,
       ...known,
       ...Object.fromEntries(shown.map((key) => [key, get(key)])),
+      // What was known from the chat gives way to what is chosen here
+      ...(shown.includes("lookingFor") && lookingFor !== (start?.lookingFor ?? "") && { homeSize: "" }),
+      ...(shown.includes("area") && area !== (start?.area ?? "") && known?.interest?.includes("(") && { interest: "" }),
       country,
-      need,
+      need: needFrom(lookingFor) ?? need,
       consent: data.get("consent") === "on",
     };
   };
@@ -181,6 +192,7 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
     const values = read(data);
     // Project names come from a list, and the server checks them again
     const found = validateLead(values, source, [values.interest]);
+    if (pairs && found.mobile && values.mobile) found.mobile = "Enter 10 digits, or start with + and the country code";
     if (Object.keys(found).length) return showErrors(found);
     setErrors({});
     setLast(values);
@@ -217,13 +229,11 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
     onStatus?.("failed");
   }
 
-  const strip = look === "strip";
   if (status === "sent") {
     return (
       <div ref={done} tabIndex={-1} role="status" className={strip ? "call-strip" : "rounded-lg bg-mist p-5"} data-sent>
         <div data-wide>
-          <p className="font-display text-2xl leading-tight">Thank you, {last.name}.</p>
-          <p className="mt-1.5">Your enquiry has been sent. Monotosh will contact you.</p>
+          <p className="font-display text-2xl leading-tight">Thank you. Our team will call you back.</p>
           {(last.need === "Site visit" || last.need === "Video call") && <p className="mt-1.5">This is a request, not a confirmed booking.</p>}
         </div>
       </div>
@@ -242,11 +252,18 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
     switch (name) {
       case "name":
         return (
-          <Field key={name} label={strip ? "Your name" : "Name"} {...shared} className="max-md:col-span-full">
+          <Field key={name} label={strip || pairs ? "Your name" : "Name"} {...shared} className={pairs ? "" : "max-md:col-span-full"}>
             {input(name, { autoComplete: "name", maxLength: 80, required: true, ...(strip && { placeholder: "Your name" }) })}
           </Field>
         );
       case "mobile":
+        // Half a row has no room for the list of country codes. A number that starts with + is understood too.
+        if (pairs)
+          return (
+            <Field key={name} label="Mobile number" {...shared}>
+              {input(name, { type: "tel", inputMode: "tel", autoComplete: "tel", maxLength: 20, required: true })}
+            </Field>
+          );
         return (
           <Field key={name} label="Mobile number" {...shared} className="max-md:col-span-full">
             <div className="flex gap-2">
@@ -299,6 +316,18 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
                 </optgroup>
               ))}
             </select>
+          </Field>
+        );
+      case "lookingFor":
+        return (
+          <Field key={name} label="Looking for" {...shared}>
+            {select(name, "Choose one", lookingFors)}
+          </Field>
+        );
+      case "area":
+        return (
+          <Field key={name} label="Area" {...shared}>
+            {select(name, "Choose one", areaChoices)}
           </Field>
         );
       case "budget":
@@ -411,7 +440,7 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
           Send on WhatsApp
         </button>
         <CallLink place="form_failed" className="btn btn-line btn-s num">
-          Call Monotosh
+          Call us
         </CallLink>
       </div>
     </div>
@@ -454,7 +483,7 @@ export function LeadForm({ source, fields, known, start, groups = [], submit = "
           ))}
         </div>
       )}
-      <div className={look === "grid" ? "form-grid" : "grid gap-3.5"}>
+      <div className={look === "grid" ? "form-grid" : pairs ? "form-pairs" : "grid gap-3.5"}>
         {shown.map(field)}
         {consent}
         {failure}

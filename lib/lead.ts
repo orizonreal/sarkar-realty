@@ -1,4 +1,4 @@
-import { budgets, countries, homeSizes, needs, propertyStatuses, propertyTypes, visitTimes, type Source } from "@/lib/lead-options";
+import { areaChoices, budgets, countries, homeSizes, lookingFors, needs, propertyStatuses, propertyTypes, visitTimes, type Source } from "@/lib/lead-options";
 
 /** Shared by the form and the API, so both apply the same rules. Everything but `consent` is text, empty when not given. */
 export interface LeadInput {
@@ -18,6 +18,9 @@ export interface LeadInput {
   propertySize: string;
   expectedPrice: string;
   propertyStatus: string;
+  /** From Sara's two forms. */
+  lookingFor: string;
+  area: string;
   consent: boolean;
 }
 export type LeadErrors = Partial<Record<keyof LeadInput, string>>;
@@ -77,6 +80,8 @@ export function validateLead(input: LeadInput, source: Source, interests: readon
   if (!oneOf(propertyTypes, input.propertyType) || (source === "Sell page" && !input.propertyType)) errors.propertyType = "Choose the kind of property";
   if (source === "Sell page" && input.locality.trim().length < 2) errors.locality = "Enter the city and locality";
   if (!oneOf(propertyStatuses, input.propertyStatus)) errors.propertyStatus = "Choose one";
+  if (!oneOf(lookingFors, input.lookingFor)) errors.lookingFor = "Choose one";
+  if (!oneOf(areaChoices, input.area)) errors.area = "Choose an area";
   for (const key of Object.keys(limits) as (keyof typeof limits)[]) if (input[key].length > limits[key]) errors[key] = `Use ${limits[key]} characters or fewer`;
   if (!input.consent) errors.consent = "Tick this box so we can contact you";
   return errors;

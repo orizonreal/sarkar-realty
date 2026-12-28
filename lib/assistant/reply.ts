@@ -30,6 +30,8 @@ export interface Reply {
   rows?: { label: string; value: string; detail?: string; act?: string }[];
   cards?: Card[];
   widget?: Widget;
+  /** Offers the form: "Shall our team call you?" */
+  invite?: boolean;
   buttons: Button[];
 }
 export interface Chat {
@@ -60,9 +62,9 @@ const known = <T,>(v: T | undefined) => v !== undefined;
 export const talkUrl = (chat: Chat) => {
   const p = get(chat.project);
   const wish = describeNeeds(chat.needs);
-  return whatsappUrl(["Hello Monotosh.", wish && `I am looking for: ${wish}.`, p && `I am interested in ${p.name}.`, "Please help me."].filter(Boolean).join(" "));
+  return whatsappUrl(["Hello Sarkar Realty.", wish && `I am looking for: ${wish}.`, p && `I am interested in ${p.name}.`, "Please help me."].filter(Boolean).join(" "));
 };
-const talk = (chat: Chat): Button => ({ label: "Talk to Monotosh on WhatsApp", href: talkUrl(chat) });
+const talk = (chat: Chat): Button => ({ label: "WhatsApp us", href: talkUrl(chat) });
 const b = (label: string, act: string): Button => ({ label, act });
 /** After an answer or some homes. The form itself opens only when this is pressed. */
 const enquire = (chat: Chat): Button => b("Send enquiry", chat.project ? `enquire:${chat.project}` : "enquire");
@@ -171,7 +173,7 @@ function aboutProject(chat: Chat, subject: string, p: Project): Turn {
     case "possession":
       return p.possession.length
         ? say([`These are the possession dates we have for ${p.name}. Please check the current date on the ${reraSites[p.state].name} website.`], { rows: p.possession.map((d) => ({ label: d.label, value: d.value })) })
-        : say([`I do not have a confirmed possession date for ${p.name}, so I will not guess. Monotosh can tell you the latest date.`]);
+        : say([`I do not have a confirmed possession date for ${p.name}, so I will not guess. Our team can tell you the latest date.`]);
     case "location":
       return say([`${p.name} is at ${p.address}. I do not have checked distances or travel times, so please look at the map.`], {}, [{ label: "Open in Google Maps", href: mapUrl(p.mapQuery) }, ...more]);
     case "rera":
@@ -192,6 +194,17 @@ function aboutProject(chat: Chat, subject: string, p: Project): Turn {
       return say([`${p.name}, ${p.locality}. ${p.homesSummary} by ${p.developer}.`], { cards: [{ slug: p.slug }] });
   }
 }
+
+/** Her two choices, as the form names them. South Kolkata is two places: flats on EM Bypass, bungalows at Rajpur. */
+const formStart = (chat: Chat, p?: Project): Partial<LeadInput> => {
+  const { homes } = chat.needs;
+  const area = p?.area ?? chat.needs.area;
+  const south = p ? (p.slug === "srijan-nirvana" ? "Rajpur" : "EM Bypass") : homes === "bungalow" ? "Rajpur" : homes && homes !== "any" ? "EM Bypass" : "";
+  return {
+    lookingFor: homes === "any" ? NOT_SURE : homes ? homeLabel(homes) : "",
+    area: !area || area === "any" ? "" : { "north-kolkata": "Madhyamgram", "south-kolkata": south, "sector-v": "Near Sector V", pune: "Hadapsar Pune" }[area],
+  };
+};
 
 /** The small form. What she already knows goes along with it, so it is not asked again. */
 const lead = (chat: Chat, need: Need, project?: string, brochure = false): Turn => {
@@ -214,17 +227,17 @@ const lead = (chat: Chat, need: Need, project?: string, brochure = false): Turn 
         ? "Let us set up a video call. We need your mobile number to agree the time."
         : need === "Call back"
           ? "We need your mobile number to call you back."
-          : "Leave your name and number, and Monotosh will call you about this.";
-  return { chat: { ...chat, project: p?.slug ?? chat.project, asking: undefined }, reply: { text: [text], widget: { kind: "lead", known }, buttons: [talk(chat)] } };
+          : "Leave your name and number, and our team will call you about this.";
+  return { chat: { ...chat, project: p?.slug ?? chat.project, asking: undefined }, reply: { text: [text], widget: { kind: "lead", known, start: formStart(chat, p) }, buttons: [talk(chat)] } };
 };
 
 /** "I want to sell my flat": a short form. No promise of a price, a buyer or a time. */
 const sell = (chat: Chat, text = ""): Turn => ({
   chat: { ...chat, project: undefined, asking: undefined },
   reply: {
-    text: ["You can sell through us too. Share a few details and Monotosh will call you to discuss the next steps."],
+    text: ["You can sell through us too. Share a few details and our team will call you to discuss the next steps."],
     widget: { kind: "lead", known: { need: SELL }, start: { propertyType: readPropertyType(text) } },
-    buttons: [{ label: "How selling works", href: "/sell#how" }, { label: "Ask on WhatsApp", href: whatsappUrl("Hello Monotosh, I want to sell my property. Please tell me the next steps.") }],
+    buttons: [{ label: "How selling works", href: "/sell#how" }, { label: "Ask on WhatsApp", href: whatsappUrl("Hello Sarkar Realty, I want to sell my property. Please tell me the next steps.") }],
   },
 });
 
@@ -262,12 +275,12 @@ function compare(chat: Chat, slugs: string[]): Turn {
 /* ---------- limits ---------- */
 
 const limits: Record<Guard, string> = {
-  discount: "I cannot give or promise a discount. Monotosh can help with negotiation, so please ask directly.",
+  discount: "I cannot give or promise a discount. Our team can help with negotiation, so please ask directly.",
   returns: "I cannot promise a profit. Property appreciation and rental returns are not guaranteed, and I do not give investment advice.",
   loan: "Only the bank can approve a loan, so I cannot say if yours will be. I can estimate the EMI once you have a rate.",
   legal: "I cannot give legal or tax advice, so please ask a lawyer or a tax adviser. For the charges on a project, ask for its cost sheet.",
-  availability: "I do not know which homes are still open today. Please ask Monotosh for the current position.",
-  elsewhere: "I can only help with the new homes on this website. For anything else, please ask Monotosh.",
+  availability: "I do not know which homes are still open today. Please ask our team for the current position.",
+  elsewhere: "I can only help with the new homes on this website. For anything else, please ask our team.",
 };
 
 function limited(chat: Chat, found: Guard[]): Turn {
@@ -276,7 +289,7 @@ function limited(chat: Chat, found: Guard[]): Turn {
   return { chat, reply: { text: found.map((g) => limits[g]), buttons: [...closing(chat), ...next, ...(p ? [b(`Prices at ${p.name}`, `price:${p.slug}`)] : [b("Prices", "prices")]), b("Find a home", "find")] } };
 }
 
-const unsure = (chat: Chat): Turn => ({ chat, unsure: true, reply: { text: ["I am not sure I understood that. Pick one of these, or ask Monotosh."], buttons: [b("Find a home", "find"), b("Prices", "prices"), b("Locations", "locations"), b("Compare homes", "compare"), b("Loan and EMI", "emi"), b("Book a visit", "visit"), talk(chat)] } });
+const unsure = (chat: Chat): Turn => ({ chat, unsure: true, reply: { text: ["I am not sure I understood that. Pick one of these, or ask our team."], buttons: [b("Find a home", "find"), b("Prices", "prices"), b("Locations", "locations"), b("Compare homes", "compare"), b("Loan and EMI", "emi"), b("Book a visit", "visit"), talk(chat)] } });
 
 function emi(chat: Chat, loan: Reading["loan"] = {}): Turn {
   const { amount, rate, years } = loan;
@@ -313,7 +326,7 @@ function agentRera(chat: Chat, only?: (typeof agentStates)[number]): Turn {
 function office(chat: Chat, text = ""): Turn {
   const t = normalise(text);
   const first = /\b(pune|mumbai|delhi|bangalore|maharashtra)\b/.test(t) ? "We do not list an office there. " : "";
-  const hours = /\b(hours?|timings?|time|open|close|closed|sunday|khola|khula|kab|kokhon)\b/.test(t) ? " I do not have office hours to share, so please message Monotosh before you come." : "";
+  const hours = /\b(hours?|timings?|time|open|close|closed|sunday|khola|khula|kab|kokhon)\b/.test(t) ? " I do not have office hours to share, so please message our team before you come." : "";
   return {
     chat,
     reply: { text: [`${first}Our office is at ${company.address}.${hours}`], buttons: [{ label: "Open in Google Maps", href: officeMapUrl }, b("Book a visit", "visit"), ...closing(chat)] },
@@ -409,7 +422,7 @@ export function act(chat: Chat, action: string): Turn {
 /** Always plain about not being a person. */
 function who(chat: Chat, text: string): Turn {
   const t = normalise(text);
-  const connect = "I can connect you with Monotosh on WhatsApp.";
+  const connect = "I can connect you with our team on WhatsApp.";
   const answer = /\b(human|person|real|live|actual|employee|agent|woman|girl|man|insaan|insan|manush)\b/.test(t)
     ? `No, I am an automated assistant. ${connect}`
     : /\b(robot|bot|chatbot|ai|machine|computer|automated)\b/.test(t)
@@ -515,7 +528,7 @@ export function answer(chat: Chat, r: Reading, text = ""): Turn {
     case "location":
       return act(chat, "locations");
     case "talk":
-      return { chat, reply: { text: [`Monotosh is on WhatsApp and on ${company.phoneDisplay}. Your needs are already written in the message, and you can change it before you send it.`], buttons: [talk(chat), b("Call me back", "callback")] } };
+      return { chat, reply: { text: [`Our team is on WhatsApp and on ${company.phoneDisplay}. Your needs are already written in the message, and you can change it before you send it.`], buttons: [talk(chat), b("Call me back", "callback")] } };
     case "hello":
       return { chat, reply: { text: ["Hello, I am Sara, an automated assistant. How can I help?"], buttons: startButtons(chat) } };
     case "thanks":

@@ -6,8 +6,11 @@ export const isPhone = (page: Page) => page.viewportSize()!.width < 768;
 let n = 0;
 /** Each test looks like a different visitor, so the rate limit does not mix them up. */
 export const visitor = () => `10.${process.pid % 250}.${Math.floor(Math.random() * 250)}.${n++ % 250}`;
-export const asVisitor = (page: Page) =>
-  page.route("**/api/lead", (route) => route.continue({ headers: { ...route.request().headers(), "x-real-ip": visitor() } }));
+export const asVisitor = async (page: Page) => {
+  // Sara's box has its own form, which would stand beside the one under test
+  await page.addInitScript(() => sessionStorage.setItem("sr:no-welcome", "1"));
+  await page.route("**/api/lead", (route) => route.continue({ headers: { ...route.request().headers(), "x-real-ip": visitor() } }));
+};
 
 export const rows = async (request: APIRequestContext) => (await (await request.get(SHEET)).json()) as Record<string, string>[];
 export const rowOf = async (page: Page, name: string) => (await rows(page.request)).find((r) => r.Name === name);
@@ -21,10 +24,10 @@ export async function fillPerson(form: Locator, name: string, mobile = "98300 12
   await form.getByRole("checkbox", { name: /may call or message me/ }).check();
 }
 /** The thank-you words. They may only come after the sheet has confirmed the row. */
-export async function expectSent(where: Locator | Page, name: string) {
+export async function expectSent(where: Locator | Page) {
   await expect(where.locator("[data-sent]")).toBeVisible({ timeout: 15_000 });
-  await expect(where.locator("[data-sent]")).toContainText(`Thank you, ${name}.`);
-  await expect(where.locator("[data-sent]")).toContainText("Your enquiry has been sent. Monotosh will contact you.");
+  await expect(where.locator("[data-sent]")).toContainText("Thank you.");
+  await expect(where.locator("[data-sent]")).toContainText("Our team will call you back.");
 }
 export const FAILED = "We could not send your enquiry.";
 
