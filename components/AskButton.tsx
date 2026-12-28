@@ -40,7 +40,7 @@ function covers(button: HTMLElement, left: number, top: number, right: number, b
   return false;
 }
 
-const WAIT = 8_000;
+const WAIT = 3_000;
 const STAY = 12_000;
 /** Is a window, the menu or the keyboard open, or is her button out of sight? Then her message waits. */
 const busy = (button: HTMLElement) =>
@@ -68,7 +68,7 @@ export function AskButton({ away, project }: { away: boolean; project?: string }
   const shown = message?.path === path && !away ? message : null;
   const moving = Boolean(shown) || (hover && !away);
 
-  // Her message: after 8 seconds on a page, once per visit, for 12 seconds
+  // Her message: after 3 seconds on a page, once per visit, for 12 seconds
   useEffect(() => {
     if (welcomed()) return;
     const from = performance.now();
