@@ -41,33 +41,33 @@ const slides = [...projectCards]
   .flatMap(({ slug, name, homes, priceText, registered, photo }): Slide[] => (photo ? [{ slug, name, homes, priceText, registered, photo }] : []));
 
 const picks = [
-  { art: "service-residential", label: "Buy a home", href: "/projects" },
-  { art: "service-new-launch", label: "New projects", href: "/#homes" },
-  { art: "sell-villa", label: "Bungalows", href: "/projects?type=bungalow" },
-  { art: "service-buying-help", label: "Sell property", href: "/sell" },
-  { art: "tool-emi", label: "EMI and loan", href: "/#cost" },
-  { art: "tool-compare", label: "Compare homes", href: "/compare" },
-  { art: "service-nri", label: "From abroad", href: "/guides/buying-from-abroad" },
-  { art: "tool-buyers-guide", label: "Buyer guides", href: "/buyers-guide" },
+  { art: "premium/quick-access/buy-a-home", label: "Buy a home", href: "/projects" },
+  { art: "premium/quick-access/new-projects", label: "New projects", href: "/#homes" },
+  { art: "premium/quick-access/bungalows", label: "Bungalows", href: "/projects?type=bungalow" },
+  { art: "premium/quick-access/sell-property", label: "Sell property", href: "/sell" },
+  { art: "premium/quick-access/emi-and-loan", label: "EMI and loan", href: "/#cost" },
+  { art: "premium/quick-access/compare-homes", label: "Compare homes", href: "/compare" },
+  { art: "premium/quick-access/from-abroad", label: "From abroad", href: "/guides/buying-from-abroad" },
+  { art: "premium/quick-access/buyer-guides", label: "Buyer guides", href: "/buyers-guide" },
 ];
 
 const services: { name: string; text: string; art: string; action: ReactNode }[] = [
   {
     name: "Everyday homes",
     text: "Matched to your budget, area and family.",
-    art: "service-residential",
+    art: "premium/services/everyday-homes",
     action: (
       <button type="button" data-open="find" className="more">
         Find my home
       </button>
     ),
   },
-  { name: "Premium homes", text: "Compare layout, facilities and running costs.", art: "service-premium", action: <Link href="/projects?budget=150" className="more">View homes</Link> },
-  { name: "New launches", text: "Check RERA, payment plan and completion date.", art: "service-new-launch", action: <Link href="/projects" className="more">See projects</Link> },
+  { name: "Premium homes", text: "Compare layout, facilities and running costs.", art: "premium/services/premium-homes", action: <Link href="/projects?budget=150" className="more">View homes</Link> },
+  { name: "New launches", text: "Check RERA, payment plan and completion date.", art: "premium/services/new-launches", action: <Link href="/projects" className="more">See projects</Link> },
   {
     name: "Buying from abroad",
     text: "Video calls, and details on WhatsApp.",
-    art: "service-nri",
+    art: "premium/services/buying-from-abroad",
     action: (
       <EnquireButton source="Home form" need="Video call" className="more">
         Book a call
@@ -77,7 +77,7 @@ const services: { name: string; text: string; art: string; action: ReactNode }[]
   {
     name: "Investment",
     text: "Weigh location, price and holding time.",
-    art: "service-investment",
+    art: "premium/services/investment",
     action: (
       <EnquireButton source="Home form" need="Call back" message="I would like to discuss a property investment." className="more">
         Discuss my plan
@@ -96,11 +96,11 @@ const founderFacts = [
 ];
 
 const steps = [
-  { title: "Tell us what you need", text: "Your area, budget and home size", art: "tool-contact" },
-  { title: "Compare the right homes", text: "Price, size and location together", art: "tool-compare" },
-  { title: "Visit with us", text: "In person or on a video call", art: "service-site-visit" },
-  { title: "Know the full cost", text: "Taxes, charges and EMI", art: "tool-emi" },
-  { title: "Move ahead with support", text: "We help you compare and book", art: "service-buying-help" },
+  { title: "Tell us what you need", text: "Your area, budget and home size", art: "premium/services/callback" },
+  { title: "Compare the right homes", text: "Price, size and location together", art: "premium/quick-access/compare-homes" },
+  { title: "Visit with us", text: "In person or on a video call", art: "premium/services/book-a-visit" },
+  { title: "Know the full cost", text: "Taxes, charges and EMI", art: "premium/tools/emi-full-cost" },
+  { title: "Move ahead with support", text: "We help you compare and book", art: "premium/quick-access/sell-property" },
 ];
 
 const checks = [
@@ -176,7 +176,7 @@ export default function Home() {
       <section id="sell" className="section pt-0" aria-labelledby="sell-title">
         <div className="wrap">
           <div className="sell-row">
-            <Art name="sell-villa" sizes="132px" className="h-auto w-full" />
+            <Art name="premium/services/seller-assistance" sizes="132px" className="h-auto w-full" />
             <div>
               <h2 id="sell-title">Want to sell your property?</h2>
               <p>Share the details and our team will call you to discuss the next steps.</p>
@@ -307,7 +307,7 @@ export default function Home() {
       <section id="checks" className="section pt-0">
         <div className="wrap two">
           <div className="relative">
-            <Art name="tool-buyers-guide" sizes="82px" className="clip-art" />
+            <Art name="premium/tools/buyer-checklist" sizes="82px" className="clip-art" />
             <h2 className="h2-s mb-4">Three checks before you book</h2>
             <ul className="points">
               {checks.map(({ icon: Icon, title, text }) => (

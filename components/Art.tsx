@@ -5,8 +5,8 @@ const art = media.art as Record<string, number[] | undefined>;
 export const hasArt = (name: string) => Boolean(art[name]);
 
 /**
- * One piece of the supplied 3D art, always decorative. The files are already cut to
- * size in two widths, so this uses srcset directly instead of the image optimiser.
+ * Decorative art uses pre-optimised files. Premium illustrations have one
+ * transparent WebP, while the original set has multiple widths and formats.
  * Decoded with the page: "async" left the space blank for a moment after a jump.
  */
 export function Art({
@@ -22,17 +22,18 @@ export function Art({
   style?: CSSProperties;
   eager?: boolean;
 }) {
-  const widths = art[name];
+  const premium = name.startsWith("premium/");
+  const widths = premium ? [512] : art[name];
   if (!widths) return null;
   const set = (type: string) => widths.map((w) => `/art/${name}-${w}.${type} ${w}w`).join(", ");
   const largest = widths[widths.length - 1];
   return (
     <picture className="contents">
-      <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
+      {!premium && <source type="image/avif" srcSet={set("avif")} sizes={sizes} />}
       <img
-        src={`/art/${name}-${widths[0]}.webp`}
-        srcSet={set("webp")}
-        sizes={sizes}
+        src={premium ? `/art/${name}.webp` : `/art/${name}-${widths[0]}.webp`}
+        srcSet={premium ? undefined : set("webp")}
+        sizes={premium ? undefined : sizes}
         width={largest}
         height={largest}
         alt=""
