@@ -57,7 +57,7 @@ export default function Sell() {
                   WhatsApp
                 </WhatsAppLink>
               </div>
-              <Art name="sell-villa" eager sizes="300px" className="mt-8 h-auto w-[300px] max-w-full max-lg:hidden" />
+              <Art name="premium/services/seller-assistance" eager sizes="300px" className="mt-8 h-auto w-[300px] max-w-full max-lg:hidden" />
             </div>
             <section aria-labelledby="form-title" className="box">
               <h2 id="form-title" className="h3 mb-4">

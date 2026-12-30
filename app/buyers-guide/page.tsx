@@ -5,8 +5,7 @@ import { pageMeta } from "@/lib/seo";
 import { Art } from "@/components/Art";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Checklist } from "@/components/Checklist";
-import { GuideTiles } from "@/components/GuideTiles";
-import { guideIcons } from "@/components/guideIcons";
+import { GuideArt, GuideTiles } from "@/components/GuideTiles";
 
 export const metadata = pageMeta({
   title: "Buyer's guide and checklist for Kolkata and Pune | Sarkar Realty",
@@ -37,11 +36,10 @@ export default function BuyersGuide() {
             {guides
               .filter((g) => g.kind === "basics")
               .map((g, i) => {
-                const Icon = guideIcons[g.icon];
                 return (
                   <details key={g.slug} className="tile" open={i === 0}>
                     <summary>
-                      <Icon />
+                      <GuideArt guide={g} />
                       <span>
                         <b>{g.name}</b>
                         <small>{g.line}</small>
@@ -75,7 +73,7 @@ export default function BuyersGuide() {
               </h2>
               <p className="max-w-2xl">This checklist has seven parts. Work through it with your family and keep it open on your phone during site visits.</p>
             </div>
-            <Art name="tool-buyers-guide" sizes="150px" className="h-[110px] w-auto max-md:hidden" />
+            <Art name="premium/tools/buyer-checklist" sizes="150px" className="h-[110px] w-auto max-md:hidden" />
           </div>
           <Checklist />
         </div>

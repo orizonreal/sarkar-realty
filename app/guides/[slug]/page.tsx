@@ -4,8 +4,7 @@ import { checkedOn, guideBySlug, guides } from "@/content/guides";
 import { pageMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EnquireButton } from "@/components/EnquireButton";
-import { GuideTiles } from "@/components/GuideTiles";
-import { guideIcons } from "@/components/guideIcons";
+import { GuideArt, GuideTiles } from "@/components/GuideTiles";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => guides.map((g) => ({ slug: g.slug }));
@@ -19,7 +18,6 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">) 
 export default async function GuidePage({ params }: PageProps<"/guides/[slug]">) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
-  const Icon = guideIcons[g.icon];
   // The same kind first, so property words lead to property words
   const others = [...guides.filter((x) => x.kind === g.kind), ...guides.filter((x) => x.kind !== g.kind)].filter((x) => x.slug !== g.slug).slice(0, 6);
   return (
@@ -35,7 +33,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
           <div className="guide-page">
             <article className="panel guide">
               <div className="flex items-center gap-4">
-                <Icon className="icon-l h-10 w-10" />
+                <GuideArt guide={g} className="icon-l h-10 w-10" />
                 <div>
                   <h1 className="h1">{g.name}</h1>
                   <p className="text-soft">{g.line}</p>

@@ -278,7 +278,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   <p className="num mb-3.5">{p.address}</p>
                   <MapBox query={p.mapQuery} name={p.name} />
                 </div>
-                <Art name="service-site-visit" sizes="130px" className="h-auto w-full" />
+                <Art name="premium/services/book-a-visit" sizes="130px" className="h-auto w-full" />
               </div>
               {/* One place is a line of text. More than one is a row of small cards. Only confirmed places are in the data. */}
               {p.nearby?.length === 1 && (
