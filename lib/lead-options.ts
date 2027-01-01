@@ -15,7 +15,7 @@ export type Need = (typeof needs)[number];
 export const meetNeeds = ["Site visit", "Video call", "Call back"] as const satisfies readonly Need[];
 
 /** Where on the website an enquiry was sent. Nothing else is accepted. */
-export const sources = ["Top enquiry button", "Quick call back", "Sara chat", "Sara popup", "Home form", "Contact form", "Project page", "Home sell section", "Sell page"] as const;
+export const sources = ["Top enquiry button", "Quick call back", "Sara chat", "Sara popup", "Home form", "Contact form", "Project page", "Home sell section", "Sell page", "Zero brokerage", "Offers"] as const;
 export type Source = (typeof sources)[number];
 
 export const homeSizes = ["2 BHK", "3 BHK", "4 BHK", "Bungalow"] as const;

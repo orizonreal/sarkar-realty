@@ -2,8 +2,8 @@
 export const company = {
   name: "Sarkar Realty",
   url: "https://sarkar-realty.com",
-  tagline: "Beyond Properties. Building Trust. Creating Legacies.",
-  motto: "Your Property. Your Investment. Our Commitment.",
+  motto: "Beyond Property. Built on Trust.",
+  headerLogo: "original" as "original" | "green",
   founder: "Monotosh Sarkar",
   founderRole: "Founder and Director",
   /** About Monotosh, never about the company: Sarkar Realty itself did not begin in 2012. */
@@ -14,8 +14,8 @@ export const company = {
   whatsapp: "918444911007",
   email: null as string | null,
   /** The only address to use. The parts are for search engines. */
-  address: "P97 Kanungo Park, Kolkata 700084, West Bengal",
-  addressParts: { street: "P97 Kanungo Park", city: "Kolkata", postcode: "700084", state: "West Bengal" },
+  address: "Asha Apartment, 3rd Floor, Unit 3E, P97 Kanungo Park, Garia, Kolkata 700084",
+  addressParts: { street: "Asha Apartment, 3rd Floor, Unit 3E, P97 Kanungo Park, Garia", city: "Kolkata", postcode: "700084", state: "West Bengal" },
   social: [] as { name: string; url: string }[],
   gstin: "19DLDPS3203L1ZV",
   registeredName: "Monotosh Sarkar (Proprietorship), West Bengal",

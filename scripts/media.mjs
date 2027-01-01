@@ -3,6 +3,7 @@
 import { mkdir, readFile, readdir, stat, copyFile, utimes, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import "./partners.mjs";
 
 const SOURCE = process.env.MEDIA_SOURCE ?? "assets-source";
 const OUT = "public";

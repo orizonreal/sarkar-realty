@@ -13,7 +13,8 @@ export function Footer() {
         <div className="foot-grid">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-white.svg" alt="Sarkar Realty" width={179} height={44} className="mb-3.5 h-11 w-auto" loading="lazy" />
+            <img src="/brand/horizontal-white.webp" alt="Sarkar Realty" width={952} height={174} className="foot-logo" loading="lazy" />
+            <p className="foot-motto">{company.motto}</p>
             <p className="max-w-sm">An independent real estate advisory and channel partner in Kolkata and Pune. We are not a developer.</p>
           </div>
           <nav aria-label="Projects">

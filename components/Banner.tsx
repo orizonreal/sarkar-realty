@@ -1,5 +1,6 @@
 "use client";
 
+import { company } from "@/content/company";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import type { ProjectCard } from "@/lib/cards";
@@ -26,7 +27,7 @@ export function Banner({ slides }: { slides: Slide[] }) {
               photo={s.photo}
               alt={`${s.name}: ${s.photo.alt}`}
               // On phones the picture is cut to the height of the banner, so it is wider than the screen
-              sizes={`(max-width: 760px) ${Math.round((372 * s.photo.width) / s.photo.height)}px, min(100vw, ${s.photo.width}px)`}
+              sizes={`(max-width: 760px) ${Math.round((398 * s.photo.width) / s.photo.height)}px, min(100vw, ${s.photo.width}px)`}
               eager={i === 0}
               className="slide-picture"
               style={{ "--real": `${s.photo.width}px` } as CSSProperties}
@@ -48,6 +49,7 @@ export function Banner({ slides }: { slides: Slide[] }) {
       ))}
       <div className="wrap banner-words">
         <h1>Find a home that feels right.</h1>
+        <p className="banner-motto">{company.motto}</p>
         <p>Personal property advice in Kolkata and Pune.</p>
       </div>
       <span className="impression">Artist&apos;s impression</span>

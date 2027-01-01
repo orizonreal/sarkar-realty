@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { menus } from "@/lib/nav";
+import { company } from "@/content/company";
+import { show } from "@/content/visibility";
 import { CallLink } from "@/components/CallLink";
 import { EnquireButton } from "@/components/EnquireButton";
 import { SavedLink } from "@/components/SavedLink";
@@ -55,10 +57,15 @@ export function Header() {
 
   return (
     <header className="site-head" data-header>
+      {show.zeroBrokerage && (
+        <a href={path === "/" ? "#zero-brokerage" : "/#zero-brokerage"} className="brokerage-line" onClick={closeAll}>
+          0% Zero brokerage on new projects
+        </a>
+      )}
       <div className="wrap">
         <Link href="/" aria-label="Sarkar Realty, home" className="site-logo">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the logo is a small SVG file */}
-          <img src="/brand/logo.svg" alt="" width={171} height={42} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized transparent WebP */}
+          <img src={`/brand/horizontal-${company.headerLogo}.webp`} alt="" width={722} height={132} />
         </Link>
         <nav id="site-menu" popover="auto" ref={nav} aria-label="Main" onKeyDown={onKeyDown}>
           {menus.map((m) => (
@@ -87,6 +94,11 @@ export function Header() {
           ))}
         </nav>
         <div className="head-right">
+          {show.zeroBrokerage && (
+            <span className="brokerage-badge">
+              <b>0%</b><span>Zero brokerage</span>
+            </span>
+          )}
           <CallLink place="header" className="head-tel num tap hover:underline" />
           <SavedLink />
           <EnquireButton source="Top enquiry button" className="btn max-md:min-h-11 max-md:px-3.5">

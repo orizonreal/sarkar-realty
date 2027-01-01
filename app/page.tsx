@@ -11,7 +11,7 @@ import { founderPhoto, projectCards } from "@/lib/projects";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import { Art } from "@/components/Art";
 import { Banner, type Slide } from "@/components/Banner";
-import { Basics } from "@/components/Basics";
+import { Benefits, Brokerage, BuyerUpdates, Developers } from "@/components/HomeHighlights";
 import { CallLink } from "@/components/CallLink";
 import { CostPlanner } from "@/components/CostPlanner";
 import { EnquireButton } from "@/components/EnquireButton";
@@ -27,8 +27,8 @@ import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { AreaIcon, BuildingIcon, ChatIcon, CheckIcon, DocumentIcon, HouseIcon, MapIcon, PhoneIcon, PlotIcon, ShopIcon } from "@/components/icons";
 
 export const metadata = pageMeta({
-  title: "Sarkar Realty | Homes in Kolkata and Pune at your budget",
-  description: "Find a home that feels right in Madhyamgram, EM Bypass, Rajpur, Sector V or Hadapsar. Search by area, size and budget, then call, WhatsApp or book a visit.",
+  title: "Sarkar Realty: Trusted Property Advisor in Kolkata and Pune",
+  description: "Compare homes in Kolkata and Pune with Sarkar Realty. Get personal advice on prices, home loans, site visits and registration for your new home.",
   path: "/",
   image: "home",
 });
@@ -136,6 +136,7 @@ export default function Home() {
         </div>
       </section>
 
+      <Brokerage />
       <section id="call-back" className="section pt-0" aria-label="Quick call back">
         <div className="wrap">
           <LeadForm look="strip" source="Quick call back" known={{ need: "Call back" }} fields={["name", "mobile"]} submit="Call me back">
@@ -150,6 +151,7 @@ export default function Home() {
         </div>
       </section>
 
+      <Developers />
       <section id="services" className="section" aria-labelledby="services-title">
         <div className="wrap">
           <div className="sec-head">
@@ -201,6 +203,7 @@ export default function Home() {
         </div>
       </section>
 
+      <Benefits />
       <section id="about" className="section bg-mist" aria-labelledby="founder-title">
         <div className="wrap meet">
           {founderPhoto && <FounderPhoto photo={founderPhoto} sizes="260px" />}
@@ -304,6 +307,7 @@ export default function Home() {
         </div>
       </section>
 
+      <BuyerUpdates />
       <section id="checks" className="section pt-0">
         <div className="wrap two">
           <div className="relative">
@@ -330,20 +334,6 @@ export default function Home() {
           </div>
         </div>
         <JsonLd data={faqLd(homeFaq)} />
-      </section>
-
-      <section id="guides" className="section pt-0" aria-labelledby="guides-title">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 id="guides-title" className="h2">
-              Property basics
-            </h2>
-            <Link href="/buyers-guide" className="more">
-              All guides
-            </Link>
-          </div>
-          <Basics />
-        </div>
       </section>
 
       <section id="visit" className="section bg-mist" aria-labelledby="visit-title">

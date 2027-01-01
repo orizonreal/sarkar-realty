@@ -5,7 +5,7 @@ import { founderPhoto } from "@/lib/projects";
 
 /** Title and description for a page. The share image comes from app/og/[image]. */
 export function pageMeta({ title, description, path, image }: { title: string; description: string; path: string; image: string }): Metadata {
-  const images = [{ url: `/og/${image}.jpg`, width: 1200, height: 630, alt: title }];
+  const images = [{ url: `/og/${image}.jpg`, width: 1200, height: 630, alt: company.name + " — " + company.motto }];
   return {
     title: { absolute: title },
     description,
@@ -37,10 +37,10 @@ export const businessLd = {
   "@id": `${company.url}/#business`,
   name: company.name,
   url: company.url,
-  slogan: company.tagline,
+  slogan: company.motto,
   description: `Independent real estate advisory and channel partner in Kolkata and Pune. ${disclaimers.channelPartner.split(".")[0]}.`,
   telephone: company.phone,
-  logo: `${company.url}/brand/logo.png`,
+  logo: `${company.url}/brand/horizontal-original.webp`,
   image: `${company.url}/og/home.jpg`,
   taxID: company.gstin,
   areaServed: ["Kolkata", "Pune"].map((name) => ({ "@type": "City", name })),

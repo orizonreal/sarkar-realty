@@ -597,8 +597,8 @@
 .site-head > .wrap {
   display: flex;
   align-items: center;
-  gap: 30px;
-  height: var(--head);
+  gap: 8px;
+  height: calc(var(--head) - var(--brokerage-height, 0px));
 }
 .site-logo {
   display: flex;
@@ -608,7 +608,7 @@
 }
 .site-logo img {
   width: auto;
-  height: 42px;
+  height: 44px;
 }
 #site-menu {
   position: static;
@@ -632,7 +632,7 @@
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  padding: 2px 12px 0;
+  padding: 2px 8px 0;
   border-radius: 9px;
   font-weight: 600;
   user-select: none;
@@ -680,7 +680,7 @@
 .head-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   margin-left: auto;
   color: var(--color-banyan);
   font-weight: 600;
@@ -749,9 +749,6 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   }
 }
 @media (max-width: 47.5rem) {
-  .site-head > .wrap {
-    gap: 8px;
-  }
   /* With very large letters the words go on two lines, and nothing is pushed off the screen */
   .head-right,
   .head-right .btn {
@@ -761,9 +758,7 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   .head-right > :not(.btn) {
     flex: none;
   }
-  .site-logo img {
-    height: 34px;
-  }
+  .site-logo img { height: 31px; }
   .head-right {
     gap: 4px;
   }
@@ -774,10 +769,125 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     padding: 6px 18px 40px;
   }
 }
-@media (max-width: 22rem) {
-  .site-logo img {
-    height: 31px;
+@media (width < 380px) {
+  .site-logo img { height: 27px; }
+}
+@media (width < 345px) {
+  .site-logo img { height: 24px; }
+}
+
+.brokerage-line { display: none; }
+.brokerage-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px 3px 3px;
+  border-radius: 40px;
+  background: #c6f000;
+  color: #0a3322;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.brokerage-badge b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #0a4530;
+  color: #c6f000;
+}
+@media (min-width: 67.5625rem) and (max-width: 80rem) {
+  .site-head .menu > summary { padding-inline: 5px; gap: 4px; }
+  .head-right { gap: 6px; }
+}
+@media (max-width: 47.5rem) {
+  :root:has(.brokerage-line) {
+    --brokerage-height: 30px;
+    --head: calc(60px + var(--brokerage-height));
   }
+  .brokerage-line {
+    display: grid;
+    place-items: center;
+    height: var(--brokerage-height);
+    background: #c6f000;
+    color: #0a3322;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+  .brokerage-badge { display: none; }
+  .head-right { gap: 4px; }
+  .head-right .btn { white-space: nowrap; padding-inline: 12px; }
+}
+.promotion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  border-radius: var(--radius-xl);
+  padding: 34px 40px;
+}
+.zero, .offers b, .offers .btn { background: #c6f000; color: #0a3322; }
+.promotion .h2 { color: inherit; }
+.promotion .btn { flex: none; min-height: 52px; padding-inline: 28px; }
+.promotion .btn:hover { filter: brightness(.92); }
+.zero .btn { background: #0a4530; color: white; }
+.zero > strong {
+  font: 400 clamp(5rem, 8vw, 6.5rem)/1 var(--font-display);
+  letter-spacing: -.045em;
+  line-height: 1;
+  color: #0a4530;
+}
+.zero li svg { flex: none; width: 18px; height: 18px; }
+.zero > div { flex: 1; max-width: 675px; }
+.zero ul { display: flex; flex-wrap: wrap; gap: 8px 24px; max-width: 590px; }
+.offers { background: #0b7f45; color: white; }
+.offers .percentages { position: relative; width: 39%; flex: none; }
+.percentages img { width: 54%; margin: 0 auto; }
+.percentages span {
+  position: absolute;
+  width: 46px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0a6a39;
+  color: #c6f000;
+  font: 1.5rem var(--font-display);
+}
+.percentages span:first-child { top: 8%; width: 54px; }
+.percentages span:nth-child(2) { left: 10%; bottom: 0; }
+.percentages span:nth-child(3) { right: 0; bottom: 5%; }
+.percentages b {
+  position: absolute;
+  top: 8%;
+  right: 4%;
+  transform: rotate(10deg);
+  font: 1.7rem var(--font-display);
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+.percentages b::before { content: "• "; color: #0b7f45; }
+.updates-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 67.5rem) {
+  .zero { display: grid; grid-template-columns: auto 1fr; padding: 26px; gap: 16px 24px; }
+  .zero .btn { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 47.5rem) {
+  .promotion { grid-template-columns: 1fr; padding: 22px; flex-direction: column; align-items: stretch; }
+  .offers .percentages { width: 100%; }
+  .percentages b { font-size: 1.25rem; }
+  .promotion .btn { grid-column: 1; justify-self: stretch; }
+  .zero > strong { font-size: 4.5rem; }
+  .updates-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding: 4px 4px 10px;
+  }
+  .updates-row > li { flex: 0 0 min(84%, 290px); scroll-snap-align: center; }
 }
 
 /* ---------- Project cards ---------- */
@@ -1013,9 +1123,16 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   max-width: 560px;
   font-size: 3.375rem;
 }
-.banner-words p {
+.banner-words p { margin-top: 6px; font-size: 1.125rem; }
+.banner-words .banner-motto {
+  font: italic 1.625rem/1.25 var(--font-display);
   margin-top: 12px;
-  font-size: 1.1875rem;
+}
+@media (min-width: 47.5625rem) and (max-width: 60rem) {
+  .banner-words { padding-right: 330px; }
+  .banner-words h1 { font-size: 2.8rem; }
+  .banner-words .banner-motto { font-size: 1.35rem; }
+  .banner-words p { font-size: 1rem; }
 }
 .banner-card {
   position: absolute;
@@ -1254,7 +1371,7 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
 }
 @media (max-width: 47.5rem) {
   .banner {
-    height: 372px;
+    height: 398px;
   }
   .slide::after {
     background: linear-gradient(rgb(9 45 31 / 0.8), rgb(9 45 31 / 0.25) 60%, rgb(9 45 31 / 0.6));
@@ -1267,14 +1384,15 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     font-size: 2.125rem;
   }
   .banner-words p {
-    margin-top: 8px;
-    font-size: 1.03125rem;
+    margin-top: 4px;
+    font-size: 1rem;
   }
+  .banner-words .banner-motto { margin-top: 8px; font-size: 1.1875rem; }
   .banner-card {
-    top: 152px;
+    top: 178px;
     right: auto;
     left: 18px;
-    width: 250px;
+    width: min(250px, 100% - 86px);
     padding: 12px 15px 10px;
   }
   .banner-card b {
@@ -1293,17 +1411,16 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     left: auto;
     border-radius: 0 0 0 8px;
   }
-  /* 30px to the eye. The space around each one makes it 44px to a finger (see .tap), and the two never meet. */
   .banner-arrows {
-    top: 176px;
-    right: 8px;
+    top: 214px;
+    right: 14px;
     flex-direction: column;
     gap: 6px;
   }
   .banner-arrows :is(button, button:hover) {
-    width: 30px;
-    height: 30px;
-    background: rgb(255 255 255 / 0.85);
+    width: 42px;
+    height: 42px;
+    background: white;
   }
   .banner-arrows svg {
     width: 14px;
@@ -1358,6 +1475,30 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     height: 46px;
     margin-bottom: 6px;
   }
+}
+
+@media (min-width: 47.5625rem) and (max-width: 89.5rem) {
+  .banner > .impression {
+    bottom: 90px;
+  }
+}
+@media (min-width: 47.5625rem) and (max-width: 56rem) {
+  .finder-field { padding-inline: 10px; }
+  .finder-field input::placeholder { font-size: 0.9375rem; }
+  .finder .btn { padding-inline: 18px; }
+}
+@media (max-width: 23.6875rem) {
+  .finder-tabs > div {
+    display: flex;
+    justify-content: space-between;
+    min-width: 100%;
+  }
+  .finder-tabs button {
+    padding-inline: 4px;
+    font-size: 0.9375rem;
+  }
+  .finder-field { padding-inline: 7px; }
+  .finder-field select { padding-right: 17px; font-size: 0.9375rem; }
 }
 
 /* ---------- Home: the other sections ---------- */
@@ -3403,9 +3544,11 @@ html:has(dialog:modal) {
   color: #dceae2;
   font-size: 0.9375rem;
 }
+.foot-logo { height: 58px; width: auto; max-width: 100%; object-fit: contain; object-position: left; }
+.foot-motto { color: #f0d9a6; margin: 14px 0 10px; font: italic 1.25rem/1.35 var(--font-display); }
 .foot-grid {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.3fr;
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1.3fr;
   gap: 36px;
 }
 .site-foot h2 {
@@ -3567,15 +3710,10 @@ html:has(dialog:modal) {
 
 /* On the smallest phones the words of the banner need one more line, so everything under them starts lower */
 @media (max-width: 22.4rem) {
-  .banner {
-    height: 396px;
-  }
-  .banner-card {
-    top: 176px;
-  }
-  .banner-arrows {
-    top: 200px;
-  }
+  .banner { height: 440px; }
+  .banner-words .banner-motto { font-size: 1.0625rem; }
+  .banner-card { top: 205px; }
+  .banner-arrows { top: 226px; }
 }
 
 /* Here the bar with the homes to compare needs two rows */

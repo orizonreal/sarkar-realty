@@ -1,4 +1,5 @@
 import { BANDS } from "@/lib/budget";
+import { showAwards } from "@/content/highlights";
 
 export interface MenuGroup {
   title: string;
@@ -108,6 +109,7 @@ export const menus: { label: string; groups: MenuGroup[] }[] = [
         title: "Sarkar Realty",
         links: [
           { href: "/about", label: "Meet our founder" },
+          ...(showAwards ? [{ href: "/awards", label: "Awards" }] : []),
           { href: "/services", label: "Our services" },
           { href: "/contact", label: "Contact and office" },
         ],
