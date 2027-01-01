@@ -6,6 +6,8 @@ import { show } from "@/content/visibility";
 import { banks, offers, reviews } from "@/content/highlights";
 import { EnquireButton } from "./EnquireButton";
 import { Picture } from "./Picture";
+import { ClientSpeak } from "./ClientSpeak";
+import { PropertyNews } from "./PropertyNews";
 import { Offers } from "./Offers";
 import { CheckIcon, BuildingIcon, PhoneIcon, CalculatorIcon } from "./icons";
 
@@ -35,10 +37,10 @@ const panels: Record<string, string> = logoPanels;
 const partners = [
   ["Srijan Realty", "srijan.webp", "/projects?q=Srijan"],
   ["DTC Group", "dtc.png", "/projects/dtc-good-earth"],
-  ["Majestique Landmarks", "majestique.png", "/projects/majestique-rhythm-county"],
+  ["Majestique Landmarks", "majestique-dark.png", "/projects/majestique-rhythm-county"],
   ["Sugam Homes", "sugam.webp", crown],
-  ["Diamond Group", "diamond.svg", crown],
-  ["Purti Homes", "purti.svg", crown],
+  ["Diamond Group", "diamond-colour.png", crown],
+  ["Purti Homes", "purti-homes-dark.png", crown],
 ];
 
 export function Developers() {
@@ -102,42 +104,23 @@ export function BuyerUpdates() {
     <>
       {show.banks && banks.length > 0 && (
         <section className="wrap section pt-0">
-          <div className="sec-head">
+          <div className="sec-head flex-wrap">
             <div>
-              <h2 className="h2">Banks and home loan partners</h2>
-              <p>Help with your home loan from leading lenders.</p>
+              <h2 className="h2">Bank and financial partners</h2>
+              <p>Get help with your loan application and paperwork.</p>
             </div>
             <EnquireButton className="more" need="Home loan help">Home loan help</EnquireButton>
           </div>
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
             {banks.map(bank => (
-              <li className="tile p-5 text-center" key={bank.name}>
-                <Image src={bank.logo} width={130} height={52} alt="" className="mx-auto mb-3 h-[52px] object-contain" />
-                {bank.name}
+              <li className="tile grid place-items-center bg-white p-3" key={bank.name}>
+                <Image src={bank.logo} width={130} height={52} alt={bank.name} className="h-[52px] w-full max-w-[130px] object-contain" />
               </li>
             ))}
           </ul>
         </section>
       )}
-      {show.reviews && reviews.length > 0 && (
-        <section className="section bg-mist mb-10">
-          <div className="wrap">
-            <h2 className="h2">What our clients say</h2>
-            <p className="mt-1 mb-6 text-soft">Real words from people we helped.</p>
-            <ul className="updates-row">
-              {reviews.map(item => (
-                <li className="tile p-6" key={item.customer + item.project}>
-                  <blockquote>{item.review}</blockquote>
-                  <div className="mt-6 flex items-center gap-3">
-                    <b className="grid size-11 place-items-center rounded-full bg-mist-deep text-banyan">{item.customer.charAt(0)}</b>
-                    <div><b>{item.customer}</b><p className="text-soft">{item.project}</p></div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      {show.reviews && reviews.length > 0 && <ClientSpeak items={reviews} />}
       <section id="guides" className="wrap section pt-0" aria-labelledby="guides-title">
         <div className="sec-head flex-wrap">
           <div>
@@ -146,6 +129,8 @@ export function BuyerUpdates() {
           </div>
           <Link href="/articles" className="more">All articles</Link>
         </div>
+        <PropertyNews />
+        <h3 className="mb-3 text-2xl">Buyer guides</h3>
         <ul className="updates-row">
           {articles.map(article => {
             const photo = projectCards.find(p => p.slug === article.project)?.photo;

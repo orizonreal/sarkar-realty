@@ -34,13 +34,13 @@ export function Offers({ items }: { items: typeof offers }) {
     <section className="wrap section pb-0">
       <div className="promotion offers">
         <div>
-          <h2 className="h2">Exclusive deals on selected homes</h2>
+          <h2 className="h2">Exclusive deals</h2>
           {active.map(item => (
             <p key={item.project + item.details} className="mt-3">
               <strong>{item.project}</strong> — {item.details} · Valid through <time dateTime={item.lastDate}>{item.lastDate}</time>
             </p>
           ))}
-          <EnquireButton className="btn mt-5" source="Offers">See current offers</EnquireButton>
+          <EnquireButton className="btn mt-5" source="Offers">Know more</EnquireButton>
         </div>
         <div aria-hidden="true" className="percentages">
           <span>%</span><span>%</span><span>%</span>

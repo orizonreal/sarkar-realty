@@ -3,7 +3,7 @@ import sharp from "sharp";
 
 // Check local originals before build. Missing or unreadable artwork falls back to the name.
 const panels = {};
-for (const file of ["srijan.webp", "dtc.png", "majestique.png", "sugam.webp", "diamond.svg", "purti.svg"]) {
+for (const file of ["srijan.webp", "dtc.png", "majestique-dark.png", "sugam.webp", "diamond-colour.png", "purti-homes-dark.png"]) {
   try {
     const logo = sharp(await readFile("public/partners/" + file));
     const { format, width, height } = await logo.metadata();
@@ -18,7 +18,7 @@ for (const file of ["srijan.webp", "dtc.png", "majestique.png", "sugam.webp", "d
     }
     if (!visible) throw Error("Empty image");
     if (format !== "svg" && width < 130 && height < 52) console.warn(file, "Low resolution", width, height);
-    panels[file] = file === "majestique.png" || light > visible * 0.9 ? "dark" : "white";
+    panels[file] = light > visible * 0.9 ? "dark" : "white";
   } catch (err) {
     console.warn("Using developer name for", file, err.code ?? err.message);
   }
