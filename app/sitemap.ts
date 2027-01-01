@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { company } from "@/content/company";
+import { propertyNews } from "@/content/property-news";
 import { guides } from "@/content/guides";
 import { showAwards } from "@/content/highlights";
 import { areaSummaries, projects } from "@/lib/projects";
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/services",
     "/buyers-guide",
     "/articles",
+    ...propertyNews.map(item => `/articles/${item.slug}`),
     ...(showAwards ? ["/awards"] : []),
     ...guides.map((g) => `/guides/${g.slug}`),
     "/about",

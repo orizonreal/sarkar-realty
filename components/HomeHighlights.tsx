@@ -1,15 +1,34 @@
 import Image from "next/image";
 import logoPanels from "@/public/partners/logos.json";
 import Link from "next/link";
-import { projectCards } from "@/lib/cards";
+import { guides } from "@/content/guides";
+import { GuideTiles } from "./GuideTiles";
 import { show } from "@/content/visibility";
 import { banks, offers, reviews } from "@/content/highlights";
 import { EnquireButton } from "./EnquireButton";
-import { Picture } from "./Picture";
 import { ClientSpeak } from "./ClientSpeak";
 import { PropertyNews } from "./PropertyNews";
 import { Offers } from "./Offers";
 import { CheckIcon, BuildingIcon, PhoneIcon, CalculatorIcon } from "./icons";
+
+export function OffersBanner() {
+  return (
+    <section className="wrap section pt-0" aria-labelledby="offers-banner-title">
+      <div className="offers-banner">
+        <div className="offers-banner-copy">
+          <h2 className="h2" id="offers-banner-title">Latest offers on new homes</h2>
+          <p className="mt-2 text-lg">Ask our team for the current offers from the builders.</p>
+          <EnquireButton className="btn mt-5" source="Offers banner">Know more</EnquireButton>
+        </div>
+        <div className="offers-banner-art">
+          <div className="offers-banner-image">
+            <Image src="/deals-banner.png" alt="" fill sizes="(max-width: 760px) 185vw, (max-width: 1248px) 100vw, 1200px" className="object-cover object-right" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Brokerage() {
   if (!show.zeroBrokerage) return null;
@@ -93,11 +112,8 @@ export function Benefits() {
   );
 }
 
-const articles = [
-  { tag: "Buyer guide", title: "Buying your first home: what to check first", href: "/guides/first-time-buyers", project: "dtc-good-earth" },
-  { tag: "RERA", title: "How to check a project on the West Bengal RERA website", href: "/guides/rera-registration", project: "srijan-spacia" },
-  { tag: "Costs", title: "Stamp duty and registration: what you pay and when", href: "/guides/stamp-duty-and-registration", project: "majestique-rhythm-county" },
-];
+const homeGuides = ["first-time-buyers", "rera-registration", "stamp-duty-and-registration"]
+  .flatMap(slug => guides.filter(guide => guide.slug === slug));
 
 export function BuyerUpdates() {
   return (
@@ -131,22 +147,7 @@ export function BuyerUpdates() {
         </div>
         <PropertyNews />
         <h3 className="mb-3 text-2xl">Buyer guides</h3>
-        <ul className="updates-row">
-          {articles.map(article => {
-            const photo = projectCards.find(p => p.slug === article.project)?.photo;
-            return (
-              <li key={article.href}>
-                <Link className="tile block h-full overflow-hidden" href={article.href}>
-                  {photo && <Picture photo={photo} alt="" sizes="(max-width: 760px) 290px, 388px" className="h-[178px] w-full object-cover" />}
-                  <div className="p-5">
-                    <b className="text-sm text-banyan">{article.tag}</b>
-                    <h3 className="mt-2 text-[1.3125rem] leading-tight">{article.title}</h3>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <GuideTiles guides={homeGuides} />
       </section>
     </>
   );

@@ -11,7 +11,7 @@ import { founderPhoto, projectCards } from "@/lib/projects";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import { Art } from "@/components/Art";
 import { Banner, type Slide } from "@/components/Banner";
-import { Benefits, Brokerage, BuyerUpdates, Developers } from "@/components/HomeHighlights";
+import { Benefits, Brokerage, BuyerUpdates, Developers, OffersBanner } from "@/components/HomeHighlights";
 import { CallLink } from "@/components/CallLink";
 import { CostPlanner } from "@/components/CostPlanner";
 import { EnquireButton } from "@/components/EnquireButton";
@@ -136,6 +136,7 @@ export default function Home() {
         </div>
       </section>
 
+      <OffersBanner />
       <Brokerage />
       <section id="call-back" className="section pt-0" aria-label="Quick call back">
         <div className="wrap">

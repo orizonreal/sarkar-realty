@@ -899,7 +899,33 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   .client-reviews > li { flex-basis: 88%; }
   .client-reviews > li:only-child { flex-basis: 100%; }
 }
-.updates-row.property-news { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.offers-banner {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: #e0f2e7;
+}
+.offers-banner-copy {
+  align-self: center;
+  padding: 32px 0 32px 36px;
+}
+.offers-banner-art {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.offers-banner-image {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 185%;
+}
+@media (max-width: 47.5rem) {
+  .offers-banner { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .offers-banner-copy { padding: 22px 22px 0; }
+  .offers-banner-art { aspect-ratio: 1.85; }
+}
 .updates-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 67.5rem) {
   .zero { display: grid; grid-template-columns: auto 1fr; padding: 26px; gap: 16px 24px; }
