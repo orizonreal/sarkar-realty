@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { company } from "../content/company";
-import { launchGaps, reraWarnings } from "../lib/launch";
+import { launchGaps, productionIndexingAllowed, reraWarnings } from "../lib/launch";
 
 test("every page in the sitemap has unique, complete metadata", async ({ request }, info) => {
   test.skip(info.project.name !== "chromium-1440");
@@ -31,10 +31,9 @@ test("every page in the sitemap has unique, complete metadata", async ({ request
     if (path !== "/") expect(types, path).toContain("BreadcrumbList");
     if (path.startsWith("/projects/")) expect(types, path).toContain("FAQPage");
     expect(html, path).not.toMatch(/aggregateRating|\bCONFIRM\b/);
-    // Hidden from search engines while anything in lib/launch.ts is missing, and only then
-    const hidden = launchGaps().length > 0;
+    const hidden = !productionIndexingAllowed();
     expect(/<meta name="robots" content="noindex, nofollow"/.test(html), path).toBe(hidden);
-    expect((await request.get(path)).headers()["x-robots-tag"], path).toBe(hidden ? "noindex" : undefined);
+    expect((await request.get(path)).headers()["x-robots-tag"], path).toBe("noindex");
     if (path.startsWith("/projects/")) expect(html).toContain("We are a channel partner, not the developer.");
     expect(html, path).toContain("Please confirm all details with the developer and on the RERA website before booking.");
   }
@@ -68,8 +67,9 @@ test("nothing is requested from other companies until the visitor asks", async (
 test("the launch list covers what Google must wait for", ({}, info) => {
   test.skip(info.project.name !== "chromium-1440");
   const gaps = (env: Record<string, string>) => launchGaps(env).join("\n");
-  const ready = { LEAD_WEBHOOK_URL: "https://script.google.com/macros/s/abc/exec", LEAD_WEBHOOK_SECRET: "x".repeat(24) };
+  const ready = { SITE_LAUNCH_APPROVED: "true", LEAD_WEBHOOK_URL: "https://script.google.com/macros/s/abc/exec", LEAD_WEBHOOK_SECRET: "x".repeat(24) };
   expect(gaps({})).toContain("LEAD_WEBHOOK_URL is not set");
+  expect(gaps({ ...ready, SITE_LAUNCH_APPROVED: "false" })).toContain("SITE_LAUNCH_APPROVED");
   expect(gaps({ ...ready, LEAD_WEBHOOK_URL: "https://example.test" })).toContain("must be the Google web app address");
   expect(gaps({ ...ready, LEAD_WEBHOOK_SECRET: "short" })).toContain("LEAD_WEBHOOK_SECRET");
   // Once the company details are filled in, nothing is left

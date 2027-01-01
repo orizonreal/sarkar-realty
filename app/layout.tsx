@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { anek, marcellus, rupee } from "./fonts";
 import { company } from "@/content/company";
-import { launchGaps } from "@/lib/launch";
+import { productionIndexingAllowed } from "@/lib/launch";
 import { earlyClicks } from "@/lib/overlay";
 import { projects } from "@/lib/projects";
 import { businessLd, JsonLd } from "@/lib/seo";
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   title: company.name,
   applicationName: company.name,
   formatDetection: { telephone: false },
-  // Hidden from search engines until everything in lib/launch.ts is filled in.
-  ...(launchGaps().length > 0 && { robots: { index: false, follow: false } }),
+  // Alias hosts also receive a noindex response header from next.config.ts.
+  ...(!productionIndexingAllowed() && { robots: { index: false, follow: false } }),
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },

@@ -10,6 +10,7 @@ export const WEBHOOK = /^https:\/\/script\.google\.com\/.+\/exec$/;
  */
 export function launchGaps(env: Record<string, string | undefined> = process.env): string[] {
   const gaps: string[] = [];
+  if (env.SITE_LAUNCH_APPROVED !== "true") gaps.push("SITE_LAUNCH_APPROVED must be set to true in Vercel Production");
   for (const state of agentStates) {
     if (company.agentRera[state].number) continue;
     const live = projects.filter((p) => p.published && p.state === state);
@@ -22,6 +23,11 @@ export function launchGaps(env: Record<string, string | undefined> = process.env
   else if (!WEBHOOK.test(webhook)) gaps.push("LEAD_WEBHOOK_URL must be the Google web app address: https://script.google.com/ ... /exec");
   if ((env.LEAD_WEBHOOK_SECRET ?? "").length < 20) gaps.push("LEAD_WEBHOOK_SECRET is not set, or is shorter than 20 characters");
   return gaps;
+}
+
+/** Preview and development deployments remain noindex even if their launch settings are filled in. */
+export function productionIndexingAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "production" && launchGaps(env).length === 0;
 }
 
 const DAY = 86_400_000;
