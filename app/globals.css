@@ -1418,9 +1418,12 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     gap: 6px;
   }
   .banner-arrows :is(button, button:hover) {
-    width: 42px;
-    height: 42px;
     background: white;
+    @media (width < 760px) {
+      width: 30px;
+      height: 30px;
+      background: rgb(255 255 255 / 85%);
+    }
   }
   .banner-arrows svg {
     width: 14px;

@@ -56,7 +56,7 @@ export function Developers() {
                 ) : <b className="font-display text-xl text-banyan">{name}</b>}
               </div>
               {panels[logo] && <b>{name}</b>}
-              <Link className="more mt-auto" href={href}>View project<span className="sr-only"> for {name}</span></Link>
+              <Link className="more mt-auto" href={href}>{name === "Srijan Realty" ? "View 3 projects" : "View project"}<span className="sr-only"> for {name}</span></Link>
             </li>
           ))}
         </ul>
