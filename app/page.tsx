@@ -1,8 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { areas } from "@/content/areas";
 import { company, journey } from "@/content/company";
-import { guideItemCount } from "@/content/guide";
 import { faqLd, homeFaq } from "@/lib/faq";
 import { suggestions } from "@/lib/filters";
 import { interestGroups } from "@/lib/interests";
@@ -24,7 +22,7 @@ import { SearchPanel } from "@/components/SearchPanel";
 import { SelectedHomes } from "@/components/SelectedHomes";
 import { Tabs } from "@/components/Tabs";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { AreaIcon, BuildingIcon, ChatIcon, CheckIcon, DocumentIcon, HouseIcon, MapIcon, PhoneIcon, PlotIcon, ShopIcon } from "@/components/icons";
+import { BuildingIcon, ChatIcon, CheckIcon, HouseIcon, MapIcon, PhoneIcon, PlotIcon, ShopIcon } from "@/components/icons";
 
 export const metadata = pageMeta({
   title: "Sarkar Realty: Trusted Property Advisor in Kolkata and Pune",
@@ -51,41 +49,6 @@ const picks = [
   { art: "premium/quick-access/buyer-guides", label: "Buyer guides", href: "/buyers-guide" },
 ];
 
-const services: { name: string; text: string; art: string; action: ReactNode }[] = [
-  {
-    name: "Everyday homes",
-    text: "Matched to your budget, area and family.",
-    art: "premium/services/everyday-homes",
-    action: (
-      <button type="button" data-open="find" className="more">
-        Find my home
-      </button>
-    ),
-  },
-  { name: "Premium homes", text: "Compare layout, facilities and running costs.", art: "premium/services/premium-homes", action: <Link href="/projects?budget=150" className="more">View homes</Link> },
-  { name: "New launches", text: "Check RERA, payment plan and completion date.", art: "premium/services/new-launches", action: <Link href="/projects" className="more">See projects</Link> },
-  {
-    name: "Buying from abroad",
-    text: "Video calls, and details on WhatsApp.",
-    art: "premium/services/buying-from-abroad",
-    action: (
-      <EnquireButton source="Home form" need="Video call" className="more">
-        Book a call
-      </EnquireButton>
-    ),
-  },
-  {
-    name: "Investment",
-    text: "Weigh location, price and holding time.",
-    art: "premium/services/investment",
-    action: (
-      <EnquireButton source="Home form" need="Call back" message="I would like to discuss a property investment." className="more">
-        Discuss my plan
-      </EnquireButton>
-    ),
-  },
-];
-
 const sellIcons = [BuildingIcon, HouseIcon, PlotIcon, ShopIcon];
 
 const founderFacts = [
@@ -101,12 +64,6 @@ const steps = [
   { title: "Visit with us", text: "In person or on a video call", art: "premium/services/book-a-visit" },
   { title: "Know the full cost", text: "Taxes, charges and EMI", art: "premium/tools/emi-full-cost" },
   { title: "Move ahead with support", text: "We help you compare and book", art: "premium/quick-access/sell-property" },
-];
-
-const checks = [
-  { icon: DocumentIcon, title: "Ask for the complete cost sheet", text: "Floor-rise, parking, GST, stamp duty and deposits are added to the price." },
-  { icon: CheckIcon, title: "Look up the RERA number yourself", text: "Check the registration and completion date on the state RERA website." },
-  { icon: AreaIcon, title: "Compare carpet area, not just BHK", text: "Two 3 BHK flats can differ by more than 200 sq ft inside." },
 ];
 
 const places = [...new Set([...projectCards.map((p) => (p.city === "Pune" ? "Hadapsar, Pune" : p.locality.replace(/, Kolkata$/, ""))), ...areas.map((a) => a.name)])];
@@ -146,37 +103,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="areas" className="section bg-mist" aria-labelledby="areas-title">
+      <section id="areas" className="section bg-mist py-8 md:py-10" aria-labelledby="areas-title">
         <div className="wrap">
           <Explore />
         </div>
       </section>
 
       <Developers />
-      <section id="services" className="section" aria-labelledby="services-title">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 id="services-title" className="h2">
-              How we help you find a home
-            </h2>
-            <Link href="/services" className="more">
-              All services
-            </Link>
-          </div>
-          <ul className="services">
-            {services.map((s) => (
-              <li key={s.name} className="service">
-                <Art name={s.art} sizes="118px" />
-                <h3>{s.name}</h3>
-                <p>{s.text}</p>
-                {s.action}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="sell" className="section pt-0" aria-labelledby="sell-title">
+      <section id="sell" className="section py-7 md:py-9" aria-labelledby="sell-title">
         <div className="wrap">
           <div className="sell-row">
             <Art name="premium/services/seller-assistance" sizes="132px" className="h-auto w-full" />
@@ -205,7 +139,7 @@ export default function Home() {
       </section>
 
       <Benefits />
-      <section id="about" className="section bg-mist" aria-labelledby="founder-title">
+      <section id="about" className="section bg-mist py-8 md:py-10" aria-labelledby="founder-title">
         <div className="wrap meet">
           {founderPhoto && <FounderPhoto photo={founderPhoto} sizes="260px" />}
           <div>
@@ -256,7 +190,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="steps" className="section" aria-labelledby="steps-title">
+      <section id="steps" className="section py-8 md:py-10" aria-labelledby="steps-title">
         <div className="wrap">
           <div className="sec-head">
             <div>
@@ -289,7 +223,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="tools" className="section" aria-labelledby="tools-title">
+      <section id="tools" className="section pt-0 pb-8 md:pb-10" aria-labelledby="tools-title">
         <div className="wrap">
           <Tabs
             title="Home buying tools"
@@ -309,30 +243,10 @@ export default function Home() {
       </section>
 
       <BuyerUpdates />
-      <section id="checks" className="section pt-0">
-        <div className="wrap two">
-          <div className="relative">
-            <Art name="premium/tools/buyer-checklist" sizes="82px" className="clip-art" />
-            <h2 className="h2-s mb-4">Three checks before you book</h2>
-            <ul className="points">
-              {checks.map(({ icon: Icon, title, text }) => (
-                <li key={title}>
-                  <Icon />
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <Link href="/buyers-guide#checklist" className="btn btn-line mt-5">
-              Open the {guideItemCount}-point guide
-            </Link>
-          </div>
-          <div>
-            <h2 className="h2-s mb-4">Common questions</h2>
-            <Faq items={homeFaq} />
-          </div>
+      <section id="checks" className="section pt-0 pb-8 md:pb-10" aria-labelledby="questions-title">
+        <div className="wrap">
+          <h2 id="questions-title" className="h2-s mb-4">Common questions</h2>
+          <Faq items={homeFaq} />
         </div>
         <JsonLd data={faqLd(homeFaq)} />
       </section>

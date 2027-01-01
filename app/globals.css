@@ -697,12 +697,14 @@ body:has(#site-menu:popover-open) .menu-button svg:first-child {
 body:has(#site-menu:popover-open) .menu-button svg:last-child {
   display: block;
 }
-@media (max-width: 75rem) {
-  .head-tel {
-    display: none;
-  }
+.head-tel svg { display: none; }
+@media (1024px <= width <= 1240px) {
+  .head-tel { display: grid; min-width: 36px; min-height: 44px; place-items: center; }
+  .head-tel span { display: none; }
+  .head-tel svg { display: block; }
 }
-@media (max-width: 67.5rem) {
+@media (width < 1024px) {
+  .head-tel { display: none; }
   .menu-button {
     display: grid;
   }
@@ -798,9 +800,19 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   background: #0a4530;
   color: #c6f000;
 }
-@media (min-width: 67.5625rem) and (max-width: 80rem) {
+@media (width >= 1024px) {
+  .site-logo img { width: 190px; height: auto; }
+  .site-head > .wrap { gap: clamp(12px, 1.5vw, 24px); }
+  #site-menu { gap: clamp(3px, .65vw, 10px); white-space: nowrap; }
+  .head-right { gap: clamp(6px, .85vw, 12px); }
+}
+@media (1024px <= width <= 1200px) {
   .site-head .menu > summary { padding-inline: 5px; gap: 4px; }
-  .head-right { gap: 6px; }
+}
+@media (1024px <= width <= 1080px) {
+  .site-head > .wrap { padding-inline: 16px; gap: 8px; }
+  #site-menu { gap: 4px; }
+  .site-head .menu > summary { padding-inline: 3px; }
 }
 @media (max-width: 47.5rem) {
   :root:has(.brokerage-line) {
@@ -1197,8 +1209,9 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   top: 64px;
   right: max(24px, calc(50% - 600px));
   display: grid;
-  width: 290px;
-  padding: 16px 20px 14px;
+  width: 232px;
+  padding: 13px 16px 12px;
+  font-size: .9375rem;
   border-radius: 14px;
   background: rgb(255 255 255 / 0.96);
   color: var(--color-ink);
@@ -1218,7 +1231,7 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
 }
 .banner-card b {
   margin-top: 3px;
-  font: 400 1.5rem/1.25 var(--font-display);
+  font: 400 1.25rem/1.2 var(--font-display);
 }
 .banner-card em {
   margin-top: 8px;
@@ -1449,11 +1462,12 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     top: 178px;
     right: auto;
     left: 18px;
-    width: min(250px, 100% - 86px);
-    padding: 12px 15px 10px;
+    width: min(204px, 100% - 86px);
+    padding: 9px 12px;
+    font-size: .875rem;
   }
   .banner-card b {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
   .banner-card em {
     margin-top: 4px;
@@ -1710,10 +1724,11 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
 }
 .sell-row {
   display: grid;
-  grid-template-columns: 132px 1.1fr 2fr auto;
+  grid-template-columns: 84px minmax(220px, 1fr) minmax(340px, 1.5fr) auto;
   align-items: center;
-  gap: 24px;
-  padding: 26px 30px;
+  gap: 14px;
+  padding: 13px 18px;
+  background: var(--color-mist);
   border: 1px solid var(--color-line);
   border-radius: 18px;
 }
@@ -1733,14 +1748,15 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 8px;
+  gap: 3px;
   width: 100%;
   height: 100%;
-  padding: 16px 8px 12px;
+  padding: 6px;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
 }
+.sell-types .icon-l { width: 20px; height: 20px; }
 .founder {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
@@ -2165,12 +2181,9 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
   .services {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .sell-row {
-    grid-template-columns: 132px minmax(0, 1fr);
-  }
-  .sell-row > :is(.sell-types, .btn) {
-    grid-column: 1 / -1;
-  }
+  .sell-row { grid-template-columns: 72px minmax(0, 1fr) auto; }
+  .sell-row .sell-types { grid-column: 2; grid-row: 2; }
+  .sell-row > .btn { grid-column: 3; grid-row: 1 / 3; }
   .founder {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: 36px;
@@ -2240,16 +2253,15 @@ body:has(#site-menu:popover-open) .menu-button svg:last-child {
     margin: 3px 0 6px;
   }
   .sell-row {
-    grid-template-columns: 84px minmax(0, 1fr);
-    gap: 16px;
-    padding: 22px 18px;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 14px;
   }
   .sell-row h2 {
     font-size: 1.4375rem;
   }
-  .sell-types {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .sell-row > :is(.sell-types, .btn) { grid-column: 1 / -1; grid-row: auto; }
+  .sell-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .founder {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;

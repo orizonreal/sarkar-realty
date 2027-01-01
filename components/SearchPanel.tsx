@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { BANDS } from "@/lib/budget";
@@ -99,9 +98,6 @@ export function SearchPanel({ suggest }: { suggest: Suggestion[] }) {
             </button>
           ))}
         </div>
-        <Link href="/projects?type=bungalow">Bungalows</Link>
-        <Link href="/projects?budget=150">Premium homes</Link>
-        <Link href="/projects">All projects</Link>
       </div>
 
       <div {...panel("buy")}>

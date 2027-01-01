@@ -9,7 +9,7 @@ import { show } from "@/content/visibility";
 import { CallLink } from "@/components/CallLink";
 import { EnquireButton } from "@/components/EnquireButton";
 import { SavedLink } from "@/components/SavedLink";
-import { Chevron, CloseIcon, MenuIcon } from "@/components/icons";
+import { Chevron, CloseIcon, MenuIcon, PhoneIcon } from "@/components/icons";
 
 const closeMenus = (nav: HTMLElement | null) => nav?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => (d.open = false));
 const closeEverything = (nav: HTMLElement | null) => {
@@ -26,7 +26,7 @@ export function Header() {
   const closeAll = () => closeEverything(nav.current);
 
   useEffect(() => {
-    const small = window.matchMedia("(max-width: 67.5rem)");
+    const small = window.matchMedia("(width < 1024px)");
     // A click or a Tab to somewhere else closes a menu that hangs over the page
     const outside = (e: Event) => {
       if (!small.matches && !(e.target instanceof Node && nav.current?.contains(e.target))) closeMenus(nav.current);
@@ -99,7 +99,9 @@ export function Header() {
               <b>0%</b><span>Zero brokerage</span>
             </span>
           )}
-          <CallLink place="header" className="head-tel num tap hover:underline" />
+          <CallLink place="header" label={`Call ${company.phoneDisplay}`} className="head-tel num tap hover:underline">
+            <span>{company.phoneDisplay}</span><PhoneIcon aria-hidden className="size-5" />
+          </CallLink>
           <SavedLink />
           <EnquireButton source="Top enquiry button" className="btn max-md:min-h-11 max-md:px-3.5">
             <span>

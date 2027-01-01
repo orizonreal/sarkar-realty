@@ -22,7 +22,7 @@ export default function Services() {
         <Breadcrumbs trail={[{ name: "Services", path: "/services" }]} />
         <div className="page-head">
           <div>
-            <h1 className="h1">Help at every step of buying a home</h1>
+            <h1 className="h1">How we help you find a home</h1>
             <p>Use one of these or all of them. We start with what you need, before we suggest a property.</p>
           </div>
           <div className="flex flex-wrap gap-3">

@@ -66,6 +66,12 @@ export default function BuyersGuide() {
       </div>
       <section id="checklist" className="section" aria-labelledby="checklist-title">
         <div className="wrap">
+          <h2 id="checks" className="h2-s mb-3">Three checks before you book</h2>
+          <nav aria-label="Three checks" className="mb-6 flex flex-wrap gap-x-6 gap-y-2">
+            <a href="#budget" className="more">Ask for the complete cost sheet</a>
+            <a href="#legal" className="more">Look up the RERA number yourself</a>
+            <a href="#compare" className="more">Compare carpet area, not just BHK</a>
+          </nav>
           <div className="sec-head">
             <div>
               <h2 id="checklist-title" className="h2">

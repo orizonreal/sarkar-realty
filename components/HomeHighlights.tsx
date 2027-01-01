@@ -96,15 +96,15 @@ const benefits = [
 
 export function Benefits() {
   return (
-    <section className="wrap section pt-0" aria-labelledby="why-title">
+    <section className="wrap section pt-0 pb-8 md:pb-10" aria-labelledby="why-title">
       <h2 className="h2" id="why-title">Why buy from us</h2>
       <p className="mt-1 mb-6 text-soft">Clear advice from the first call to your new home.</p>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {benefits.map(([Icon, title, text]) => (
-          <li key={title} className="rounded-xl bg-banyan px-3.5 py-5 text-white even:bg-banyan-deep md:p-7">
-            <Icon className="mb-5 size-8 md:mb-7" />
+          <li key={title} className="tile px-3.5 py-5 md:p-6">
+            <Icon className="mb-4 size-8 text-banyan" />
             <h3 className="text-[1.125rem] md:text-[1.4375rem]">{title}</h3>
-            <p className="mt-2 text-[.9375rem] text-mist md:text-base">{text}</p>
+            <p className="mt-2 text-[.9375rem] text-soft md:text-base">{text}</p>
           </li>
         ))}
       </ul>
