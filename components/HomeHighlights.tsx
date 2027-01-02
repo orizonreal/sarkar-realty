@@ -14,7 +14,7 @@ import { CheckIcon } from "./icons";
 
 export function OffersBanner() {
   return (
-    <section className="wrap section pt-0" aria-labelledby="offers-banner-title">
+    <section className="wrap section home-offer-stack" aria-labelledby="offers-banner-title">
       <div className="offers-banner">
         <div className="offers-banner-copy">
           <h2 className="h2" id="offers-banner-title">Latest offers on new homes</h2>
@@ -34,7 +34,7 @@ export function OffersBanner() {
 export function Brokerage() {
   if (!show.zeroBrokerage) return null;
   return (
-    <section className="wrap section pt-0" aria-labelledby="zero-title">
+    <section className="wrap section home-offer-stack" aria-labelledby="zero-title">
       <div id="zero-brokerage" className="promotion zero">
         <strong aria-hidden="true" data-brokerage-count>0%</strong>
         <div>
@@ -66,7 +66,7 @@ const partners = [
 export function Developers() {
   return (
     <>
-      <section className="wrap section pb-0" aria-labelledby="partners-title">
+      <section className="wrap section home-white" aria-labelledby="partners-title">
         <h2 className="h2" id="partners-title">Our partner developers</h2>
         <p className="mt-1 mb-6 text-soft">The developers behind the homes we show.</p>
         <div className="partner-rail">
@@ -101,7 +101,7 @@ const benefits = [
 
 export function Benefits() {
   return (
-    <section className="wrap section pt-0 pb-8 md:pb-10" aria-labelledby="why-title">
+    <section className="wrap section home-white" aria-labelledby="why-title">
       <div className="benefits-panel">
       <h2 className="h2" id="why-title">Why buy from us</h2>
       <p className="mt-1 mb-6">Clear advice from the first call to your new home.</p>
@@ -144,17 +144,19 @@ export function BuyerUpdates() {
         </section>
       )}
       {show.reviews && reviews.length > 0 && <ClientSpeak items={reviews} />}
-      <section id="guides" className="wrap section pt-0" aria-labelledby="guides-title">
-        <div className="sec-head flex-wrap">
-          <div>
-            <h2 className="h2" id="guides-title">Latest news and updates</h2>
-            <p>Property news and simple guides for buyers.</p>
+      <section id="guides" className="home-news section" aria-labelledby="guides-title">
+        <div className="wrap">
+          <div className="sec-head flex-wrap">
+            <div>
+              <h2 className="h2" id="guides-title">Latest news and updates</h2>
+              <p>Property news and simple guides for buyers.</p>
+            </div>
+            <Link href="/articles" className="more">All articles</Link>
           </div>
-          <Link href="/articles" className="more">All articles</Link>
+          <PropertyNews featured />
+          <h3 className="mb-3 text-2xl">Buyer guides</h3>
+          <GuideTiles guides={homeGuides} />
         </div>
-        <PropertyNews />
-        <h3 className="mb-3 text-2xl">Buyer guides</h3>
-        <GuideTiles guides={homeGuides} />
       </section>
     </>
   );

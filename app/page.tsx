@@ -75,7 +75,7 @@ const costHomes = projectCards.map(({ slug, name, homePrices, priceNote, taxNote
 
 export default function Home() {
   return (
-    <>
+    <div className="home-layout">
       <HomeMotion />
       <Banner slides={slides} />
       <div className="wrap" data-search>
@@ -92,7 +92,7 @@ export default function Home() {
         </ul>
       </div>
 
-      <section id="homes" className="section pt-12" aria-labelledby="homes-title">
+      <section id="homes" className="section" aria-labelledby="homes-title">
         <div className="wrap">
           <SelectedHomes homes={projectCards} />
         </div>
@@ -100,7 +100,7 @@ export default function Home() {
 
       <OffersBanner />
       <Brokerage />
-      <section id="call-back" className="section pt-0" aria-label="Quick call back">
+      <section id="call-back" className="section home-offer-stack home-offer-stack-last" aria-label="Quick call back">
         <div className="wrap">
           <LeadForm look="strip" source="Quick call back" known={{ need: "Call back" }} fields={["name", "mobile"]} submit="Call me back">
             <h2>Want help choosing?</h2>
@@ -115,7 +115,7 @@ export default function Home() {
       </section>
 
       <Developers />
-      <section id="sell" className="section py-7 md:py-9" aria-labelledby="sell-title">
+      <section id="sell" className="section home-white" aria-labelledby="sell-title">
         <div className="wrap">
           <div className="sell-row">
             <Art name="premium/services/seller-assistance" sizes="132px" className="h-auto w-full" />
@@ -203,7 +203,7 @@ export default function Home() {
           </div>
         </section>
       )}
-      <section id="steps" className="section py-8 md:py-10" aria-labelledby="steps-title">
+      <section id="steps" className="section" aria-labelledby="steps-title">
         <div className="wrap">
           <div className="sec-head">
             <div>
@@ -236,7 +236,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="tools" className="section pt-0 pb-8 md:pb-10" aria-labelledby="tools-title">
+      <section id="tools" className="section" aria-labelledby="tools-title">
         <div className="wrap">
           <Tabs
             title="Home buying tools"
@@ -256,7 +256,7 @@ export default function Home() {
       </section>
 
       <BuyerUpdates />
-      <section id="checks" className="section pt-0 pb-8 md:pb-10" aria-labelledby="questions-title">
+      <section id="checks" className="section" aria-labelledby="questions-title">
         <div className="wrap">
           <h2 id="questions-title" className="h2-s mb-4">Common questions</h2>
           <Faq items={homeFaq} />
@@ -293,6 +293,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
