@@ -4,5 +4,5 @@ export const show = {
   offers: false,
   banks: false,
   reviews: false,
-  awards: false,
+  awards: true,
 };

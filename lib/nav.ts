@@ -119,6 +119,7 @@ export const menus: { label: string; groups: MenuGroup[] }[] = [
 ];
 
 export const footerLinks = [
+  ...(showAwards ? [{ href: "/awards", label: "Awards" }] : []),
   { href: "/sell", label: "Sell property" },
   { href: "/compare", label: "Compare homes" },
   { href: "/services", label: "Services" },

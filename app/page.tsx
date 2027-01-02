@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { areas } from "@/content/areas";
 import { company, journey } from "@/content/company";
 import { faqLd, homeFaq } from "@/lib/faq";
@@ -17,6 +18,9 @@ import { Explore } from "@/components/Explore";
 import { Faq } from "@/components/Faq";
 import { FounderPhoto } from "@/components/FounderPhoto";
 import { LeadForm } from "@/components/LeadForm";
+import { Awards } from "@/components/Awards";
+import { awards, showAwards } from "@/content/highlights";
+import { HomeMotion } from "@/components/HomeMotion";
 import { AreaConverter, Affordability } from "@/components/OtherTools";
 import { SearchPanel } from "@/components/SearchPanel";
 import { SelectedHomes } from "@/components/SelectedHomes";
@@ -72,6 +76,7 @@ const costHomes = projectCards.map(({ slug, name, homePrices, priceNote, taxNote
 export default function Home() {
   return (
     <>
+      <HomeMotion />
       <Banner slides={slides} />
       <div className="wrap" data-search>
         <SearchPanel suggest={suggestions(projectCards, places)} />
@@ -176,8 +181,8 @@ export default function Home() {
           <div className="journey">
             <h3 className="h3">His journey</h3>
             <ol className="num">
-              {journey.map((j) => (
-                <li key={j.name}>
+              {journey.map((j, i) => (
+                <li key={j.name} style={{ "--motion-order": i } as CSSProperties}>
                   <span>{j.when}</span>
                   <div>
                     <b>{j.name}</b>
@@ -190,6 +195,14 @@ export default function Home() {
         </div>
       </section>
 
+      {showAwards && (
+        <section className="home-awards section" aria-labelledby="home-awards-title">
+          <div className="wrap">
+            <h2 id="home-awards-title" className="h2 mb-5">Awards</h2>
+            <Awards items={awards} carousel />
+          </div>
+        </section>
+      )}
       <section id="steps" className="section py-8 md:py-10" aria-labelledby="steps-title">
         <div className="wrap">
           <div className="sec-head">
@@ -202,7 +215,7 @@ export default function Home() {
           </div>
           <ol className="steps">
             {steps.map((s, i) => (
-              <li key={s.title}>
+              <li key={s.title} style={{ "--motion-order": i } as CSSProperties}>
                 {/* The number stands on the circle. On phones it is part of the title instead. */}
                 <span className="step-art">
                   <Art name={s.art} sizes="88px" />

@@ -4117,3 +4117,112 @@ body:has(form :is(input, select, textarea):focus) :is(.bottom-bar, .ask-button) 
       color 160ms ease;
   }
 }
+
+/* Homepage highlights and award media */
+.benefits-panel {
+  padding: clamp(16px, 3vw, 38px);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #0a4530, #0f5a3c);
+  color: white;
+}
+.benefit-card { border: 1px solid #c5a868; border-radius: 14px; }
+.benefit-art {
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 8vw, 92px);
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--color-mist-deep);
+}
+.benefit-art img { width: 80%; height: auto; }
+.partner-rail, .award-rail { display: flex; overflow-x: auto; }
+.partner-rail { scrollbar-width: none; padding-block: 5px; }
+.partner-group { display: flex; flex: none; gap: 12px; padding-right: 12px; }
+.partner-rail:not(.partner-loop-ready) .partner-group[aria-hidden] { display: none; }
+.partner-group > li { flex: none; width: clamp(176px, 20vw, 222px); }
+.home-awards { background: #0a3322; color: white; }
+.award-rail { position: relative; gap: 16px; padding-block: 5px; scroll-snap-type: x mandatory; }
+.award-rail > li { flex: 0 0 calc((100% - 16px) / 2); scroll-snap-align: start; }
+.award-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.award-card { overflow: hidden; color: var(--color-ink); }
+.award-cover { position: relative; aspect-ratio: 1280 / 542; background: var(--color-mist-deep); }
+.award-copy { padding: 16px 20px 20px; }
+.award-copy p { color: var(--color-soft); margin-top: 4px; }
+.award-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 44px;
+  border: 1px solid white;
+  border-radius: 100px;
+  padding: 0 14px;
+  background: #0a3322;
+  color: white;
+  font-weight: 600;
+}
+.award-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.award-controls .btn { margin-left: auto; }
+.award-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 840px);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: white;
+  color: var(--color-ink);
+}
+.award-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.award-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; }
+.award-dialog iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+@media (max-width: 47.5rem) {
+  .award-grid { grid-template-columns: minmax(0, 1fr); }
+  .award-rail > li { flex-basis: 88%; }
+  .home-awards .award-rail > li:last-child { scroll-snap-align: end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #main section.motion-entered { animation: section-enter .6s ease-out both; }
+  .slide[data-on] .slide-picture { animation: hero-grow 8s ease-out forwards; }
+  .offers-banner-image { animation: offers-drift 4s ease-in-out infinite; }
+  .journey.motion-entered li:not(:last-child)::before,
+  .steps.motion-entered::before {
+    background: var(--color-banyan);
+    transform-origin: top left;
+    animation: line-grow .25s ease-out both;
+    animation-delay: calc(var(--motion-order, 0) * .25s);
+  }
+  .steps.motion-entered::before { animation: steps-line 1.25s linear both; }
+  .journey.motion-entered li::after {
+    animation: journey-dot .2s ease-out both;
+    animation-delay: calc(var(--motion-order, 0) * .25s);
+  }
+  .steps.motion-entered .step-art img {
+    animation: section-enter .45s ease-out both;
+    animation-delay: calc(var(--motion-order, 0) * .25s);
+  }
+  @media (min-width: 47.5625rem) and (max-width: 67.5rem) {
+    .journey.motion-entered li:not(:last-child)::before { animation-name: steps-line; }
+  }
+  @media (max-width: 47.5rem) {
+    .steps::before { display: block; inset: 42px auto 42px 42px; width: 1px; height: auto; }
+    .steps.motion-entered::before { animation-name: line-grow; }
+  }
+  @media (hover: hover) {
+    #main :is(.tile, .benefit-card, .picks a, .banner-card) { transition: transform .2s ease-out; }
+    #main :is(.tile, .benefit-card, .picks a, .banner-card):hover { transform: translateY(-3px); }
+  }
+}
+@keyframes section-enter { from { opacity: .68; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hero-grow { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes offers-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes line-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes steps-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes journey-dot { from { background: white; transform: scale(.75); } to { background: var(--color-banyan); transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition: none; }
+  .partner-rail { scrollbar-width: thin; }
+  .partner-group[aria-hidden] { display: none; }
+}
